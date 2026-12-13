@@ -361,17 +361,20 @@ function groupByScenario(items) {
   return order.flatMap(id => by[id]);
 }
 const PMODES = {
-  quick: { label: "Quick set", start: "Start quick set", n: 12 },
+  quick: { label: "Practice set", start: "Start practice set", n: 12 },
   exam: { label: "Exam simulation", start: "Start the exam", n: 60 },
   focus: { label: "Focus", start: "Start focus set", n: 12 },
   missed: { label: "Review missed", start: "Start review", n: 30 },
 };
+// Practice and focus sets come in these sizes.
+const SIZES = [12, 24, 48];
+const focusPool = f => { f = f || "d1"; return allP().filter(x => f[0] === "d" ? x.q.domain === +f.slice(1) : x.s.id === f); };
 function buildDeck(opts) {
   const pool = allP();
   if (opts.mode === "exam") return shuffle(DATA.practitioner.scenarios).slice(0, 4).flatMap(s => pickFresh(s.questions.map(q => ({ s, q })), 15));
   if (opts.mode === "missed") { const m = missSet(); return groupByScenario(shuffle(pool.filter(x => m.has(x.q.id))).slice(0, PMODES.missed.n)); }
-  if (opts.mode === "focus") { const f = opts.focus || "d1"; return groupByScenario(pickFresh(pool.filter(x => f[0] === "d" ? x.q.domain === +f.slice(1) : x.s.id === f), PMODES.focus.n)); }
-  return groupByScenario(pickFresh(pool, PMODES.quick.n));
+  if (opts.mode === "focus") return groupByScenario(pickFresh(focusPool(opts.focus), opts.size || PMODES.focus.n));
+  return groupByScenario(pickFresh(pool, opts.size || PMODES.quick.n));
 }
 
 /* ---------- Learner progress: levels made of short lessons, one lesson per domain ---------- */
@@ -474,7 +477,7 @@ function choosePath() {
       <button class="path prac" id="goPrac" type="button">
         <span class="path-head"><span class="path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><h2>Practitioner</h2></span>
         <p>Exam-style scenario reps for when you are close to test day.</p>
-        <ul><li>${nP} scenario questions, single and multi-select</li><li>Quick sets, a full exam simulation, or review what you missed</li><li>Every option explained, every trap named</li></ul>
+        <ul><li>${nP} scenario questions, single and multi-select</li><li>Practice sets of 12, 24 or 48, a full exam simulation, or review what you missed</li><li>Every option explained, every trap named</li></ul>
         ${seenN ? `<span class="last">Seen ${seenN} of ${nP}${missN ? ` · ${missN} to review` : ""}</span>` : lastLine(lastP)}<span class="go">${goP}</span>
       </button>
     </div>
@@ -678,29 +681,34 @@ let P = null;
 function pracSetup() {
   keyHandler = null; topbar();
   const nP = allP().length, seenN = seenSet().size, missN = missSet().size;
-  const opts = { mode: store.get("pmode") || "quick", focus: store.get("pfocus") || "d1", timed: store.get("timed") ?? false };
+  const opts = { mode: store.get("pmode") || "quick", focus: store.get("pfocus") || "d1", size: store.get("psize") || 12, timed: store.get("timed") ?? false };
+  if (!SIZES.includes(opts.size)) opts.size = 12;
   if (opts.mode === "missed" && !missN) opts.mode = "quick";
   const focusChips = [...[1, 2, 3, 4, 5].map(d => [`d${d}`, DOMAINS[d].short]), ...DATA.practitioner.scenarios.map(x => [x.id, x.title])];
   const render = () => {
-    const exam = opts.mode === "exam";
+    const exam = opts.mode === "exam", sized = opts.mode === "quick" || opts.mode === "focus";
+    const avail = opts.mode === "focus" ? focusPool(opts.focus).length : nP, count = Math.min(opts.size, avail);
     show(`<div class="card stack" style="gap:20px">
       <span class="eyebrow">Practitioner reps</span>
       <h1 style="font-size:clamp(1.7rem,5.5vw,2.2rem)">Pick a session.</h1>
       <p class="lede">${seenN ? `You have seen ${seenN} of ${nP} questions${missN ? ` and have ${missN} to review` : ""}. New questions come first.` : `${nP} questions in six scenarios. New questions come first, and option order is shuffled every time.`}</p>
       <div class="options-grid">
-        <button class="choice ${opts.mode === "quick" ? "on" : ""}" data-mode="quick" type="button"><b>Quick set</b><span>12 questions, about 15 minutes</span></button>
+        <button class="choice ${opts.mode === "quick" ? "on" : ""}" data-mode="quick" type="button"><b>Practice set</b><span>12, 24 or 48 questions from all six scenarios</span></button>
         <button class="choice ${exam ? "on" : ""}" data-mode="exam" type="button"><b>Exam simulation</b><span>60 questions from 4 scenarios, 120 minutes</span></button>
-        <button class="choice ${opts.mode === "focus" ? "on" : ""}" data-mode="focus" type="button"><b>Focus</b><span>12 questions on one domain or scenario</span></button>
+        <button class="choice ${opts.mode === "focus" ? "on" : ""}" data-mode="focus" type="button"><b>Focus</b><span>12, 24 or 48 questions on one domain or scenario</span></button>
         <button class="choice ${opts.mode === "missed" ? "on" : ""}" data-mode="missed" type="button" ${missN ? "" : "disabled"}><b>Review missed</b><span>${missN ? `${missN} question${missN > 1 ? "s" : ""} you got wrong` : "Nothing to review yet"}</span></button>
       </div>
       ${opts.mode === "focus" ? `<div class="stack" style="gap:8px"><b>Focus on</b><div class="chips">${focusChips.map(([k, l]) => `<button class="pill ${opts.focus === k ? "on" : ""}" data-focus="${k}" type="button">${esc(l)}</button>`).join("")}</div></div>` : ""}
+      ${sized ? `<div class="stack" style="gap:8px"><b>How many questions?</b><div class="chips">${SIZES.map(n => `<button class="pill ${opts.size === n ? "on" : ""}" data-size="${n}" type="button">${n}</button>`).join("")}</div>
+        <span class="hint">${opts.size > avail ? `This focus has ${avail} questions, so you get all ${avail}.` : `About ${Math.round(count * 1.25)} minutes untimed, ${count * 2} at exam pace.`}</span></div>` : ""}
       ${exam ? `<p class="hint">Timed like the real exam: 2 minutes per question. Each scenario's questions come together.</p>` : `<div class="stack" style="gap:8px"><b>Pace</b><div class="options-grid">
         <button class="choice ${!opts.timed ? "on" : ""}" data-timed="0" type="button"><b>Untimed</b><span>Take as long as you need</span></button>
         <button class="choice ${opts.timed ? "on" : ""}" data-timed="1" type="button"><b>Exam pace</b><span>A clock with 2 minutes per question</span></button>
       </div></div>`}
-      <div class="row"><button class="btn" id="startP" type="button">${PMODES[opts.mode].start}</button></div>
+      <div class="row"><button class="btn" id="startP" type="button">${sized ? `Start ${count} questions` : PMODES[opts.mode].start}</button></div>
     </div>`);
     app.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => { opts.mode = b.dataset.mode; store.set("pmode", opts.mode); render(); });
+    app.querySelectorAll("[data-size]").forEach(b => b.onclick = () => { opts.size = +b.dataset.size; store.set("psize", opts.size); render(); });
     app.querySelectorAll("[data-focus]").forEach(b => b.onclick = () => { opts.focus = b.dataset.focus; store.set("pfocus", opts.focus); render(); });
     app.querySelectorAll("[data-timed]").forEach(b => b.onclick = () => { opts.timed = b.dataset.timed === "1"; store.set("timed", opts.timed); render(); });
     $("#startP").onclick = () => pracStart({ ...opts, timed: exam || opts.timed });
