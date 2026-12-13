@@ -31,6 +31,17 @@ node tools/build.js
 
 The repo includes `wrangler.jsonc`. The Worker in `src/worker.js` serves `public/` and a small `/api/progress` endpoint that stores each learner's progress in Workers KV, keyed by the email they enter. There is no sign-in, so anyone who types an email can read or reset that email's progress. Wrangler creates the KV namespace on the first deploy.
 
+### Ask Claude
+
+Every Practitioner question has an "Ask Claude" tutor chat, served by `src/ask.js` at `/api/ask`. It sends the question, the options in the order the learner sees them, the learner's answer and confidence, every option's explanation and the exam-guide lines the question tests to Claude Opus 5.5, and streams the reply back. Before the learner answers, it explains the scenario without revealing or ruling out options.
+
+It needs two Worker secrets, set with `npx wrangler secret put <NAME>`:
+
+- `ANTHROPIC_API_KEY`: the Claude API key.
+- `ALLOWED_EMAILS`: a comma-separated list of emails that may use it. An email is not a login, so the daily caps below bound the cost if someone else types an allowed email.
+
+Optional variables: `ASK_DAILY_LIMIT` (messages per email per day, default 60) and `ASK_GLOBAL_LIMIT` (all emails, default 300). The guide lines it uses come from the KV key `guide-lines`, uploaded from the gitignored `tools/guide-lines.json`; without it the tutor still has the question and its explanations. For local testing without an API key, put `ASK_MOCK=1` and `ALLOWED_EMAILS=...` in the gitignored `.dev.vars`.
+
 To run it locally with a simulated KV store:
 
 ```bash

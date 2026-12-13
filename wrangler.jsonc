@@ -3,6 +3,7 @@
   "name": "architect-prep",
   "main": "src/worker.js",
   "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
   "workers_dev": true,
   "routes": [
     { "pattern": "ccafprep.xyz", "custom_domain": true },

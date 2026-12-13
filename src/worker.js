@@ -1,7 +1,9 @@
-// Serves the static site and a tiny progress API.
+// Serves the static site, a tiny progress API and the Ask Claude tutor (src/ask.js).
 // GET  /api/progress?email=...  returns the saved progress for that email, or {} if none.
 // PUT  /api/progress?email=...  replaces it with the JSON body.
 // Progress is keyed by email only, with no sign-in, so anyone who types an email can read or overwrite it.
+
+import { handleAsk } from "./ask.js";
 
 const MAX_BODY = 64 * 1024;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -12,6 +14,7 @@ const json = (data, status = 200) =>
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/ask" || url.pathname === "/api/ask/status") return handleAsk(request, env, url);
     if (url.pathname !== "/api/progress") return env.ASSETS.fetch(request);
 
     const email = (url.searchParams.get("email") || "").trim().toLowerCase();

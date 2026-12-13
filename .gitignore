@@ -4,3 +4,4 @@ node_modules/
 tools/exam-guide.txt
 .wrangler/
 tools/guide-lines.json
+.dev.vars

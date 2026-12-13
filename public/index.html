@@ -126,6 +126,15 @@ main { max-width: 720px; margin: 0 auto; }
 .fresh { justify-content: center; gap: 20px; margin-top: -10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .endless-bar { font-size: .85rem; color: var(--muted); }
+.ask { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ask-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.ask-log { display: flex; flex-direction: column; gap: 10px; max-height: 420px; overflow-y: auto; }
+.ask-msg { font-size: .95rem; line-height: 1.5; }
+.ask-msg p { margin: 0 0 6px; } .ask-msg ul { margin: 0 0 6px; padding-left: 18px; }
+.ask-msg.user { align-self: flex-end; max-width: 85%; border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; color: var(--body-ink); }
+.ask-form { display: flex; gap: 8px; align-items: flex-end; }
+.ask-form textarea { flex: 1; min-width: 0; border: 1.5px solid var(--line); border-radius: 12px; padding: 8px 10px; font: inherit; resize: vertical; background: var(--surface); }
+.ask-form textarea:focus { outline: none; border-color: var(--ink); }
 .weak-box { background: var(--t4); border-radius: 14px; padding: 12px 14px; font-size: .9rem; }
 .weak-box b { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
 .choice[disabled] { opacity: .45; cursor: not-allowed; }
@@ -502,7 +511,7 @@ function burst(el) {
   document.body.appendChild(b); setTimeout(() => b.remove(), 900);
 }
 let keyHandler = null;
-document.addEventListener("keydown", e => { if (keyHandler && !e.metaKey && !e.ctrlKey && !e.altKey && e.target.tagName !== "INPUT") keyHandler(e); });
+document.addEventListener("keydown", e => { if (keyHandler && !e.metaKey && !e.ctrlKey && !e.altKey && e.target.tagName !== "INPUT" && e.target.tagName !== "TEXTAREA") keyHandler(e); });
 
 function topbar() {
   const email = store.get("email");
@@ -760,6 +769,71 @@ function learnResults() {
 
 /* ---------- 5. Practitioner ---------- */
 let P = null;
+/* ---------- Ask Claude: a tutor chat under each Practitioner question (server: src/ask.js) ---------- */
+let askState = null;   // { enabled, left } for the current email, fetched once per page load
+async function askCheck() {
+  if (askState || location.protocol === "file:" || !store.get("email")) return askState || { enabled: false };
+  try { askState = await fetch("/api/ask/status?email=" + encodeURIComponent(store.get("email").toLowerCase()), { cache: "no-store" }).then(r => r.json()); }
+  catch { askState = { enabled: false }; }
+  return askState;
+}
+// Small, safe markdown: escape first, then bold, inline code, lists and paragraphs.
+function md(t) {
+  const inline = x => esc(x).replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/`([^`]+)`/g, "<code>$1</code>");
+  return t.trim().split(/\n{2,}/).map(block => {
+    const lines = block.split("\n");
+    if (lines.every(l => /^\s*([-*]|\d+\.)\s+/.test(l))) return `<ul>${lines.map(l => `<li>${inline(l.replace(/^\s*([-*]|\d+\.)\s+/, ""))}</li>`).join("")}</ul>`;
+    return `<p>${lines.map(inline).join("<br>")}</p>`;
+  }).join("");
+}
+// ctx(): returns { qid, order, picked, answered, conf, ok } for the card the panel sits under.
+function askPanel(el, ctx, chat = []) {
+  let busy = false;
+  const render = () => {
+    const c = ctx();
+    const chips = c.answered
+      ? [c.ok ? "Why is this the right answer?" : "Why is my answer wrong?", "Explain the key idea simply", "Give me a similar example"]
+      : ["What is this question really asking?", "Explain the scenario in plain terms", "What terms here should I know?"];
+    el.innerHTML = `<div class="ask">
+      <div class="ask-head"><b>Ask Claude</b><span class="hint">${c.answered ? "" : "No spoilers until you answer · "}${askState ? `${askState.left} left today` : ""}</span></div>
+      <div class="ask-log">${chat.map(m => `<div class="ask-msg ${m.role}">${m.role === "user" ? esc(m.content) : md(m.content || "…")}</div>`).join("")}</div>
+      ${busy ? "" : `<div class="chips">${chips.map(t => `<button class="pill" type="button" data-ask="${esc(t)}">${esc(t)}</button>`).join("")}</div>`}
+      <form class="ask-form"><textarea rows="2" placeholder="Ask about this question…" ${busy ? "disabled" : ""}></textarea><button class="btn small" type="submit" ${busy ? "disabled" : ""}>Send</button></form>
+    </div>`;
+    el.querySelectorAll("[data-ask]").forEach(b => b.onclick = () => send(b.dataset.ask));
+    const ta = el.querySelector("textarea"), form = el.querySelector("form");
+    form.onsubmit = e => { e.preventDefault(); send(ta.value); };
+    ta.onkeydown = e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); send(ta.value); } };
+    const log = el.querySelector(".ask-log"); log.scrollTop = log.scrollHeight;
+  };
+  const send = async text => {
+    text = (text || "").trim();
+    if (!text || busy) return;
+    if (askState && askState.left <= 0) { chat.push({ role: "user", content: text }, { role: "assistant", content: "You've reached today's Ask Claude limit. It resets at midnight UTC." }); return render(); }
+    chat.push({ role: "user", content: text.slice(0, 2000) });
+    const reply = { role: "assistant", content: "" };
+    busy = true; chat.push(reply); render();
+    const c = ctx();
+    try {
+      const r = await fetch("/api/ask", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email: store.get("email"), qid: c.qid, order: c.order, picked: c.picked, answered: c.answered, conf: c.conf,
+          messages: chat.slice(0, -1).filter(m => m.content).slice(-15) }) });
+      if (!r.ok) { const e = await r.json().catch(() => ({})); reply.content = e.error || "Something went wrong. Try again."; }
+      else {
+        const reader = r.body.getReader(), dec = new TextDecoder();
+        for (;;) { const { done, value } = await reader.read(); if (done) break; reply.content += dec.decode(value, { stream: true });
+          const last = el.querySelector(".ask-msg.assistant:last-child"); if (last) last.innerHTML = md(reply.content); }
+        if (askState) askState.left = Math.max(0, askState.left - 1);
+      }
+    } catch { reply.content = "Couldn't reach Claude. Check your connection and try again."; }
+    if (!reply.content.trim()) reply.content = "No reply came back. Try again.";
+    busy = false; render();
+  };
+  render();
+  el.querySelector("textarea").focus({ preventScroll: true });
+  el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 function pracSetup() {
   keyHandler = null; topbar();
   const nP = allP().length, seenN = seenSet().size, missN = missSet().size;
@@ -838,10 +912,17 @@ function pracCard() {
         <button class="btn" id="submit" type="button" disabled>Check answer</button>
       </div>
       <div id="fb"></div>
+      <div id="askSlot"></div>
       <span class="kbd-hint">Tip: press A to ${KEYS[order.length - 1]} to pick, Enter to check.</span>
     </div></div>`);
   const btns = [...app.querySelectorAll(".opt")], submit = $("#submit");
   const fin = $("#finish"); if (fin) fin.onclick = finishP;
+  // Ask Claude: one chat per card that keeps going after you answer.
+  let askOpen = false, askPicked = [];
+  const askChat = [];   // this card's conversation, kept when the panel re-renders after you answer
+  const askCtx = () => ({ qid: q.id, order, picked: askPicked, answered: done, conf, ok: done && q.options.every((o, i) => o.correct === askPicked.includes(i)) });
+  const openAsk = () => { if (askOpen) return; askOpen = true; $("#askSlot").innerHTML = '<div id="askPanel"></div>'; askPanel($("#askPanel"), askCtx, askChat); };
+  askCheck().then(a => { if (a.enabled && !done && !askOpen && $("#askSlot")) { $("#askSlot").innerHTML = `<button class="link" id="askPre" type="button">Ask Claude about this question</button>`; $("#askPre").onclick = openAsk; } });
   if (P.opts.timed) {
     clearInterval(P.timerId);
     const tick = () => { const el = $("#timer"); if (!el) return clearInterval(P.timerId); const left = P.budget - (Date.now() - P.t0) / 1000; el.textContent = fmtTime(left) + " left"; el.classList.toggle("over", left < 0); };
@@ -876,6 +957,13 @@ function pracCard() {
     const last = !endless && P.i + 1 >= P.deck.length;
     $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "bad"}"><h3>${ok ? "Correct." : multi ? "Not both right." : "Not this time."}</h3><div class="rulebox">${fmt(q.takeaway)}</div><div class="row"><span class="spacer"></span>${endless ? `<button class="btn ghost" id="fin2" type="button">Finish</button>` : ""}<button class="btn" id="nx" type="button">${last ? "See my results" : "Next question"}</button></div></div>`;
     const fin2 = $("#fin2"); if (fin2) fin2.onclick = finishP;
+    askPicked = [...sel];
+    if (askOpen) askPanel($("#askPanel"), askCtx, askChat);   // re-render the open chat with answer-aware suggestions
+    else if (askState && askState.enabled) {
+      $("#fb .row").insertAdjacentHTML("afterbegin", `<button class="btn ghost" id="askBtn" type="button">Ask Claude</button>`);
+      $("#askBtn").onclick = () => { $("#askBtn").remove(); openAsk(); };
+      const pre = $("#askPre"); if (pre) pre.remove();
+    }
     if (ok) burst(app.querySelector(".opt.right"));
     const nx = () => {
       P.i++;

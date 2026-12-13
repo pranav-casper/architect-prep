@@ -1,0 +1,14 @@
+{
+  "name": "architect-prep",
+  "private": true,
+  "description": "CCAR-F study app served by a Cloudflare Worker",
+  "scripts": {
+    "build": "node tools/build.js",
+    "validate": "node tools/validate.js data/learner.json data/practitioner/*.json",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  }
+}
