@@ -7,6 +7,11 @@
    "id": "s4q1",
    "domain": 2,
    "ts": "2.5",
+   "lines": [
+    "2.5-s5",
+    "2.5-s4",
+    "2.5-k1"
+   ],
    "type": "single",
    "prompt": "An engineer asks the agent to find every caller of the deprecated function formatLegacyDate before removing it. The function is also re-exported under two other names from utils/index.ts and shared/dates.ts. Session logs show the agent ran Glob on **/*.ts, then called Read on 212 files one after another until the context window filled, and it still missed callers that used the re-exported names. What is the most effective change to this exploration strategy?",
    "options": [
@@ -41,6 +46,10 @@
    "id": "s4q2",
    "domain": 2,
    "ts": "2.4",
+   "lines": [
+    "2.4-s3",
+    "2.1-k1"
+   ],
    "type": "single",
    "prompt": "The team added an MCP server that exposes search_symbols. It queries a precomputed index covering 31 repositories and returns definitions, references, and the owning service for any symbol. Its description reads \"Searches code.\" Traces show the agent uses the built-in Grep for 90% of symbol lookups, which misses references in the 30 repositories that are not checked out locally. What should you change first?",
    "options": [
@@ -75,6 +84,12 @@
    "id": "s4q3",
    "domain": 2,
    "ts": "2.4",
+   "lines": [
+    "2.4-s1",
+    "2.4-s2",
+    "2.4-k1",
+    "2.4-k2"
+   ],
    "type": "multi",
    "prompt": "Every engineer's agent sessions should use the community Jira MCP server, authenticated with that engineer's own API token. Separately, one staff engineer wants to trial an experimental MCP server she wrote for querying profiling data on her laptop. Which configuration choices are appropriate? Select TWO.",
    "options": [
@@ -115,6 +130,11 @@
    "id": "s4q4",
    "domain": 1,
    "ts": "1.7",
+   "lines": [
+    "1.7-s4",
+    "1.7-k3",
+    "1.7-s3"
+   ],
    "type": "single",
    "prompt": "Yesterday an engineer ran a long investigation of the legacy billing module in a session named billing-audit. The agent read 40 files and built a detailed map of the invoice flow. This morning a teammate merged a refactor that changed 3 of those 40 files. The engineer wants to continue the investigation today. What is the best approach?",
    "options": [
@@ -149,6 +169,10 @@
    "id": "s4q5",
    "domain": 3,
    "ts": "3.2",
+   "lines": [
+    "3.2-s2",
+    "3.2-k3"
+   ],
    "type": "single",
    "prompt": "Engineers invoke a project skill, /map-service, that walks a service directory and prints an inventory of every module, class, and dependency. It often produces around 15,000 tokens of output. Engineers report that after running it, the rest of the session gets slower and the agent starts mixing inventory details into answers about their actual task. What change best addresses this?",
    "options": [
@@ -183,6 +207,11 @@
    "id": "s4q6",
    "domain": 5,
    "ts": "5.4",
+   "lines": [
+    "5.4-s2",
+    "5.4-k2",
+    "5.4-k1"
+   ],
    "type": "single",
    "prompt": "Three hours into exploring a legacy order-management codebase, the agent answers a question about retry behavior by describing \"typical patterns in services like this\" instead of the RetryPolicyRegistry and BackoffScheduler classes it found and analyzed in the first hour. Its earlier answers were specific and correct. What is the most effective change for long exploration sessions like this one?",
    "options": [
@@ -217,6 +246,10 @@
    "id": "s4q7",
    "domain": 1,
    "ts": "1.6",
+   "lines": [
+    "1.6-s3",
+    "1.6-k3"
+   ],
    "type": "single",
    "prompt": "An engineer asks the agent to \"add comprehensive tests to this legacy payments service.\" The service has 220 files, almost no tests, and dependencies nobody has documented. Which approach should the agent take?",
    "options": [
@@ -251,6 +284,11 @@
    "id": "s4q8",
    "domain": 1,
    "ts": "1.7",
+   "lines": [
+    "1.7-s2",
+    "1.7-k2",
+    "1.3-k4"
+   ],
    "type": "single",
    "prompt": "After a two-hour session analyzing a legacy reporting module, an engineer wants to compare two refactoring approaches: extracting a service layer, or splitting the module into smaller packages. Both attempts should start from the same analysis, and neither should influence the other. What should the engineer do?",
    "options": [
@@ -285,6 +323,10 @@
    "id": "s4q9",
    "domain": 2,
    "ts": "2.4",
+   "lines": [
+    "2.4-s5",
+    "2.4-k4"
+   ],
    "type": "single",
    "prompt": "Engineers ask the agent questions like \"which service owns the invoices table?\" The internal MCP server offers a run_sql tool, and the agent spends 6 to 10 calls per question listing schemas and tables before it can answer. What is the most effective improvement?",
    "options": [
@@ -319,6 +361,10 @@
    "id": "s4q10",
    "domain": 1,
    "ts": "1.1",
+   "lines": [
+    "1.1-s2",
+    "1.1-k2"
+   ],
    "type": "single",
    "prompt": "A chore-automation agent built on the Agent SDK renames a config key across a repository. Your loop code sends Claude only the system prompt, the original task and the most recent tool result on each iteration. Logs show the agent repeating Grep calls it already ran and re-editing files it already changed. What should you fix in the loop?",
    "options": [
@@ -353,6 +399,11 @@
    "id": "s4q11",
    "domain": 1,
    "ts": "1.6",
+   "lines": [
+    "1.6-k3",
+    "1.6-s1",
+    "1.6-k1"
+   ],
    "type": "single",
    "prompt": "An engineer asks the agent why about 0.3% of monthly invoices are charged twice. Before reading any code, the agent writes a fixed ten-step plan covering the invoice generator. Step 2 shows the duplicates come from a retry in the payment gateway client, which the plan never mentions, but the agent keeps working through steps 3 to 10 on the generator. How should the agent approach investigations like this?",
    "options": [
@@ -387,6 +438,10 @@
    "id": "s4q12",
    "domain": 1,
    "ts": "1.7",
+   "lines": [
+    "1.7-s1",
+    "1.7-k1"
+   ],
    "type": "single",
    "prompt": "An engineer is running two long investigations this week, one into the tax engine and one into the refund batch job. Each morning she opens a new session and spends 20 minutes re-explaining the previous day's findings, because she has no reliable way to get back to the right conversation. What should she do?",
    "options": [
@@ -421,6 +476,10 @@
    "id": "s4q13",
    "domain": 1,
    "ts": "1.7",
+   "lines": [
+    "1.7-s4",
+    "1.7-k3"
+   ],
    "type": "single",
    "prompt": "An engineer resumes yesterday's refund-batch session, in which the agent read 60 files. Six commits landed overnight, and she does not know which of those 60 files they touched, though most of the module is untouched. The prior analysis is still largely valid. What should she do before continuing the investigation?",
    "options": [
@@ -455,6 +514,11 @@
    "id": "s4q14",
    "domain": 1,
    "ts": "1.7",
+   "lines": [
+    "1.7-s3",
+    "1.7-k4",
+    "1.7-s1"
+   ],
    "type": "multi",
    "prompt": "An engineer has two saved sessions. auth-trace mapped the login flow yesterday, and git log shows no commits to the auth code since then. ledger-review analyzed the ledger service six weeks ago, and that service has since been rewritten. She wants to continue both investigations today. Which two actions are appropriate? Select TWO.",
    "options": [
@@ -495,6 +559,11 @@
    "id": "s4q15",
    "domain": 2,
    "ts": "2.3",
+   "lines": [
+    "2.3-s5",
+    "2.3-k4",
+    "4.3-k2"
+   ],
    "type": "single",
    "prompt": "A ticket-triage chore makes one request per new Jira issue. The agent has three tools, label_issue, link_duplicate and request_info, and your code expects exactly one of them to be called. With tool_choice set to \"auto\", about 7% of responses are plain text, such as \"This looks like a duplicate of PAY-212,\" with no tool call. What should you change?",
    "options": [
@@ -529,6 +598,12 @@
    "id": "s4q16",
    "domain": 2,
    "ts": "2.5",
+   "lines": [
+    "2.5-s2",
+    "2.5-s1",
+    "2.5-k2",
+    "2.5-k1"
+   ],
    "type": "multi",
    "prompt": "An engineer asks the agent two things about the checkout repo: list every Playwright spec file, all named *.spec.ts and spread across 30 directories, and find where the error message \"Cart session expired\" is raised. Which two tool choices fit these requests? Select TWO.",
    "options": [
@@ -569,6 +644,10 @@
    "id": "s4q17",
    "domain": 2,
    "ts": "2.5",
+   "lines": [
+    "2.5-s3",
+    "2.5-k4"
+   ],
    "type": "single",
    "prompt": "The agent must change retry_limit: 3 to retry_limit: 5 in only the payments block of a legacy deploy.yaml. The file has six identical service blocks except for each block's name line, which sits 40 lines above the setting. Edit has failed four times because every anchor it tries matches more than one block. What should the agent do next?",
    "options": [
@@ -603,6 +682,10 @@
    "id": "s4q18",
    "domain": 2,
    "ts": "2.5",
+   "lines": [
+    "2.5-s4",
+    "2.5-k1"
+   ],
    "type": "single",
    "prompt": "An engineer asks how a refund request travels through the billing monolith, which has about 1,800 Java files. The agent's first move is to Glob every .java file and Read them in alphabetical order, and its context fills up in the util package before it reaches any refund code. What approach should it take instead?",
    "options": [
@@ -637,6 +720,11 @@
    "id": "s4q19",
    "domain": 3,
    "ts": "3.3",
+   "lines": [
+    "3.3-s1",
+    "3.3-s3",
+    "3.3-k2"
+   ],
    "type": "single",
    "prompt": "The root CLAUDE.md holds 300 lines of Terraform conventions. Terraform files live in infra/, in services/*/deploy/ and in tools/bootstrap/, but most engineers edit only application code, and every session loads those 300 lines anyway. You want the conventions loaded only when someone edits Terraform files. What should you do?",
    "options": [
@@ -671,6 +759,12 @@
    "id": "s4q20",
    "domain": 3,
    "ts": "3.4",
+   "lines": [
+    "3.4-s2",
+    "3.4-s1",
+    "3.4-k1",
+    "3.4-k2"
+   ],
    "type": "single",
    "prompt": "Two requests reach the assistant. One is a NullPointerException in InvoiceFormatter.format(), with a stack trace pointing to line 88 where a missing discount field is dereferenced. The other is deciding whether billing should publish events to a queue or expose a polling API, which need different infrastructure. How should each one be handled?",
    "options": [
@@ -705,6 +799,10 @@
    "id": "s4q21",
    "domain": 3,
    "ts": "3.5",
+   "lines": [
+    "3.5-s3",
+    "3.5-k3"
+   ],
    "type": "single",
    "prompt": "An engineer asks the agent to add a caching layer in front of the legacy billing rate lookup, a domain neither of them knows well. Rates can change mid-month, and several downstream jobs read them. The engineer's whole prompt is \"add caching to getRate()\". What is the best way to start?",
    "options": [
@@ -734,6 +832,236 @@
     }
    ],
    "takeaway": "In unfamiliar domains, use the interview pattern so Claude surfaces design questions before it implements."
+  },
+  {
+   "id": "s4q22",
+   "domain": 2,
+   "ts": "2.4",
+   "lines": [
+    "2.4-k3",
+    "2.3-k1"
+   ],
+   "type": "single",
+   "prompt": "The boilerplate generator agent needs only Read, Write, Glob and the code-search server. Over two sprints, other teams added PagerDuty, feature-flag, CI-log and wiki MCP servers to the same configuration for their own agents. The generator now has 46 tools available, and traces show it calling ci_logs_search and wiki_search for lookups where it used to call search_symbols. What explains this, and what should you change?",
+   "options": [
+    {
+     "text": "Newer servers' tools are ranked ahead of older ones when the agent connects, so add a system prompt rule telling the generator to try search_symbols first.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "MCP tools are not ranked by the order servers were added, and a prompt rule does not shrink the 46-tool set that is making selection unreliable."
+    },
+    {
+     "text": "All configured servers' tools are discovered at connection and offered together, so give the generator a configuration with only its own servers.",
+     "correct": true,
+     "trap": null,
+     "rationale": "All configured servers' tools are available to the agent at once, so each added server enlarges the choice on every step; scoping the generator's configuration back to its own servers restores reliable selection."
+    },
+    {
+     "text": "Each server's tools load only when one of them is first called, so add a router agent that picks which single server to connect for each request.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Tools are discovered when the agent connects, not lazily on first call, and a router agent adds infrastructure when removing unneeded servers solves the problem."
+    },
+    {
+     "text": "The generator's prompt has no worked examples of symbol lookups, so add a dozen example lookups to it that each show a call to search_symbols.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "The same prompt picked search_symbols reliably before the new servers arrived; what changed is the 46 tools offered at once, and examples add tokens without shrinking that set."
+    }
+   ],
+   "takeaway": "Tools from every configured MCP server are discovered at connection time and offered together, so each server you add enlarges the agent's tool choice."
+  },
+  {
+   "id": "s4q23",
+   "domain": 2,
+   "ts": "2.4",
+   "lines": [
+    "2.4-s4"
+   ],
+   "type": "single",
+   "prompt": "The team wants the assistant to work with two more systems. One is GitHub, for reading pull requests and issues. The other is the in-house release-approval service, which checks the company's change-freeze calendar and a two-reviewer sign-off rule before a release can proceed. Which integration plan should the team adopt?",
+   "options": [
+    {
+     "text": "Build custom MCP servers for both GitHub and release approval, so the team controls every tool name and description the agent sees.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "GitHub is a standard integration that an existing community server already covers, so writing and maintaining a custom one adds work without benefit."
+    },
+    {
+     "text": "Have each engineer add a community GitHub server to their own ~/.claude.json, and build a custom server for release approval.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "The custom-versus-community split is right, but shared team tooling belongs in the project .mcp.json, not in each engineer's user-level configuration."
+    },
+    {
+     "text": "Use an existing community GitHub MCP server, and build a custom server only for the team-specific release-approval workflow.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Community servers suit standard integrations like GitHub, and custom servers are reserved for workflows that exist only inside the team, such as release approval."
+    },
+    {
+     "text": "Use a community GitHub server, and give the agent a generic http_request tool so it can call any endpoint on the release-approval service.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "A generic request tool gives the agent far more reach than release approval needs and no description of the workflow; a small custom server exposes just the needed actions."
+    }
+   ],
+   "takeaway": "Use existing community MCP servers for standard integrations and reserve custom servers for workflows specific to your team."
+  },
+  {
+   "id": "s4q24",
+   "domain": 2,
+   "ts": "2.5",
+   "lines": [
+    "2.5-k3"
+   ],
+   "type": "single",
+   "prompt": "A chore agent must make two changes in the payments repository. It must create migrations/0042_add_refund_reason.sql from a template the engineer pasted into the chat, and it must change the line MAX_RETRIES = 3 to MAX_RETRIES = 5 in a 1,400-line settings.py, where that text appears exactly once. Which use of the built-in tools fits these two changes?",
+   "options": [
+    {
+     "text": "Read settings.py in full and Write all 1,400 lines back with the new value, then Write the migration, so both are whole-file operations.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Read plus Write is the fallback for when Edit cannot find a unique anchor; here the anchor is unique, so rewriting 1,400 lines to change one is wasted effort and risk."
+    },
+    {
+     "text": "Write the new migration file with its full contents, and Edit settings.py using MAX_RETRIES = 3 as the unique text to replace.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Write handles full-file operations such as creating a new file, and Edit makes a targeted change by matching unique text, which MAX_RETRIES = 3 is."
+    },
+    {
+     "text": "Connect a file-editing MCP server with create_file and replace_line tools, and use those for both changes instead of built-ins.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "The built-in Write and Edit tools already cover creating a file and changing one line, so another server only adds tools for the agent to choose among."
+    },
+    {
+     "text": "Use Bash to write the template into the new file, then run sed across the repository to replace every MAX_RETRIES = 3 with 5.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "A repository-wide sed reaches beyond the one file the engineer asked about and could change other settings files; Edit targets the single intended line."
+    }
+   ],
+   "takeaway": "Use Write (or Read then Write) for whole-file operations such as creating a file, and Edit for a targeted change anchored on unique text."
+  },
+  {
+   "id": "s4q25",
+   "domain": 5,
+   "ts": "5.4",
+   "lines": [
+    "5.4-k4"
+   ],
+   "type": "single",
+   "prompt": "A coordinator agent splits a monolith migration study across four subagents, each mapping one package. Each subagent keeps its findings only in its own conversation and reports to the coordinator when it finishes. Three hours in, the coordinator process crashed while two subagents were done and two were midway. On restart it had no record of any of their work and re-ran all four from the beginning. Which element of the design was missing?",
+   "options": [
+    {
+     "text": "A system prompt rule telling the coordinator to remember which subagents had finished, which it would follow again after any restart.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "A prompt rule cannot preserve anything across a crash; the coordinator's memory of finished work disappears with its process unless the state is stored outside it."
+    },
+    {
+     "text": "The subagents' Read, Grep and Glob tools on the coordinator, so that after a restart it could check the four packages itself.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "Extra tools widen the coordinator's role and only let it redo the exploration; nothing about the finished or partial work was saved, so it still starts over."
+    },
+    {
+     "text": "Each subagent exporting its state to a known location, plus a manifest of those exports that the coordinator loads on resume.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Structured state exports in a known place, listed in a manifest the coordinator reads on resume, let a restart pick up finished findings and partial progress instead of starting over."
+    },
+    {
+     "text": "A second copy of each subagent running in parallel, so that one map of every package would still survive if a process crashed.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Duplicate subagents double the cost and still report to the same coordinator, whose crash loses everything because nothing is persisted outside its context."
+    }
+   ],
+   "takeaway": "Crash recovery needs each agent to export structured state to a known location and the coordinator to load a manifest of it on resume."
+  },
+  {
+   "id": "s4q26",
+   "domain": 5,
+   "ts": "5.4",
+   "lines": [
+    "5.4-s4",
+    "5.4-k4"
+   ],
+   "type": "multi",
+   "prompt": "Exploration subagents already write their progress to .agent-state/<agent-name>.json, recording files covered, findings and remaining questions. After a crash, the restarted coordinator respawns all six subagents, including three whose exports show they had finished, each with only its original task prompt. The subagents ignore their saved state, re-explore files they already covered, and one produces findings that contradict its earlier export. Which changes complete the recovery design? Select TWO.",
+   "options": [
+    {
+     "text": "Have the coordinator load a manifest on resume that lists each agent's state file and its status, such as finished or in progress.",
+     "correct": true,
+     "trap": null,
+     "rationale": "A manifest gives the restarted coordinator a structured view of which agents finished and where each one's state lives, so it can plan what to respawn."
+    },
+    {
+     "text": "Inject each agent's exported state into its prompt when respawning it, so it continues from its findings and remaining questions.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Putting the saved findings and remaining work into the respawned agent's prompt makes it continue from its export instead of starting the exploration again."
+    },
+    {
+     "text": "Add a line to each subagent's system prompt asking it to check whether earlier work exists before it starts exploring the code.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "This leaves recovery to each agent's judgment on every run; the coordinator should load the state and hand it over directly."
+    },
+    {
+     "text": "Give every subagent Read access to all agents' state files and the coordinator's tools, so each can work out what still remains.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "Extra tools and other agents' state widen each subagent's role and still leave it to guess; the coordinator should assemble and inject the right state."
+    },
+    {
+     "text": "Delete the .agent-state files whenever the coordinator restarts, so stale exports can never conflict with the agents' new findings.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "Deleting the exports removes the contradiction by throwing away the very state that crash recovery depends on, guaranteeing full re-exploration."
+    }
+   ],
+   "takeaway": "On resume, the coordinator loads a manifest of agent state exports and injects each agent's state into its prompt."
+  },
+  {
+   "id": "s4q27",
+   "domain": 5,
+   "ts": "5.4",
+   "lines": [
+    "5.4-s3"
+   ],
+   "type": "single",
+   "prompt": "In phase one, the main agent mapped the billing monolith. It found the four invoice entry points, learned that all amounts use a Money class rather than floats, and found that the tax module under legacy/tax is deprecated. For phase two it spawns four subagents, each tracing one invoice flow, with only a one-line task each. Each subagent spends its first 20 minutes rediscovering the layout, and two trace calls into legacy/tax. What should change?",
+   "options": [
+    {
+     "text": "Summarize phase one's key findings, such as the entry points, Money and the deprecated tax module, in each subagent's initial prompt.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Subagents start only with what they are given, so a summary of the earlier phase's findings in their initial context avoids rediscovery and steers them off legacy/tax."
+    },
+    {
+     "text": "Pass the main agent's entire phase-one transcript into each subagent's context, so nothing the main agent saw during exploration is left out.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "The raw transcript buries the few findings that matter in hours of verbose exploration output; subagents need the distilled summary, not the full history."
+    },
+    {
+     "text": "Give each subagent the main agent's full tool set plus the Jira and code-search servers, so it can rediscover the layout faster.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "More tools speed nothing up when the knowledge already exists; the subagents still redo work and may still miss that legacy/tax is deprecated."
+    },
+    {
+     "text": "Add a system prompt rule to each subagent saying never to trace into legacy/tax and to keep exploration of the layout short.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "This covers one finding and asks for speed without giving the subagents the entry points and Money convention they need to skip rediscovery."
+    }
+   ],
+   "takeaway": "Summarize one exploration phase's key findings and inject the summary into the initial context of the next phase's subagents."
   }
  ]
 }

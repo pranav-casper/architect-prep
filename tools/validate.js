@@ -6,6 +6,11 @@ const TRAPS = ['system-prompt-enforcement','few-shot-overload','over-engineering
 // Task statements in the official exam guide: domain 1 has 1.1-1.7, domain 2 has 2.1-2.5, and so on.
 const TOPICS = { 1: 7, 2: 5, 3: 6, 4: 6, 5: 6 };
 const DUP_ERROR = 0.5, DUP_WARN = 0.35, TRAP_MAX_SHARE = 0.25;
+// Knowledge and skill lines from guide section 6, keyed like "2.2-k3". Built locally from the
+// gitignored guide copy, so line checks run only where that file exists.
+const LINES_FILE = require('path').join(__dirname, 'guide-lines.json');
+const GUIDE_LINES = fs.existsSync(LINES_FILE) ? JSON.parse(fs.readFileSync(LINES_FILE, 'utf8')) : null;
+const lineCov = {};
 
 let errors = [], warns = [], stats = { qs: 0, correctLongest: 0, correctShortest: 0 };
 const err = (id, m) => errors.push(`${id}: ${m}`);
@@ -75,6 +80,9 @@ for (const f of process.argv.slice(2)) {
           if (!o.correct && TRAPS.includes(o.trap)) bump(trapCount, o.trap);
         }
         if (!q.takeaway) err(q.id, 'missing takeaway');
+        // Every Practitioner question names the guide lines it tests, primary first.
+        if (!Array.isArray(q.lines) || !q.lines.length || q.lines.some(l => !/^[1-5]\.[1-9]-[ks][1-9][0-9]?$/.test(l))) err(q.id, 'lines must list guide line ids like "2.2-k3"');
+        else for (const l of q.lines) { if (GUIDE_LINES && !GUIDE_LINES[l]) err(q.id, `line ${l} is not in the guide`); bump(lineCov, l); }
         prompts.push([q.id, q.prompt]);
         bump(coverage.practitioner, q.ts);
         checkLengths(q.id, q.options.map(o=>o.text), correct, 1.35);
@@ -105,6 +113,11 @@ for (const [kind, cov] of Object.entries(coverage)) {
   console.log(`${kind} coverage: ` + all.map(t => `${t}:${cov[t] || 0}`).join(' '));
   const missing = all.filter(t => !cov[t]);
   if (missing.length) warn(kind, `no questions for topics ${missing.join(', ')}`);
+}
+if (GUIDE_LINES && Object.keys(lineCov).length) {
+  const ids = Object.keys(GUIDE_LINES), untested = ids.filter(l => !lineCov[l]);
+  console.log(`guide lines tested: ${ids.length - untested.length} of ${ids.length}`);
+  if (untested.length) warn('lines', `${untested.length} guide lines have no Practitioner question: ${untested.join(', ')}`);
 }
 if (trapTotal) console.log('traps: ' + Object.entries(trapCount).sort((a, b) => b[1] - a[1]).map(([t, n]) => `${t} ${n}`).join(', '));
 

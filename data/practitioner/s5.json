@@ -7,6 +7,10 @@
    "id": "s5q1",
    "domain": 3,
    "ts": "3.6",
+   "lines": [
+    "3.6-s2",
+    "3.6-k2"
+   ],
    "type": "single",
    "prompt": "The review step runs claude -p with a prompt that asks for findings as JSON. A script parses stdout and posts each finding as an inline comment. About 1 run in 12 fails to parse because the output is wrapped in a markdown code fence or starts with a sentence such as \"Here are the findings:\". What is the best fix?",
    "options": [
@@ -41,6 +45,11 @@
    "id": "s5q2",
    "domain": 4,
    "ts": "4.1",
+   "lines": [
+    "4.1-s2",
+    "4.1-k3",
+    "4.1-k1"
+   ],
    "type": "single",
    "prompt": "The review reports five categories: security, correctness, performance, naming, and comment accuracy. Over a month, developers dismissed 71% of comment-accuracy findings, most of which flagged comments that were merely terse or loosely worded. A survey shows developers now also dismiss security findings without reading them. What should you do first?",
    "options": [
@@ -75,6 +84,12 @@
    "id": "s5q3",
    "domain": 4,
    "ts": "4.6",
+   "lines": [
+    "4.6-s1",
+    "4.6-k2",
+    "4.6-k1",
+    "3.6-k4"
+   ],
    "type": "single",
    "prompt": "A pipeline step uses one Claude Code session to write a fix for a failing integration test. In the same session it then asks Claude to review the fix for bugs before opening a PR. Human reviewers keep finding off-by-one and null-handling bugs that this review step approved. How should you restructure the review step?",
    "options": [
@@ -109,6 +124,10 @@
    "id": "s5q4",
    "domain": 3,
    "ts": "3.6",
+   "lines": [
+    "3.6-s3",
+    "3.6-s4"
+   ],
    "type": "multi",
    "prompt": "Two complaints arrive about the PR pipeline. When a developer pushes new commits, the re-run review posts a fresh copy of every finding, including ones already raised on earlier commits. Separately, the test-generation step keeps proposing test cases that already exist in the module's test file. Which changes address these complaints? Select TWO.",
    "options": [
@@ -149,6 +168,10 @@
    "id": "s5q5",
    "domain": 4,
    "ts": "4.5",
+   "lines": [
+    "4.5-k3",
+    "4.5-k2"
+   ],
    "type": "single",
    "prompt": "To cut costs, the team moved its nightly test-generation job to the Message Batches API. In the old synchronous version, Claude wrote tests, called a run_tests tool, read the failures, and revised the tests over several turns. Since the move, batch results contain test files that were never executed, and about 30% of them fail when CI runs them the next morning. What is the best way to keep the cost savings?",
    "options": [
@@ -183,6 +206,10 @@
    "id": "s5q6",
    "domain": 3,
    "ts": "3.6",
+   "lines": [
+    "3.6-s5",
+    "3.6-k3"
+   ],
    "type": "single",
    "prompt": "CI-invoked test generation produces many low-value tests, such as assertions on simple getters and constructors. It also builds database objects by hand even though the repository provides factory fixtures in tests/factories/. Developers delete most of the generated tests. Where should guidance on what makes a test valuable and which fixtures to use live?",
    "options": [
@@ -217,6 +244,10 @@
    "id": "s5q7",
    "domain": 4,
    "ts": "4.4",
+   "lines": [
+    "4.4-s3",
+    "4.4-k3"
+   ],
    "type": "single",
    "prompt": "Developers dismiss about 30% of the review bot's inline comments. The team wants to learn which kinds of code trigger the findings that get dismissed, so they can fix the prompt where it matters most. Each finding currently has file, line, severity and message fields. What should they add first?",
    "options": [
@@ -251,6 +282,10 @@
    "id": "s5q8",
    "domain": 1,
    "ts": "1.6",
+   "lines": [
+    "1.6-s3",
+    "1.6-k3"
+   ],
    "type": "single",
    "prompt": "Leadership asks the nightly pipeline to \"add comprehensive tests\" to the legacy billing service, which has 140 source files and almost no tests. The first run walked the files in alphabetical order and spent its whole budget on small helper modules, leaving the invoice and payment paths untested. How should you structure this task?",
    "options": [
@@ -285,6 +320,10 @@
    "id": "s5q9",
    "domain": 2,
    "ts": "2.1",
+   "lines": [
+    "2.1-s4",
+    "2.1-k4"
+   ],
    "type": "single",
    "prompt": "The review agent has two MCP tools with detailed, distinct descriptions: search_code finds definitions and callers in the repository, and search_tickets finds issue-tracker tickets. The system prompt says \"Before commenting on a bug fix, always search the codebase for the original bug report.\" Logs show the agent sending ticket-style queries such as \"login timeout customer report\" to search_code. What should you change first?",
    "options": [
@@ -319,6 +358,11 @@
    "id": "s5q10",
    "domain": 3,
    "ts": "3.6",
+   "lines": [
+    "3.6-k3",
+    "3.1-k2",
+    "3.1-s1"
+   ],
    "type": "single",
    "prompt": "The team lead wrote review criteria in her ~/.claude/CLAUDE.md: flag missing authorization checks on new endpoints, and skip generated code under src/gen/. Her local Claude Code reviews follow them, but teammates' local reviews and the CI review job, which runs claude -p on a fresh runner against the repository checkout, ignore both rules. The team wants the same criteria applied everywhere. What is the best fix?",
    "options": [
@@ -353,6 +397,10 @@
    "id": "s5q11",
    "domain": 4,
    "ts": "4.1",
+   "lines": [
+    "4.1-s3",
+    "4.1-k1"
+   ],
    "type": "single",
    "prompt": "The review prompt says to rate each finding critical, high, medium, or low \"based on its impact.\" An audit finds the same missing null check on a request parameter rated critical in one pull request and low in another, and developers have started ignoring severity labels. What change will make severity classification consistent?",
    "options": [
@@ -387,6 +435,10 @@
    "id": "s5q12",
    "domain": 4,
    "ts": "4.1",
+   "lines": [
+    "4.1-s1",
+    "4.1-k2"
+   ],
    "type": "single",
    "prompt": "The review prompt ends with \"Only report high-confidence findings.\" Developers still dismiss most comments, which flag variable names, early returns, and other idioms the codebase uses everywhere, while real logic bugs get buried among them. What should you change in the prompt?",
    "options": [
@@ -421,6 +473,12 @@
    "id": "s5q13",
    "domain": 4,
    "ts": "4.1",
+   "lines": [
+    "4.1-s1",
+    "4.1-s2",
+    "4.1-k3",
+    "4.1-k2"
+   ],
    "type": "multi",
    "prompt": "The team is adding a new \"missing test coverage\" category to the PR review, alongside the security and correctness categories developers trust today. Leadership worries that a noisy new category could make developers start dismissing every finding. Which practices should the team adopt for the launch? Select TWO.",
    "options": [
@@ -461,6 +519,10 @@
    "id": "s5q14",
    "domain": 4,
    "ts": "4.2",
+   "lines": [
+    "4.2-s2",
+    "4.2-k1"
+   ],
    "type": "single",
    "prompt": "Review findings are produced with --json-schema, and every finding has location, issue, severity, and suggested_fix. Developers say the content still varies: some locations are line ranges and others are function names, and some suggested fixes are concrete code while others just say \"consider refactoring.\" The prompt already describes each field in a paragraph. What is the most effective next step?",
    "options": [
@@ -495,6 +557,10 @@
    "id": "s5q15",
    "domain": 4,
    "ts": "4.2",
+   "lines": [
+    "4.2-s3",
+    "4.2-k3"
+   ],
    "type": "single",
    "prompt": "The security review flags every SQL string the code builds as possible injection, including queries that join constant table names and pass all user values as bound parameters. The team has added nine named exceptions to the prompt, but each week developers find another safe variant that still gets flagged. How should you improve precision?",
    "options": [
@@ -529,6 +595,9 @@
    "id": "s5q16",
    "domain": 4,
    "ts": "4.5",
+   "lines": [
+    "4.5-s4"
+   ],
    "type": "single",
    "prompt": "A nightly Message Batches job generates tests for about 2,000 changed functions. The team just rewrote the prompt for a new test framework. The last time a rewritten prompt went straight into the full batch, a systematic import mistake forced them to resubmit 35% of the requests. What should they do before the next full nightly run?",
    "options": [
@@ -563,6 +632,11 @@
    "id": "s5q17",
    "domain": 4,
    "ts": "4.6",
+   "lines": [
+    "4.6-s3",
+    "5.5-s3",
+    "5.5-k3"
+   ],
    "type": "single",
    "prompt": "Large pull requests get about 40 review findings each, and two senior engineers can verify only a few per PR. No finding may be dropped: each one is either posted directly or checked by an engineer first. The team has six months of past findings labeled accepted or dismissed by developers. What design decides which findings the engineers check?",
    "options": [
@@ -597,6 +671,14 @@
    "id": "s5q18",
    "domain": 4,
    "ts": "4.6",
+   "lines": [
+    "4.6-s1",
+    "4.6-s2",
+    "4.6-k1",
+    "4.6-k3",
+    "1.6-s2",
+    "1.6-k2"
+   ],
    "type": "multi",
    "prompt": "An auto-fix job has one Claude Code session write a 16-file change, then review the whole change in a single pass in that same session before opening a PR. Human reviewers report two problems: subtle bugs the session introduced get approved, and review of the later files is shallow. Which changes fix these problems? Select TWO.",
    "options": [
@@ -637,6 +719,10 @@
    "id": "s5q19",
    "domain": 4,
    "ts": "4.6",
+   "lines": [
+    "4.6-s2",
+    "4.6-k3"
+   ],
    "type": "single",
    "prompt": "After attention problems on large PRs, the team switched to one review pass per changed file. Local findings improved, but last week a PR renamed the currency field in orders/serializer.py and nothing flagged that billing/invoice.py still reads the old name. Each per-file pass saw only its own file. What should the team add?",
    "options": [
@@ -666,6 +752,120 @@
     }
    ],
    "takeaway": "Per-file passes catch local issues; cross-file problems need their own integration pass over data flow between files."
+  },
+  {
+   "id": "s5q20",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-k1"
+   ],
+   "type": "single",
+   "prompt": "Two pipeline steps call Claude Code. The review step runs claude -p \"Review this diff for correctness bugs\" and exits with its findings on stdout. A new release-notes step, copied from a developer's terminal, runs claude \"Draft release notes from these commits\". Its log ends at Claude Code's input prompt, and the publish step after it receives nothing on stdout. A teammate asks what accounts for the difference. Which statement is accurate?",
+   "options": [
+    {
+     "text": "The review prompt asks for a finished result, which ends the session; telling the release-notes prompt to reply once and exit would act the same.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Prompt wording does not change how the CLI runs; without -p, Claude Code still opens an interactive session that waits for the next input."
+    },
+    {
+     "text": "The review step's repository has a CLAUDE.md telling Claude Code to run without interaction, which the release-notes step's checkout lacks.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "CLAUDE.md supplies project context such as standards and criteria; instructions in it do not switch Claude Code between interactive and non-interactive mode."
+    },
+    {
+     "text": "The -p flag runs Claude Code non-interactively: it processes the prompt, prints the result to stdout and exits instead of waiting for input.",
+     "correct": true,
+     "trap": null,
+     "rationale": "-p (--print) is the documented non-interactive mode for automated pipelines, so the review step exits with output and the step without it waits at the prompt."
+    },
+    {
+     "text": "Both steps run interactively, so the release-notes runner needs the kind of wrapper script that feeds answers to Claude Code's prompts.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "The review step is not interactive: -p makes Claude Code exit after printing its result, so a wrapper that feeds answers is unneeded machinery."
+    }
+   ],
+   "takeaway": "The -p (--print) flag runs Claude Code non-interactively: it processes the prompt, prints the result and exits, which is what pipelines need."
+  },
+  {
+   "id": "s5q21",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-s1",
+    "3.6-k1"
+   ],
+   "type": "single",
+   "prompt": "A blocking check generates tests for each pull request's changed files, and merging waits on it. Its script runs claude \"Generate unit tests for the changed files in this diff\". After 3 of the first 10 runs sat until the 60-minute runner timeout, a teammate added \"Never ask questions; decide on your own\" to the prompt. Hangs fell to about 1 run in 40, and each remaining log still ends at Claude Code's input prompt. What should you change?",
+   "options": [
+    {
+     "text": "Repeat the never-ask instruction in CLAUDE.md and again at the end of the prompt, so that the remaining pauses for input stop too.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Wording made pauses rarer but cannot rule them out; without -p the CLI still runs an interactive session that waits whenever it pauses."
+    },
+    {
+     "text": "Run the prompt with claude -p, so Claude Code runs non-interactively, prints its result and exits instead of waiting for a reply.",
+     "correct": true,
+     "trap": null,
+     "rationale": "The -p flag is how Claude Code runs in CI without interactive input hangs; it prints the result to stdout and exits."
+    },
+    {
+     "text": "Lower the step timeout to 10 minutes and rerun the job automatically, so a stalled run frees the runner and gets a second try.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "The rerun uses the same interactive invocation and can stall the same way; this shortens the hang without removing its cause."
+    },
+    {
+     "text": "Send the test-generation request through the Message Batches API, which never waits for user input, and poll until the result arrives.",
+     "correct": false,
+     "trap": "batch-for-blocking",
+     "rationale": "Batch processing can take up to 24 hours with no latency guarantee, which is unacceptable for a check that merging waits on."
+    }
+   ],
+   "takeaway": "Run Claude Code in CI with -p; prompt wording can make input pauses rarer, but only -p stops the CLI from waiting for input."
+  },
+  {
+   "id": "s5q22",
+   "domain": 4,
+   "ts": "4.5",
+   "lines": [
+    "4.5-s1",
+    "4.5-k1",
+    "4.5-k2"
+   ],
+   "type": "single",
+   "prompt": "Two workloads call Claude synchronously today. A release gate starts at 06:00 to review the day's change summary, and the 09:00 production deploy cannot proceed until it passes; nobody watches it run. A weekly flaky-test audit sends one request per test file on Friday evening, and its report is read on Monday morning. Finance asks you to cut costs using the Message Batches API. Which plan should you adopt?",
+   "options": [
+    {
+     "text": "Move both to the Batches API, since nobody waits on either run as it happens and the gate has three hours of slack before the deploy.",
+     "correct": false,
+     "trap": "batch-for-blocking",
+     "rationale": "A batch can take up to 24 hours with no latency SLA, so three hours of slack does not guarantee the gate finishes before the deploy it blocks."
+    },
+    {
+     "text": "Batch the release gate, since it runs unattended before anyone starts work, and keep the weekly audit synchronous so its report is complete.",
+     "correct": false,
+     "trap": "batch-for-blocking",
+     "rationale": "This reverses the match: the gate blocks a deploy three hours later and needs synchronous calls, while the weekend audit tolerates delay and suits batch."
+    },
+    {
+     "text": "Batch the weekly audit, and keep the release gate synchronous, since a batch can take up to 24 hours and the gate has only three.",
+     "correct": true,
+     "trap": null,
+     "rationale": "The audit has a whole weekend to finish and gains the 50% saving, while the gate blocks a deploy and needs a predictable finish that the batch window cannot promise."
+    },
+    {
+     "text": "Keep both synchronous, and cut the audit's cost by sending only a 10% sample of test files each week instead of every file.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "Sampling cuts cost by dropping coverage, when the audit could keep full coverage at half the cost through the Batches API."
+    }
+   ],
+   "takeaway": "A step that blocks something on a deadline shorter than the 24-hour batch window needs synchronous calls, even when nobody is watching it run."
   }
  ]
 }

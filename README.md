@@ -3,7 +3,7 @@
 A study app for the Claude Certified Architect Foundations exam (CCAR-F). It has two paths.
 
 - **Learner** starts with a short animated tour of the exam, then teaches 30 concepts, one per task statement in the official exam guide. It has three levels: Foundations (friendly questions), Applied (short realistic situations) and an Exam bridge into Practitioner. Each level is made of short lessons, one per domain. A wrong answer opens a plain explanation and then a similar question, and missed ideas come back in later lessons. A level unlocks at 70% right on the first try in the level before it.
-- **Practitioner** has 120 exam-style scenario questions, weighted like the real exam's domains, including multi-select ones. Every option is explained and every wrong option names its trap. Sessions are a practice set of 12, 24 or 48 questions, a 60-question timed exam simulation, a focus set on one domain or scenario (same sizes), an endless session that keeps going until you press Finish, or a review of questions you got wrong. Questions you have not seen come first.
+- **Practitioner** has 151 exam-style scenario questions that together test every knowledge and skill line in section 6 of the official exam guide, including multi-select ones. Every option is explained and every wrong option names its trap. Sessions are a practice set of 12, 24 or 48 questions, a 60-question timed exam simulation, a focus set on one domain or scenario (same sizes), an endless session that keeps going until you press Finish, a review of questions you got wrong, or a weak-spots set. Weak spots is built from your own answer history: missed questions come back after a gap (20 minutes, then a day) until you get them right twice in a row, and the rest of the set comes from the guide lines you miss most, with confident mistakes weighted double. Questions you have not seen come first.
 
 Progress (lessons, seen and missed questions, runs in progress) is saved under the email you enter and synced across devices.
 
@@ -11,7 +11,7 @@ Progress (lessons, seen and missed questions, runs in progress) is saved under t
 
 - `src/index.html` is the app: markup, styles and logic in one file.
 - `data/learner.json` holds the Learner concepts. `data/practitioner/s1.json` to `s6.json` hold one Practitioner scenario each.
-- Every concept and question has a `ts` tag naming the exam guide task statement it tests (for example `"2.2"`).
+- Every concept and question has a `ts` tag naming the exam guide task statement it tests (for example `"2.2"`). Practitioner questions also have a `lines` list naming the exact guide lines they test (for example `"2.2-k3"`). When the gitignored `tools/guide-lines.json` is present, the validator checks those ids and reports any guide line with no question.
 - `tools/validate.js` checks the banks. It fails a question when option lengths differ too much, when its `ts` tag is wrong, or when its prompt is a near-duplicate of another. It fails the bank when the correct answer is too often the longest or the shortest option, warns when one trap dominates, and prints coverage by task statement.
 - `tools/WRITING-BRIEF.md` is the brief for writing new questions. It expects a local copy of the exam guide at `tools/exam-guide.txt`, which is gitignored.
 - `tools/build.js` inlines the banks into the page and writes `public/index.html`.

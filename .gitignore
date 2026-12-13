@@ -3,3 +3,4 @@ node_modules/
 .DS_Store
 tools/exam-guide.txt
 .wrangler/
+tools/guide-lines.json

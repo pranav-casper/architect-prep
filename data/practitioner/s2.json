@@ -7,6 +7,11 @@
    "id": "s2q1",
    "domain": 3,
    "ts": "3.1",
+   "lines": [
+    "3.1-s1",
+    "3.1-k2",
+    "3.1-k1"
+   ],
    "type": "single",
    "prompt": "A developer who joined last week says Claude never follows the team's API error-handling conventions for her, while it does for the tech lead. Running /memory on both machines shows that the tech lead's session loads ~/.claude/CLAUDE.md, which contains those conventions. The repository's CLAUDE.md does not mention them. What is the right fix?",
    "options": [
@@ -41,6 +46,11 @@
    "id": "s2q2",
    "domain": 2,
    "ts": "2.4",
+   "lines": [
+    "2.4-s1",
+    "2.4-k2",
+    "2.4-k1"
+   ],
    "type": "single",
    "prompt": "The team wants everyone to use the same Jira MCP server in Claude Code. A developer committed a working .mcp.json, but it contains his personal API token in plain text, and security has asked for it to be removed. Other developers still need the server to be available automatically when they clone the repository. What should you do?",
    "options": [
@@ -75,6 +85,13 @@
    "id": "s2q3",
    "domain": 3,
    "ts": "3.4",
+   "lines": [
+    "3.4-s4",
+    "3.4-s3",
+    "3.4-s1",
+    "3.4-k4",
+    "3.4-k3"
+   ],
    "type": "single",
    "prompt": "You are replacing a homegrown date library with date-fns. A search shows 47 files import it, and some call sites depend on its unusual timezone handling. In an earlier attempt, output from dozens of Grep and Read calls filled the context window before any plan existed. How should you run the next attempt?",
    "options": [
@@ -109,6 +126,11 @@
    "id": "s2q4",
    "domain": 3,
    "ts": "3.2",
+   "lines": [
+    "3.2-s2",
+    "3.2-s3",
+    "3.2-k3"
+   ],
    "type": "multi",
    "prompt": "The team's /dependency-audit skill in .claude/skills/ walks the whole monorepo and prints thousands of lines. After running it, developers notice Claude losing track of decisions made earlier in the same session. Security also wants the skill limited so that it cannot modify files or run shell commands while it runs. Which two changes meet these needs? Select TWO.",
    "options": [
@@ -149,6 +171,10 @@
    "id": "s2q5",
    "domain": 3,
    "ts": "3.5",
+   "lines": [
+    "3.5-s1",
+    "3.5-k1"
+   ],
    "type": "single",
    "prompt": "You ask Claude Code to write normalizePhone(), which converts legacy CRM phone strings to E.164. You have rewritten the prose requirements three times, and each version still handles extensions like \"x204\" and numbers without a country code differently. What should you do next?",
    "options": [
@@ -183,6 +209,11 @@
    "id": "s2q6",
    "domain": 5,
    "ts": "5.4",
+   "lines": [
+    "5.4-s2",
+    "5.4-k2",
+    "5.4-k1"
+   ],
    "type": "single",
    "prompt": "A developer spends an afternoon in one Claude Code session mapping how payments flow through a legacy service. Early on, Claude correctly named LedgerWriter and RetryQueue as the key classes. Three hours later its answers contradict those findings and refer to \"a typical repository pattern\" instead of the classes it found. What should the developer do going forward?",
    "options": [
@@ -217,6 +248,10 @@
    "id": "s2q7",
    "domain": 3,
    "ts": "3.1",
+   "lines": [
+    "3.1-s2",
+    "3.1-k3"
+   ],
    "type": "single",
    "prompt": "Your monorepo has 9 packages. The team's coding standards live in four files under docs/standards/: typescript.md, python.md, accessibility.md and data-privacy.md. Each package needs a different subset, chosen by that package's maintainers, and the standards change often. How should each package get the right standards?",
    "options": [
@@ -251,6 +286,10 @@
    "id": "s2q8",
    "domain": 3,
    "ts": "3.1",
+   "lines": [
+    "3.1-s3",
+    "3.1-k4"
+   ],
    "type": "single",
    "prompt": "The root CLAUDE.md has grown to 1,900 lines covering testing, API conventions, deployment and code style. Three developers edited it last week and hit merge conflicts, and people struggle to find which section governs a topic. Everything in it applies across the whole repository. What is the most maintainable way to organize it?",
    "options": [
@@ -285,6 +324,9 @@
    "id": "s2q9",
    "domain": 3,
    "ts": "3.1",
+   "lines": [
+    "3.1-s4"
+   ],
    "type": "single",
    "prompt": "Two developers working in packages/billing get different behavior: for one, Claude always wraps money values in the team's Decimal helper, and for the other it uses plain numbers. Both have pulled the latest main branch and run the same Claude Code version. Before changing any configuration, what should you do first?",
    "options": [
@@ -319,6 +361,10 @@
    "id": "s2q10",
    "domain": 3,
    "ts": "3.2",
+   "lines": [
+    "3.2-s4",
+    "3.2-k2"
+   ],
    "type": "single",
    "prompt": "The team's /scaffold-endpoint skill needs a route name and an HTTP method. When developers invoke it with no arguments, Claude guesses, and last week it generated a POST /items handler nobody asked for. You want developers prompted for the missing values without otherwise changing how the skill works. What should you add?",
    "options": [
@@ -353,6 +399,9 @@
    "id": "s2q11",
    "domain": 3,
    "ts": "3.2",
+   "lines": [
+    "3.2-s5"
+   ],
    "type": "single",
    "prompt": "Your project CLAUDE.md contains a 350-line release procedure: bump versions, update the changelog, tag and publish. Releases happen about twice a month, but the procedure loads in every session, and developers say Claude sometimes starts editing the changelog during unrelated work. What should you do with the procedure?",
    "options": [
@@ -387,6 +436,11 @@
    "id": "s2q12",
    "domain": 3,
    "ts": "3.3",
+   "lines": [
+    "3.3-s1",
+    "3.3-k2",
+    "3.3-k1"
+   ],
    "type": "multi",
    "prompt": "Terraform conventions take up 220 lines of the root CLAUDE.md. Terraform files live in infra/ and also in a deploy/ folder inside each of 12 services. Frontend developers never touch Terraform but still load these conventions in every session. Which two changes make the conventions load only when they are needed, from one copy that is easy to maintain? Select TWO.",
    "options": [
@@ -427,6 +481,11 @@
    "id": "s2q13",
    "domain": 3,
    "ts": "3.3",
+   "lines": [
+    "3.3-s3",
+    "3.3-k3",
+    "3.3-s2"
+   ],
    "type": "single",
    "prompt": "Each of 9 packages has its own CLAUDE.md that repeats the team's SQL migration conventions, because migration files live in packages/*/migrations/. Last month someone updated the rule on reversible migrations in 4 of the copies, and new migrations in the other 5 packages still break it. What should you change?",
    "options": [
@@ -461,6 +520,10 @@
    "id": "s2q14",
    "domain": 3,
    "ts": "3.3",
+   "lines": [
+    "3.3-s2",
+    "3.3-k3"
+   ],
    "type": "single",
    "prompt": "Your React conventions live in .claude/rules/react.md with paths: [\"packages/web/**/*\"], because packages/web was the first package to use React. Since then, packages/admin and packages/checkout have added .tsx components, and Claude does not apply the conventions when editing them. The conventions are the same for every .tsx file in the repository. What should you change?",
    "options": [
@@ -495,6 +558,10 @@
    "id": "s2q15",
    "domain": 3,
    "ts": "3.4",
+   "lines": [
+    "3.4-s2",
+    "3.4-k2"
+   ],
    "type": "single",
    "prompt": "A production error report includes a stack trace pointing to line 88 of src/utils/formatInvoice.ts, where a null discount value causes a TypeError. The fix is a null check in that one function, and an existing test file covers it. A teammate proposes that every Claude Code task must start in plan mode. How should you handle this fix?",
    "options": [
@@ -529,6 +596,10 @@
    "id": "s2q16",
    "domain": 3,
    "ts": "3.4",
+   "lines": [
+    "3.4-s1",
+    "3.4-k1"
+   ],
    "type": "single",
    "prompt": "You need to add inventory sync between the orders service and a supplier. One option uses the supplier's webhooks and needs a new public endpoint and a queue. The other polls the supplier's API every minute from an existing cron worker. Either way the change touches the orders, inventory and notifications packages. How should you start?",
    "options": [
@@ -563,6 +634,10 @@
    "id": "s2q17",
    "domain": 3,
    "ts": "3.5",
+   "lines": [
+    "3.5-s3",
+    "3.5-k3"
+   ],
    "type": "single",
    "prompt": "You ask Claude Code to add a caching layer in front of a pricing service. Nobody on the team has built caching for this service before, and your request covers only the cache library and a 5-minute TTL. You suspect there are design questions you have not thought of. What should you do before implementation starts?",
    "options": [
@@ -597,6 +672,10 @@
    "id": "s2q18",
    "domain": 3,
    "ts": "3.5",
+   "lines": [
+    "3.5-s5",
+    "3.5-k4"
+   ],
    "type": "single",
    "prompt": "Claude generated a retry wrapper for a payment API that sits behind a 30-second gateway timeout. Review finds three problems: the per-attempt timeout is 12 seconds, it retries 4 times, and the backoff doubles from 2 seconds. Each value can only be set correctly with the other two in mind, so the total stays under 30 seconds. How should you ask for the fix?",
    "options": [
@@ -631,6 +710,11 @@
    "id": "s2q19",
    "domain": 5,
    "ts": "5.4",
+   "lines": [
+    "5.4-s5",
+    "5.4-s1",
+    "5.4-k3"
+   ],
    "type": "multi",
    "prompt": "A developer is mapping the order-fulfillment flow of a large legacy service in one long Claude Code session. Grep and Read output from discovery has filled most of the context, and Claude's newer answers have started to drift. The next phase has three separate questions: which modules write to the shipments table, where retries happen, and which tests cover cancellations. Which two steps should the developer take? Select TWO.",
    "options": [
@@ -666,6 +750,234 @@
     }
    ],
    "takeaway": "In long explorations, use /compact to cut verbose output and delegate specific questions to subagents that return summaries."
+  },
+  {
+   "id": "s2q20",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-k1"
+   ],
+   "type": "single",
+   "prompt": "Priya wrote a /gen-migration command that scaffolds a reversible SQL migration. It works for her in every repository she opens, including personal side projects. Teammates who pulled main do not have the command, and git log shows no commits touching .claude/. Which explanation fits these facts?",
+   "options": [
+    {
+     "text": "The command file is in ~/.claude/commands/ in her home folder, which is personal to her and outside every repository.",
+     "correct": true,
+     "trap": null,
+     "rationale": "User-scoped commands in ~/.claude/commands/ follow one developer into every project and are never shared through version control, which matches every fact here."
+    },
+    {
+     "text": "The command file is in the repo's .claude/commands/, but .gitignore excludes it, so it stays in her own clone of the repo.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "A file inside this repository would not appear in her side projects. The command lives at the user level, not the project level."
+    },
+    {
+     "text": "Repo commands in .claude/commands/ reach teammates only once converted to a skill in .claude/skills/, which she skipped.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Commands in .claude/commands/ are shared through version control as they are, with no conversion. This also would not explain the command working in her side projects."
+    },
+    {
+     "text": "Her ~/.claude/CLAUDE.md defines /gen-migration as an instruction, and that file loads only for her, in every project.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "CLAUDE.md holds instructions and context, not command definitions. A personal slash command is a file in ~/.claude/commands/."
+    }
+   ],
+   "takeaway": "Commands in ~/.claude/commands/ are personal and follow you across projects; only .claude/commands/ in the repository is shared through version control."
+  },
+  {
+   "id": "s2q21",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-s1"
+   ],
+   "type": "single",
+   "prompt": "Each developer keeps their own /pr-description command in ~/.claude/commands/. A review found three different versions: some skip the linked ticket, and one omits the rollout plan the team now requires. New hires have no copy at all. What should you do?",
+   "options": [
+    {
+     "text": "Put one pr-description.md in the repo's .claude/commands/, commit it, and have developers remove their personal copies.",
+     "correct": true,
+     "trap": null,
+     "rationale": "A project-scoped command is version-controlled, so every developer, including new hires, gets the same current version on clone or pull."
+    },
+    {
+     "text": "Post the correct version on the team wiki and ask everyone to copy it into ~/.claude/commands/ again after each change.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "This fixes today's drift but keeps the cause: separate personal copies that fall out of date and that new hires must remember to install."
+    },
+    {
+     "text": "Add all the PR description steps to the root CLAUDE.md so that every session in the repository loads them automatically.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "CLAUDE.md is always-loaded context, not an invocable command. The steps would load into every session, even ones with no PR to write."
+    },
+    {
+     "text": "Build a small MCP server with a pr_description tool and add it to the project's .mcp.json so that everyone receives it.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "A server is new infrastructure for something a committed command file in .claude/commands/ already shares with the whole team."
+    }
+   ],
+   "takeaway": "A command the whole team should share belongs in the repository's .claude/commands/, where version control keeps one copy for everyone."
+  },
+  {
+   "id": "s2q22",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-k4"
+   ],
+   "type": "single",
+   "prompt": "The team's project skill /write-tests in .claude/skills/ generates Jest tests in the team's style. Marco wants a version that also adds property-based tests with fast-check for his own exploratory work. The rest of the team does not want that behavior or another entry in their skill list. Which approach gives Marco his variant without affecting teammates?",
+   "options": [
+    {
+     "text": "Create a personal skill in ~/.claude/skills/ under a new name, like write-tests-prop, and leave the project skill as it is.",
+     "correct": true,
+     "trap": null,
+     "rationale": "A personal skill with a different name is available only to Marco and leaves the shared /write-tests exactly as the team uses it."
+    },
+    {
+     "text": "Commit the variant to the repository as .claude/skills/write-tests-prop/ so that it is versioned alongside the original.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "A committed skill appears for every developer, adding an option the rest of the team said it does not want."
+    },
+    {
+     "text": "Add an optional property-tests argument to the shared skill, with an argument-hint, so that anyone can ask for the extra tests.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "This changes the skill everyone uses to serve one person's preference. A personal variant needs no change to the shared skill."
+    },
+    {
+     "text": "Keep an uncommitted edit to .claude/skills/write-tests/SKILL.md in his own clone and take great care never to commit it.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "A personal change sits in a project-scoped file, where one careless commit changes the skill for the whole team."
+    }
+   ],
+   "takeaway": "Personal variants of a team skill go in ~/.claude/skills/ under a different name, so teammates' skills stay untouched."
+  },
+  {
+   "id": "s2q23",
+   "domain": 3,
+   "ts": "3.5",
+   "lines": [
+    "3.5-k2"
+   ],
+   "type": "single",
+   "prompt": "Two developers each asked Claude Code for parseDuration(), which turns strings like \"1h30m\" into seconds. The first described the rules in prose and replied \"still wrong for some inputs\" after each attempt; after six rounds, each fix broke a case that had worked before. The second wrote a 25-case test suite first, pasted the failing test output after each run, and finished in two rounds. What best explains the difference?",
+   "options": [
+    {
+     "text": "The tests fixed expected behavior up front, and each failure named exact inputs and outputs, so fixes were targeted and regressions visible.",
+     "correct": true,
+     "trap": null,
+     "rationale": "This is test-driven iteration. The suite defines done up front, and shared failures tell Claude exactly what to change while catching anything that breaks."
+    },
+    {
+     "text": "Pasted test output works as a hard constraint that the model is required to satisfy, while feedback written in prose is treated only as a suggestion.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Test output is not enforced on the model. It helps because it is specific and repeatable, not because it binds the model."
+    },
+    {
+     "text": "The 25 cases acted as few-shot examples, so pasting them in as examples without ever running them would have worked just as well.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Without running the tests there are no failures to share and no check for regressions, which is what made the second approach converge."
+    },
+    {
+     "text": "The second workflow had Claude review its own code against the requirements after each round, and that self-check caught the regressions.",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "The check came from running an independent test suite, not from Claude reviewing its own work, which tends to miss its own mistakes."
+    }
+   ],
+   "takeaway": "Write the test suite first, then iterate by sharing the specific test failures; the tests define done and expose regressions."
+  },
+  {
+   "id": "s2q24",
+   "domain": 3,
+   "ts": "3.5",
+   "lines": [
+    "3.5-s2"
+   ],
+   "type": "multi",
+   "prompt": "You are about to have Claude Code write importContacts(), which reads a CSV export into the CRM. It must handle quoted commas, a byte-order mark and blank trailing lines, and it must import a 200,000-row file in under 10 seconds. Nothing has been written yet. Which two steps should you take? Select TWO.",
+   "options": [
+    {
+     "text": "Write tests first for normal rows, quoted commas, the byte-order mark, blank trailing lines and 10 seconds for 200,000 rows.",
+     "correct": true,
+     "trap": null,
+     "rationale": "A suite written before implementation pins down expected behavior, edge cases and the performance requirement, so success is measurable."
+    },
+    {
+     "text": "After each attempt, run the suite and give Claude the specific failing tests and their output as the basis for its next attempt.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Sharing exact failures turns each round into a targeted fix and shows at once if a change broke something that passed before."
+    },
+    {
+     "text": "Have Claude write importContacts() first, then have it write a test suite based on that implementation to confirm that it works.",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "Tests derived from the code encode whatever the code already does, bugs included, so they confirm the implementation instead of checking it."
+    },
+    {
+     "text": "State the 10-second limit in the prompt but leave it out of the suite, since timing tests can be flaky on other machines.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "A limit stated only in prose is never checked. The suite should cover the performance requirement too, so a slow version fails visibly like any other bug."
+    },
+    {
+     "text": "Instead of runnable tests, paste 30 sample CSV rows with their expected records into the prompt as examples to follow.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Examples cannot check the 10-second requirement or catch regressions. Runnable tests and their failures are what drive each iteration."
+    }
+   ],
+   "takeaway": "Write tests for behavior, edge cases and performance before implementation, then iterate by sharing the specific failures."
+  },
+  {
+   "id": "s2q25",
+   "domain": 3,
+   "ts": "3.5",
+   "lines": [
+    "3.5-s4"
+   ],
+   "type": "single",
+   "prompt": "Claude Code wrote a migration script that fills a new users.full_name column from first_name, middle_name and last_name. Rows with a NULL middle_name came out as \"Ana null Silva\". You asked Claude to \"handle nulls properly,\" and the next version wrote \"Ana  Silva\" with a double space for both NULL and empty middle names. What should you do next?",
+   "options": [
+    {
+     "text": "Give Claude specific test cases with input and expected output for NULL, empty and present middle names, and have it make them pass.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Concrete inputs with expected outputs state exactly how each edge case should come out, which vague wording like \"handle nulls properly\" did not."
+    },
+    {
+     "text": "Rewrite the request in stronger terms, stating in capitals that the full_name output must never contain null or extra spaces.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Stronger wording is still prose open to interpretation. It does not show what the correct output is for each kind of row."
+    },
+    {
+     "text": "Add a final UPDATE that replaces \"null\" and double spaces in full_name once the migration script has finished running on all rows.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "This patches the visible output after the fact and leaves the script's edge-case logic wrong for the next run or a new kind of row."
+    },
+    {
+     "text": "Ask Claude to reread its own script carefully and list every remaining place where a null value could still cause a problem.",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "The same session rereading its own work tends to repeat its own assumptions. It needs the expected result for each case, not another self-check."
+    }
+   ],
+   "takeaway": "To fix edge-case handling, give specific test cases with example inputs and expected outputs rather than broader instructions."
   }
  ]
 }

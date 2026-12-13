@@ -7,6 +7,10 @@
    "id": "s6q1",
    "domain": 4,
    "ts": "4.3",
+   "lines": [
+    "4.3-s4",
+    "4.3-k4"
+   ],
    "type": "single",
    "prompt": "About 18% of invoices from small vendors have no purchase order number. The extract_invoice schema marks po_number as a required string. An audit shows that for these invoices the model returns values such as \"PO-0000\" or repeats the invoice number, which then fail matching in the finance system. What is the most effective fix?",
    "options": [
@@ -41,6 +45,12 @@
    "id": "s6q2",
    "domain": 4,
    "ts": "4.4",
+   "lines": [
+    "4.4-s1",
+    "4.4-k1",
+    "4.4-k4",
+    "4.3-k3"
+   ],
    "type": "single",
    "prompt": "Extraction uses tool_use with a strict schema, and no JSON syntax errors have occurred in months. However, the validator finds that in 6% of invoices the extracted line_items amounts do not add up to the extracted total. In most of these cases a line item was split across a page break. How should you improve accuracy for these invoices?",
    "options": [
@@ -75,6 +85,10 @@
    "id": "s6q3",
    "domain": 4,
    "ts": "4.3",
+   "lines": [
+    "4.3-s2",
+    "4.3-k2"
+   ],
    "type": "single",
    "prompt": "Documents arrive unlabeled and may be invoices, receipts, or contracts. Each request includes three tools, extract_invoice, extract_receipt, and extract_contract, with tool_choice set to \"auto\". In about 4% of requests the model responds with a prose summary of the document instead of calling a tool, and the pipeline drops those documents. What is the best fix?",
    "options": [
@@ -109,6 +123,12 @@
    "id": "s6q4",
    "domain": 5,
    "ts": "5.5",
+   "lines": [
+    "5.5-s2",
+    "5.5-s1",
+    "5.5-k1",
+    "5.5-k2"
+   ],
    "type": "multi",
    "prompt": "After three months, the pipeline shows 97% field-level accuracy against human review. Finance wants to stop human review for every extraction the model marks as high confidence. Before you agree, which steps should you take? Select TWO.",
    "options": [
@@ -149,6 +169,10 @@
    "id": "s6q5",
    "domain": 4,
    "ts": "4.5",
+   "lines": [
+    "4.5-s3",
+    "4.5-k4"
+   ],
    "type": "single",
    "prompt": "The monthly backlog of 40,000 documents is submitted through the Message Batches API. When results return, 1,150 requests have errored because their documents, mostly long supplier contracts, exceeded the context limit. The other results are valid. How should you handle this?",
    "options": [
@@ -183,6 +207,11 @@
    "id": "s6q6",
    "domain": 5,
    "ts": "5.6",
+   "lines": [
+    "5.6-s3",
+    "4.4-s4",
+    "5.6-k3"
+   ],
    "type": "single",
    "prompt": "On some supplier contracts, the cover summary states one total contract value while the pricing schedule in an appendix adds up to a different amount. The schema has a single contract_value field. Reviewers see the model return the summary figure on some contracts and the schedule figure on others. What is the best change to the extraction design?",
    "options": [
@@ -217,6 +246,10 @@
    "id": "s6q7",
    "domain": 4,
    "ts": "4.5",
+   "lines": [
+    "4.5-s2",
+    "4.5-k1"
+   ],
    "type": "single",
    "prompt": "Contracts arrive throughout the day, and the business needs each one's extracted data within 30 hours of arrival. Extraction runs on the Message Batches API, which can take up to 24 hours to process a batch. Today the team submits one batch at midnight. How often must they submit batches to guarantee the 30-hour deadline?",
    "options": [
@@ -251,6 +284,11 @@
    "id": "s6q8",
    "domain": 1,
    "ts": "1.4",
+   "lines": [
+    "1.4-s1",
+    "1.4-k2",
+    "1.4-k1"
+   ],
    "type": "single",
    "prompt": "An extraction agent has three tools: extract_invoice, validate_extraction, and post_to_ledger. The system prompt says to always call validate_extraction and get a pass before posting. Audits find that about 2% of ledger entries were posted with no passing validation, usually on invoices the model judged \"simple.\" What is the most reliable fix?",
    "options": [
@@ -285,6 +323,11 @@
    "id": "s6q9",
    "domain": 2,
    "ts": "2.3",
+   "lines": [
+    "2.3-s4",
+    "4.3-s3",
+    "2.3-k4"
+   ],
    "type": "single",
    "prompt": "Each document request includes extract_metadata, which reads the vendor name, document type, and currency, plus enrichment tools lookup_vendor and convert_currency. With tool_choice set to \"auto\", the model sometimes calls lookup_vendor first with a guessed vendor name, before any metadata exists. How should you configure the requests so metadata is always extracted first?",
    "options": [
@@ -319,6 +362,10 @@
    "id": "s6q10",
    "domain": 4,
    "ts": "4.2",
+   "lines": [
+    "4.2-s4",
+    "4.2-s5"
+   ],
    "type": "single",
    "prompt": "Supplier contracts put payment terms in different places: a dedicated Payment Terms section, a clause buried in General Provisions, or a row in a pricing table. Reviewers find payment_terms returned as null on 22% of contracts that do state terms, almost all with the clause and table layouts. The prompt already says to search the whole contract. What is the most effective fix?",
    "options": [
@@ -353,6 +400,10 @@
    "id": "s6q11",
    "domain": 4,
    "ts": "4.2",
+   "lines": [
+    "4.2-k4",
+    "4.2-k1"
+   ],
    "type": "single",
    "prompt": "Receipts from farm suppliers list amounts informally, such as \"a dozen\", \"2 flats\", or \"half crate\". The schema has a nullable numeric quantity and a unit field, and a paragraph of instructions explains how to normalize them. Outputs are still inconsistent, and for lines like \"eggs, assorted\" that state no amount the model invents a quantity of 1. What should you add?",
    "options": [
@@ -387,6 +438,9 @@
    "id": "s6q12",
    "domain": 4,
    "ts": "4.3",
+   "lines": [
+    "4.3-s6"
+   ],
    "type": "single",
    "prompt": "The extract_invoice tool schema defines invoice_date as a string, and tool use keeps every result schema-valid. Yet the finance system rejects 9% of records because dates arrive as \"4 March 2025\", \"Mar 4, 2025\", or \"2025-03-04\", copied as each vendor prints them. What is the best fix?",
    "options": [
@@ -421,6 +475,10 @@
    "id": "s6q13",
    "domain": 4,
    "ts": "4.3",
+   "lines": [
+    "4.3-s5",
+    "4.3-k4"
+   ],
    "type": "multi",
    "prompt": "The extract_contract schema defines payment_method as an enum of ach, wire, check, and card. Some contracts specify letters of credit or net settlement, and others say only \"payment by a method agreed between the parties.\" Reviewers find these contracts forced into wire or check. Which schema changes should you make? Select TWO.",
    "options": [
@@ -461,6 +519,10 @@
    "id": "s6q14",
    "domain": 4,
    "ts": "4.4",
+   "lines": [
+    "4.4-s2",
+    "4.4-k2"
+   ],
    "type": "single",
    "prompt": "The validator requires vendor_tax_id, and failed extractions are retried with the specific validation error appended. Format errors usually clear on the first retry. But one group of invoices fails all three retries, and each of them says \"Tax ID as registered in master agreement\" instead of printing the number. What should you do with this group?",
    "options": [
@@ -495,6 +557,9 @@
    "id": "s6q15",
    "domain": 4,
    "ts": "4.4",
+   "lines": [
+    "4.4-s4"
+   ],
    "type": "single",
    "prompt": "When line items do not sum to the invoice total, the pipeline retries with the mismatch in the feedback. Reviewers found that on invoices where the vendor itself made an arithmetic error, retries \"succeed\" because the model changes line item amounts until they match the printed total. How should you redesign this validation?",
    "options": [
@@ -529,6 +594,10 @@
    "id": "s6q16",
    "domain": 5,
    "ts": "5.1",
+   "lines": [
+    "5.1-s4",
+    "5.1-k2"
+   ],
    "type": "single",
    "prompt": "Long supplier contracts are processed in two steps: per-section requests extract obligations, then a consolidation request receives all section results concatenated in page order and builds the final record. Audits show the final record reliably keeps obligations from the first and last sections but often drops ones from the middle sections. What should you change?",
    "options": [
@@ -563,6 +632,10 @@
    "id": "s6q17",
    "domain": 5,
    "ts": "5.5",
+   "lines": [
+    "5.5-s3",
+    "5.5-k3"
+   ],
    "type": "single",
    "prompt": "The model outputs a confidence score for each extracted field, and any field below 0.8 goes to human review. The team picked the 0.8 cutoff without data. A spot check finds that contract renewal dates scored 0.9 or higher are still wrong about 15% of the time, while invoice totals at 0.7 are almost always right. What should you do?",
    "options": [
@@ -597,6 +670,10 @@
    "id": "s6q18",
    "domain": 5,
    "ts": "5.5",
+   "lines": [
+    "5.5-s4",
+    "5.5-k3"
+   ],
    "type": "multi",
    "prompt": "Reviewers can check about 600 of the 40,000 monthly documents. Every extraction carries calibrated field-level confidence scores, and the validator records when a document's own figures contradict each other. You need to decide which documents get the limited review capacity first. Which criteria should drive routing? Select TWO.",
    "options": [
@@ -637,6 +714,10 @@
    "id": "s6q19",
    "domain": 5,
    "ts": "5.6",
+   "lines": [
+    "5.6-s4",
+    "5.6-k4"
+   ],
    "type": "single",
    "prompt": "A contract packet includes a 2022 master agreement with an hourly rate of $120 and a 2024 amendment with a rate of $135. The extractor reports both rates but no dates, so the validator marks every such packet as a conflict, and reviewers spend hours on them. Most turn out to be amendments that changed the rate. What should you change?",
    "options": [
@@ -666,6 +747,124 @@
     }
    ],
    "takeaway": "Capture source and effective dates in structured output so changes over time are not mistaken for conflicting data."
+  },
+  {
+   "id": "s6q20",
+   "domain": 4,
+   "ts": "4.3",
+   "lines": [
+    "4.3-k1"
+   ],
+   "type": "single",
+   "prompt": "A newly acquired subsidiary's receipt pipeline does not use tools. Its prompt pastes a JSON schema and asks the model to reply with a matching JSON object. About 2% of replies fail JSON.parse, mostly from unescaped quotes in vendor names such as Joe's \"Best\" Tiles and from trailing commas. A teammate wants to know why moving to your pipeline's design would remove this class of failure. Which statement is accurate?",
+   "options": [
+    {
+     "text": "Enough examples of well-formed JSON in the prompt make text replies as reliable as tool use, since these errors come from unfamiliar names.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Examples make syntax errors rarer but cannot guarantee valid output; tool use with a JSON schema is the reliable way to get schema-compliant structure."
+    },
+    {
+     "text": "Tool use with a JSON schema is the most reliable way to get schema-compliant output, and it eliminates JSON syntax errors like these.",
+     "correct": true,
+     "trap": null,
+     "rationale": "When the output is the input of a tool call defined by a JSON schema, the structured result is schema-compliant, so malformed quotes and trailing commas stop occurring."
+    },
+    {
+     "text": "No prompt or API option prevents syntax errors, so a JSON repair step after each response is the most reliable approach either way.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "Tool use with JSON schemas does eliminate syntax errors; a repair step patches broken output instead of preventing it."
+    },
+    {
+     "text": "Having the model check its own JSON for errors before replying, in the same request, is what makes structured output reliable.",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "A self-check in the same request is still free-text generation with no structural guarantee; the reliability comes from tool use with a schema."
+    }
+   ],
+   "takeaway": "Tool use with a JSON schema is the most reliable way to get schema-compliant structured output and eliminates JSON syntax errors."
+  },
+  {
+   "id": "s6q21",
+   "domain": 4,
+   "ts": "4.3",
+   "lines": [
+    "4.3-s1"
+   ],
+   "type": "multi",
+   "prompt": "The team is adding freight bills, with fields carrier, pro_number, weight_kg and charges. An engineer's prototype defines a record_freight_bill tool whose JSON input schema has no properties; the field list sits in the tool's description instead. After the model responds, the pipeline reads the values from the model's text output and parses them. Which changes should be made? Select TWO.",
+   "options": [
+    {
+     "text": "Define carrier, pro_number, weight_kg and charges as typed properties in record_freight_bill's input schema.",
+     "correct": true,
+     "trap": null,
+     "rationale": "The extraction tool's JSON schema input parameters are what define the structure the model must produce, so the fields belong there, not in prose."
+    },
+    {
+     "text": "Read the extracted record from the tool_use response's input values, not from any text the model writes.",
+     "correct": true,
+     "trap": null,
+     "rationale": "With tool-based extraction, the structured data arrives in the tool_use response as the tool's input; text output has no schema guarantee."
+    },
+    {
+     "text": "Keep the fields in the description and add a system prompt rule that the text reply must be JSON with exactly those fields.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "A prompt rule on text output gives no structural guarantee; the schema should be the tool's input parameters."
+    },
+    {
+     "text": "Add a dozen sample freight bills with their expected JSON to the description so the text replies follow the format.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Examples can make text replies more consistent but give no structural guarantee; the gap is that the fields are not in the tool's schema."
+    },
+    {
+     "text": "Add one tool per field, such as record_carrier and record_weight, so each value arrives in a tool call of its own.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "One tool whose schema holds all four fields returns the whole record in one call; per-field tools multiply choices and calls for no gain."
+    }
+   ],
+   "takeaway": "Define extraction fields as the tool's JSON schema input parameters and read the structured data from the tool_use response."
+  },
+  {
+   "id": "s6q22",
+   "domain": 5,
+   "ts": "5.5",
+   "lines": [
+    "5.5-k4",
+    "5.5-k1"
+   ],
+   "type": "single",
+   "prompt": "Three months ago the team stopped human review of high-confidence extractions after a 4,000-document validation set showed 98% accuracy on them. The set mirrored monthly volume, which is mostly invoices. Last week finance found that on credit notes, about 3% of volume, roughly a third of high-confidence extractions had the total's sign flipped, and all were posted without review. What was the gap in the validation done before automating?",
+   "options": [
+    {
+     "text": "The validation set was too small; 4,000 documents cannot measure 98% reliably, and a larger set with the same mix would have caught it.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "A bigger set with the same mix still reports one aggregate number in which a 3% document type barely moves the total."
+    },
+    {
+     "text": "Accuracy was measured only in aggregate, when it should have been checked by document type and field before automating.",
+     "correct": true,
+     "trap": null,
+     "rationale": "An aggregate figure can hide a small segment with a high error rate, so accuracy must be validated per document type and field before review is removed."
+    },
+    {
+     "text": "The confidence scores were untrustworthy, so a separately trained error-detection model was needed before any review could be removed.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "The gap was not measuring segments separately; a new model adds infrastructure and would also need per-segment validation."
+    },
+    {
+     "text": "The prompt had no rule about credit note signs, and adding one would have made it safe to automate every high-confidence extraction.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "A prompt rule may fix this one error, but without per-segment validation the next weak document type or field would go unnoticed too."
+    }
+   ],
+   "takeaway": "Validate accuracy by document type and field before automating high-confidence extractions, because an aggregate figure can hide a failing segment."
   }
  ]
 }

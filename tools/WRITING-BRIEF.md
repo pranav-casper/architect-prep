@@ -6,6 +6,7 @@ This brief is for anyone (person or agent) adding questions to the Architect Pre
 
 - `tools/exam-guide.txt` is the official exam guide (it is gitignored; it is a local copy). Section 6 lists every task statement ("ts") with the knowledge and skills it tests. Section 9 has 12 sample questions that show the target style and difficulty. Section 17 lists in-scope and out-of-scope topics.
 - Every question must test a knowledge or skill line from section 6, and its `ts` tag must be that task statement (for example `"2.2"`).
+- `tools/guide-lines.json` (gitignored, built from the guide) lists all 240 section 6 lines with ids like `"2.2-k3"` (task statement 2.2, third "Knowledge of" bullet) or `"1.4-s2"` (second "Skills in" bullet). Every Practitioner question has a `lines` array naming the lines its key and rationales actually turn on, primary line first.
 - Do not invent product features, CLI flags, config keys, API fields or numbers that are not in the guide. If a fact is not in the guide, do not make it the deciding detail of a question. Wrong options may describe things that do not exist only when the rationale says so plainly (as the guide's sample question 10 does).
 - Do not copy or lightly reword the guide's 12 sample questions, or any question already in `data/`. Read the existing questions for your scenario first and test a different situation or angle.
 - Out-of-scope topics (guide section 17) must not appear.
@@ -23,7 +24,7 @@ This brief is for anyone (person or agent) adding questions to the Architect Pre
 
 ```json
 {
-  "id": "s1q10", "domain": 1, "ts": "1.4", "type": "single",
+  "id": "s1q10", "domain": 1, "ts": "1.4", "lines": ["1.4-s1", "1.4-k2"], "type": "single",
   "prompt": "...",
   "options": [
     { "text": "...", "correct": true,  "trap": null, "rationale": "..." },

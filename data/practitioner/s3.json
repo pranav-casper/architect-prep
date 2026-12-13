@@ -7,6 +7,11 @@
    "id": "s3q1",
    "domain": 1,
    "ts": "1.3",
+   "lines": [
+    "1.3-s1",
+    "1.3-k2",
+    "1.2-k2"
+   ],
    "type": "single",
    "prompt": "Reports often ignore the document analysis results, even though that subagent's output looks correct in the logs. The coordinator invokes the synthesis subagent with the prompt \"Synthesize the findings gathered so far into key themes.\" The synthesis agent's replies contain only general knowledge about the topic. What change fixes this?",
    "options": [
@@ -41,6 +46,9 @@
    "id": "s3q2",
    "domain": 1,
    "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
    "type": "single",
    "prompt": "For a topic split into four independent subtopics, a research run takes about 11 minutes. Coordinator logs show one Task call per turn: it waits for the first web search subagent to finish before starting the second, and so on. The subtopics do not depend on one another. How should you cut latency?",
    "options": [
@@ -75,6 +83,11 @@
    "id": "s3q3",
    "domain": 5,
    "ts": "5.3",
+   "lines": [
+    "5.3-s2",
+    "5.3-k2",
+    "5.3-s1"
+   ],
    "type": "single",
    "prompt": "Several reports state that \"no peer-reviewed research exists\" on subtopics where reviewers easily find papers. Logs show the document analysis subagent returns {\"status\": \"ok\", \"documents\": []} both when the repository search finds nothing and when the repository API times out. What should the subagent return instead?",
    "options": [
@@ -109,6 +122,12 @@
    "id": "s3q4",
    "domain": 5,
    "ts": "5.6",
+   "lines": [
+    "5.6-s1",
+    "5.6-k3",
+    "5.6-k1",
+    "5.6-k2"
+   ],
    "type": "multi",
    "prompt": "Reviewers flag two problems in recent reports. Many claims have no citation, although the search agent found a source for each one. And where two credible surveys give different adoption rates (34% and 41%), the report states one figure as fact and never mentions the other. Which two changes address these problems? Select TWO.",
    "options": [
@@ -149,6 +168,10 @@
    "id": "s3q5",
    "domain": 2,
    "ts": "2.1",
+   "lines": [
+    "2.1-s2",
+    "2.1-k3"
+   ],
    "type": "single",
    "prompt": "The document analysis subagent has two tools: analyze_content (\"Analyzes content and returns insights\") and analyze_document (\"Analyzes a document and returns findings\"). analyze_document expects a PDF ID from the document store, and analyze_content expects raw web page text. About a third of calls send web text to analyze_document, which returns parse errors. What is the best first step?",
    "options": [
@@ -183,6 +206,9 @@
    "id": "s3q6",
    "domain": 1,
    "ts": "1.2",
+   "lines": [
+    "1.2-s3"
+   ],
    "type": "single",
    "prompt": "For broad topics, reports often have thin coverage in one or two areas. The coordinator currently runs search, analysis, synthesis and report exactly once, in a fixed sequence. You want the system to close coverage gaps before the report is written. Which design should you use?",
    "options": [
@@ -217,6 +243,9 @@
    "id": "s3q7",
    "domain": 1,
    "ts": "1.3",
+   "lines": [
+    "1.3-k1"
+   ],
    "type": "single",
    "prompt": "You split the system into a coordinator plus search and analysis subagents, each defined with an AgentDefinition. In testing, the coordinator never delegates. It answers every research question from its own knowledge, and the logs show no subagent invocations at all, even though its system prompt clearly tells it to delegate. What is the most likely cause?",
    "options": [
@@ -251,6 +280,11 @@
    "id": "s3q8",
    "domain": 1,
    "ts": "1.2",
+   "lines": [
+    "1.2-s1",
+    "1.3-s4",
+    "1.2-k3"
+   ],
    "type": "multi",
    "prompt": "Coordinator logs show two problems. A simple question such as \"When did the EU AI Act enter into force?\" still runs search, analysis, synthesis and report, taking six minutes. And the coordinator briefs subagents with long numbered procedures (\"Step 1: search Google Scholar. Step 2: open the top 3 results...\") that break when a source is unavailable. Which two changes address these? Select TWO.",
    "options": [
@@ -291,6 +325,11 @@
    "id": "s3q9",
    "domain": 2,
    "ts": "2.3",
+   "lines": [
+    "2.3-s1",
+    "2.3-k2",
+    "2.3-k1"
+   ],
    "type": "single",
    "prompt": "The synthesis subagent was given the same 16 tools as the coordinator, including web_search and fetch_url. Logs show it often runs new searches mid-synthesis, pulling in unvetted sources that skip the analysis step, and it takes noticeably longer to pick each tool. What is the best change?",
    "options": [
@@ -325,6 +364,9 @@
    "id": "s3q10",
    "domain": 1,
    "ts": "1.2",
+   "lines": [
+    "1.2-s2"
+   ],
    "type": "multi",
    "prompt": "For the topic \"urban heat mitigation,\" the coordinator starts three web search subagents in parallel and briefs each one with the full topic. Logs show 62% of the returned sources are duplicates across the three agents, and none of them returned any municipal policy documents, which the report needs. Which two changes to the coordinator should you make? Select TWO.",
    "options": [
@@ -365,6 +407,10 @@
    "id": "s3q11",
    "domain": 1,
    "ts": "1.2",
+   "lines": [
+    "1.2-s4",
+    "1.2-k1"
+   ],
    "type": "single",
    "prompt": "To cut latency, a developer let the synthesis subagent invoke the web search subagent directly whenever it wants another source. Since then, search failures reach synthesis in three different formats, the coordinator's logs no longer show which searches ran, and some reports cite sources the coordinator never saw. What should you do?",
    "options": [
@@ -399,6 +445,10 @@
    "id": "s3q12",
    "domain": 1,
    "ts": "1.2",
+   "lines": [
+    "1.3-k2",
+    "1.2-k2"
+   ],
    "type": "single",
    "prompt": "Midway through a session, the user tells the coordinator, \"Only use sources from 2021 onward, and focus on EU regulation.\" The coordinator acknowledges this. But the search and analysis subagents it spawns afterward keep returning 2017 to 2019 sources about US rules. Their Task prompts contain only the subtopic name. What is the cause, and what is the fix?",
    "options": [
@@ -433,6 +483,10 @@
    "id": "s3q13",
    "domain": 1,
    "ts": "1.3",
+   "lines": [
+    "1.3-s2",
+    "5.6-k1"
+   ],
    "type": "single",
    "prompt": "The coordinator passes analysis results to the synthesis subagent as one block of prose that merges excerpts from 14 papers. In the final reports, about 1 in 5 citations names the wrong paper or page, even though the analysis agent sourced each excerpt correctly. What change best preserves attribution?",
    "options": [
@@ -467,6 +521,10 @@
    "id": "s3q14",
    "domain": 1,
    "ts": "1.3",
+   "lines": [
+    "1.3-k3",
+    "2.3-s1"
+   ],
    "type": "single",
    "prompt": "You are adding a fact-check subagent. It should verify draft claims against documents already in the document store, must never browse the web, and should be easy for the coordinator to choose for claim-checking work. Today the coordinator spawns a generic subagent and pastes fact-check instructions into each Task prompt. What is the best setup?",
    "options": [
@@ -501,6 +559,10 @@
    "id": "s3q15",
    "domain": 1,
    "ts": "1.6",
+   "lines": [
+    "1.6-s1",
+    "1.6-k1"
+   ],
    "type": "single",
    "prompt": "The system now handles two workloads. A weekly competitor brief always covers the same four aspects (pricing, product launches, hiring and funding) for each of 12 tracked companies. Ad hoc requests are open-ended, such as \"why did battery recycling startups struggle in 2024?\", where each finding shapes what to look at next. Which decomposition should you use?",
    "options": [
@@ -535,6 +597,10 @@
    "id": "s3q16",
    "domain": 2,
    "ts": "2.1",
+   "lines": [
+    "2.1-s3",
+    "2.1-s1"
+   ],
    "type": "single",
    "prompt": "The document analysis subagent has one tool, analyze_document, described as \"Analyzes a document.\" The coordinator uses it for three jobs: pulling statistics from a paper, summarizing a paper, and checking whether a paper supports a specific claim. Outputs come back in a different shape on each call, and claim checks often return a summary instead of a verdict with evidence. What should you do?",
    "options": [
@@ -569,6 +635,11 @@
    "id": "s3q17",
    "domain": 2,
    "ts": "2.2",
+   "lines": [
+    "2.2-s1",
+    "2.2-k4",
+    "2.2-k2"
+   ],
    "type": "single",
    "prompt": "The web search subagent's fetch_page MCP tool returns isError: true with the text \"Fetch failed\" for every problem. Logs show the agent retrying paywalled pages that return 403 up to five times each, while it gives up on pages that timed out once and would likely load on a second try. What change should you make to fetch_page?",
    "options": [
@@ -603,6 +674,9 @@
    "id": "s3q18",
    "domain": 2,
    "ts": "2.3",
+   "lines": [
+    "2.3-s2"
+   ],
    "type": "single",
    "prompt": "The document analysis subagent has a generic fetch_url tool so it can load the document store links that the coordinator passes in. Logs show it also follows links inside those PDFs to blogs and news sites, and then analyzes that unvetted content as if it were one of the source documents. What is the best change?",
    "options": [
@@ -637,6 +711,11 @@
    "id": "s3q19",
    "domain": 2,
    "ts": "2.3",
+   "lines": [
+    "2.3-s4",
+    "4.3-s3",
+    "4.3-k2"
+   ],
    "type": "single",
    "prompt": "Before it uses enrichment tools such as lookup_citations and fetch_author_profile, the document analysis subagent must call extract_metadata on each new PDF. In 9% of runs it skips extract_metadata and enriches using a guessed title, which attaches citations to the wrong paper. How should you configure the request?",
    "options": [
@@ -671,6 +750,10 @@
    "id": "s3q20",
    "domain": 5,
    "ts": "5.3",
+   "lines": [
+    "5.3-s3",
+    "2.2-s3"
+   ],
    "type": "single",
    "prompt": "The web search subagent reports every failed request to the coordinator immediately, including brief 503 errors that succeed on a second try. On busy days the coordinator re-plans dozens of times per run, and a run that used to take 8 minutes now takes 25. What should the web search subagent do instead?",
    "options": [
@@ -705,6 +788,11 @@
    "id": "s3q21",
    "domain": 5,
    "ts": "5.3",
+   "lines": [
+    "5.3-s1",
+    "5.3-s4",
+    "5.3-k4"
+   ],
    "type": "multi",
    "prompt": "The patent database was offline for an entire run. The patent subagent raised an exception, and the coordinator's top-level handler aborted the whole run, discarding 40 minutes of finished search and analysis on the other five subtopics. You want runs to finish while staying honest about what is missing. Which two changes should you make? Select TWO.",
    "options": [
@@ -740,6 +828,355 @@
     }
    ],
    "takeaway": "Neither abort on a single failure nor hide it: propagate structured errors and annotate coverage gaps in the synthesis."
+  },
+  {
+   "id": "s3q22",
+   "domain": 1,
+   "ts": "1.2",
+   "lines": [
+    "1.2-k4",
+    "1.2-k3"
+   ],
+   "type": "single",
+   "prompt": "Your evaluation set has 20 narrow questions and 20 broad topics. Per-agent checks pass on both: sources are relevant and citations are accurate. Narrow questions score 90% on coverage, but broad topics such as \"economic effects of an aging population\" score 45%, and reviewers find whole areas, like healthcare spending and labor supply, missing rather than thin. Logs show the coordinator creates two or three subtasks for every request, whatever its breadth. What is the most likely cause and fix?",
+   "options": [
+    {
+     "text": "The synthesis agent leaves out areas it judges minor. Add a rule to its system prompt that every report must cover all areas of the topic it was given.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Synthesis can only combine findings it receives; no area that was never assigned reaches it, so a prompt rule would push it toward unsourced general knowledge."
+    },
+    {
+     "text": "The coordinator splits broad topics too narrowly, so whole areas are never assigned. Have it decompose them into subtasks spanning every major area.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Every agent passes its own checks and the gaps are whole areas, so the problem is what was assigned: a fixed two or three subtasks cannot cover a broad topic."
+    },
+    {
+     "text": "Each search subagent's cap of 10 results per query is too low for broad topics. Raise the cap to 50 so that results on lower-ranked areas get through.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "More results for the same narrow subtasks still stay inside those subtasks; the missing areas were never searched for at all."
+    },
+    {
+     "text": "The search subagents cannot reach specialist sources. Give each of them the databases and tools for every field that a broad topic might touch.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "Nothing shows the agents lacked access; they were never asked about those areas, and piling every field's tools on each agent hurts tool selection."
+    }
+   ],
+   "takeaway": "When whole areas of a broad topic are missing while every subagent does its job well, look first at the coordinator's decomposition."
+  },
+  {
+   "id": "s3q23",
+   "domain": 2,
+   "ts": "2.3",
+   "lines": [
+    "2.3-k3"
+   ],
+   "type": "single",
+   "prompt": "In a design review, the team approved one change for the document analysis subagent and rejected another. Approved: a read-only get_publication_date tool, because 60% of the documents it analyzes show no date and it needs one for each finding. Rejected: giving it web_search and fetch_url, which belong to the search subagent. Which principle explains both decisions?",
+   "options": [
+    {
+     "text": "An agent may borrow any tool it needs often; web_search was rejected only because the date tool already covers today's need for publication dates.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "Frequency justifies a narrow tool, not another role's broad tools; web_search would invite the analysis agent to pull in unvetted sources however often it is needed."
+    },
+    {
+     "text": "Another role's tools are fine if the system prompt says when to use them; the search tools were rejected because no such rule was drafted yet.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "A prompt rule does not stop misuse of tools that are present; the reliable control is not giving the agent tools outside its role."
+    },
+    {
+     "text": "Agents hold only the tools their role needs, plus a narrow cross-role tool for a specific frequent need, never another role's broad tools.",
+     "correct": true,
+     "trap": null,
+     "rationale": "This is scoped tool access: the date lookup is a limited cross-role tool for a frequent need, while the broad search tools would let analysis act outside its role."
+    },
+    {
+     "text": "Cross-role needs belong in a dedicated helper subagent; the date tool is only a stopgap until a separate date-lookup subagent can be built.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "A narrow cross-role tool is the intended answer for a specific high-frequency need; a new subagent adds round trips for a simple lookup."
+    }
+   ],
+   "takeaway": "Give each agent only its role's tools, and add a narrow cross-role tool only for a specific need that comes up often."
+  },
+  {
+   "id": "s3q24",
+   "domain": 2,
+   "ts": "2.3",
+   "lines": [
+    "2.3-s3",
+    "1.2-k1"
+   ],
+   "type": "single",
+   "prompt": "The report generation subagent has a scoped get_citation_record tool that returns the title, authors and date for a source ID in the document store, and it covers about 80% of citation needs. In the other 20%, the ID is missing from the store or the record is marked retracted, so a replacement source must be found and analyzed. Users wait on each report. How should those remaining cases be handled?",
+   "options": [
+    {
+     "text": "Add web_search and fetch_url to the report subagent so that it can find and cite a replacement source itself whenever the lookup fails.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "These are the search role's broad tools; the report agent would cite sources that never went through analysis, and its tool selection gets harder."
+    },
+    {
+     "text": "Collect every missing or retracted citation into a nightly Message Batches API job, and publish each report once its batch results come back.",
+     "correct": false,
+     "trap": "batch-for-blocking",
+     "rationale": "Users are waiting on each report, so holding it for an overnight batch adds hours of delay to work someone needs now."
+    },
+    {
+     "text": "Add a citation-repair subagent that the report subagent calls directly for missing or retracted sources, bypassing the coordinator.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Search and analysis already do this work; a new agent called directly also bypasses the coordinator's control of routing and errors."
+    },
+    {
+     "text": "Return those citations to the coordinator with the source ID and the reason, so it routes replacement work to search and analysis.",
+     "correct": true,
+     "trap": null,
+     "rationale": "The scoped tool handles the frequent simple lookup, and the complex cases that need new research go through the coordinator to the agents built for them."
+    }
+   ],
+   "takeaway": "A scoped cross-role tool covers the simple, frequent case; anything it cannot handle goes back to the coordinator for routing."
+  },
+  {
+   "id": "s3q25",
+   "domain": 5,
+   "ts": "5.1",
+   "lines": [
+    "5.1-s5"
+   ],
+   "type": "single",
+   "prompt": "The analysis subagent returns each finding as {\"finding\": ..., \"source_title\": ...}. Reviewers report three problems in the reports: a 2016 figure is presented as current, a 40-person pilot study is weighted the same as a 5,000-person national survey, and fact-checkers cannot locate cited passages in 300-page sources. What change best addresses all three?",
+   "options": [
+    {
+     "text": "Add a dozen example reports to the synthesis prompt that show how to weigh recent large studies against small pilots and give page-level citations.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Examples show the target but cannot supply the missing dates, methods and page numbers; the gap is in the subagent's output structure."
+    },
+    {
+     "text": "Have the synthesis agent reread its own draft and lower its confidence in any figure that it judges to be out of date or drawn from a small study.",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "The same agent rereading its draft still lacks the metadata it would need to tell which figures are old or which studies are small."
+    },
+    {
+     "text": "Require the analysis subagent to return each finding with its date, its page or section in the source, and the study's method and sample size.",
+     "correct": true,
+     "trap": null,
+     "rationale": "All three problems come from metadata that never leaves the analysis agent; adding date, location and method to its structured output lets synthesis judge and cite each finding."
+    },
+    {
+     "text": "Add a rule to the synthesis system prompt telling it to favor recent, large studies and to cite page numbers wherever it is able to work them out.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Synthesis receives no dates, sample sizes or pages, so no instruction can make it weigh or cite information it was never given."
+    }
+   ],
+   "takeaway": "Have subagents put dates, source locations and methodological context in their structured output so downstream synthesis can use them."
+  },
+  {
+   "id": "s3q26",
+   "domain": 5,
+   "ts": "5.1",
+   "lines": [
+    "5.1-s6",
+    "5.1-k1"
+   ],
+   "type": "single",
+   "prompt": "For a 30-document topic, the analysis subagent returns a 2,500-word narrative per document, including its step-by-step reasoning. The combined input fills most of the synthesis subagent's context budget, and reports routinely leave out findings from the last third of the documents. What should you change?",
+   "options": [
+    {
+     "text": "Have synthesis write CONTEXT FULL when its input runs out, and have the coordinator send the remaining narratives once it sees that phrase.",
+     "correct": false,
+     "trap": "text-signal-loops",
+     "rationale": "Driving the handoff off a phrase in the output is fragile, and it still feeds synthesis verbose narratives that waste its limited budget."
+    },
+    {
+     "text": "Have the analysis subagent return structured records: key facts, their citations and a relevance score, without the narrative or reasoning.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Structured key facts with citations and relevance scores carry what synthesis needs in a fraction of the tokens, so every document's findings fit in its budget."
+    },
+    {
+     "text": "Insert a summarizer subagent between analysis and synthesis that condenses each 2,500-word narrative to about 300 words of prose before handoff.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "It adds an agent that condenses prose into shorter prose, which risks dropping figures, dates and claim-source links; changing what analysis returns fixes the problem at the source."
+    },
+    {
+     "text": "Have the coordinator pass synthesis only the first 1,000 words of each narrative, so that all 30 documents fit inside the context budget.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "Cutting each narrative at a fixed length drops whatever findings appear later in it, keeping the verbose format that caused the problem."
+    }
+   ],
+   "takeaway": "When a downstream agent's context is tight, have upstream agents return structured facts, citations and relevance scores instead of verbose prose."
+  },
+  {
+   "id": "s3q27",
+   "domain": 5,
+   "ts": "5.3",
+   "lines": [
+    "5.3-k1",
+    "1.2-k1"
+   ],
+   "type": "single",
+   "prompt": "A 200-page agency report has pages 140 to 200 as scanned images. The analysis subagent returns {\"failure_type\": \"unreadable_pages\", \"attempted\": \"text extraction, pp. 1-200\", \"partial_results\": [findings from pp. 1-139], \"alternatives\": [\"agency's published summary\"]}. The coordinator keeps the partial findings, sends search after the summary, and the report covers the whole document. Why could the coordinator recover this well?",
+   "options": [
+    {
+     "text": "Each field fed a decision: the failure type ruled out a plain retry, the partial results could be kept, and the alternative gave a next step.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Structured error context is what lets the coordinator choose a recovery: it knows what failed, what was tried, what can be kept and where else to look."
+    },
+    {
+     "text": "Its system prompt describes how to handle scanned documents, so it would have recovered the same way from a plain \"analysis failed\" status message.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "With a plain status the coordinator could not know the pages were scanned, what was already extracted or what alternative exists, so no prompt rule could apply."
+    },
+    {
+     "text": "The subagent had already made the recovery decision in its alternatives field, and the coordinator's only role was to carry out that choice.",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "This puts the recovery decision at the wrong level: the subagent reports options, and the coordinator, which sees the whole task, chooses to retry, try another source or keep partial results."
+    },
+    {
+     "text": "The coordinator also holds OCR and search tools of its own, so it could repair any gap directly, whatever the error object happened to contain.",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "The coordinator delegated the search rather than doing it, and giving it every subagent's tools would not tell it what had failed."
+    }
+   ],
+   "takeaway": "Failure type, what was attempted, partial results and alternatives each give the coordinator something to decide with during recovery."
+  },
+  {
+   "id": "s3q28",
+   "domain": 5,
+   "ts": "5.3",
+   "lines": [
+    "5.3-k3"
+   ],
+   "type": "single",
+   "prompt": "The regulation database subagent returns {\"status\": \"source unavailable\"} for every failure. Logs from one week show three different causes behind it: an expired API key, a date filter the database rejected as malformed, and a rate limit. The coordinator treats all three alike: it resends the identical request three times, then drops the subtopic. Why does the coordinator keep making poor recovery choices?",
+   "options": [
+    {
+     "text": "Three retries are too few for a rate-limited source; with more retries and longer waits between them, all three failures would clear up on their own.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "Retrying fits only the rate limit; a malformed filter and an expired key fail the same way however many times the identical request is resent."
+    },
+    {
+     "text": "Its system prompt has no recovery steps for \"source unavailable\", so it falls back to resending; writing those steps out would let it choose well.",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Any steps keyed to \"source unavailable\" would still apply one response to three different failures; the coordinator needs the cause, not more instructions."
+    },
+    {
+     "text": "The coordinator cannot interpret status strings, so it needs a log-reading classifier agent that infers the real cause of each failure afterward.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "The subagent already knows the cause when it fails; returning it in the error is far simpler than a new agent guessing from logs."
+    },
+    {
+     "text": "The generic status hides what failed and what was tried, so the coordinator cannot tell a fixable query from a rate limit or an access problem.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Each cause needs a different response (fix the filter, wait, or report an access problem), and the generic status removes exactly the context that would show which one applies."
+    }
+   ],
+   "takeaway": "A generic error status collapses different failures into one, so the coordinator cannot pick the right recovery."
+  },
+  {
+   "id": "s3q29",
+   "domain": 5,
+   "ts": "5.6",
+   "lines": [
+    "5.6-s2"
+   ],
+   "type": "multi",
+   "prompt": "A report on four-day work weeks has two problems. A result replicated in six large trials sits next to a finding from one small pilot, with both stated with the same confidence. And a source that said \"early, self-reported data suggest a modest gain\" appears in the report as \"a four-day week raises productivity.\" Which two changes should you make to how reports are structured? Select TWO.",
+   "options": [
+    {
+     "text": "Have the report agent reread its finished draft and soften any sentence that it judges to be stated more strongly than the evidence.",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "The same agent that overstated the claim reviews its own draft, without the source wording it would need to judge the right strength."
+    },
+    {
+     "text": "Split findings into explicit sections for well-established results and for contested or thinly supported ones, with the sources for each.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Separate sections show readers which findings rest on broad replication and which do not, instead of stating both with equal confidence."
+    },
+    {
+     "text": "Add fifteen example reports to the report agent's prompt that show careful, hedged wording so that it learns the expected tone.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Hedged tone is not the gap; the report needs a structure that separates established from contested findings and keeps source wording."
+    },
+    {
+     "text": "Keep each source's own wording of its claims and its methodological context, such as self-reported data or pilot size.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Preserving the source's characterization and method stops \"early, self-reported data suggest\" from turning into a flat causal claim."
+    },
+    {
+     "text": "Add a separate scoring agent that rates every claim from 1 to 10 for confidence and prints that score beside each sentence in the report.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "An extra agent's self-assigned scores add machinery without keeping source characterizations or showing which findings are contested."
+    }
+   ],
+   "takeaway": "Separate well-established from contested findings in the report, and keep each source's own characterization and method."
+  },
+  {
+   "id": "s3q30",
+   "domain": 5,
+   "ts": "5.6",
+   "lines": [
+    "5.6-s5"
+   ],
+   "type": "multi",
+   "prompt": "A report on EV battery suppliers renders every section as bullet points. Quarterly revenue and margin figures for six suppliers appear as 48 separate bullets, so readers cannot compare them. A factory fire, the recall it caused and a new supply deal are cut into fragments that lose the order and cause of events. Which two changes should you make to the synthesis output? Select TWO.",
+   "options": [
+    {
+     "text": "Add ten complete example reports to the synthesis prompt so that the agent infers the preferred layout for each kind of section.",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "A stated rule per content type is clearer than asking the agent to infer layouts from a pile of examples."
+    },
+    {
+     "text": "Present the suppliers' quarterly revenue and margin figures as a table, one row per supplier and a column per quarter or metric.",
+     "correct": true,
+     "trap": null,
+     "rationale": "Financial figures are compared across suppliers and quarters, which a table makes easy and a list of 48 bullets does not."
+    },
+    {
+     "text": "Add three formatting subagents, one each for tables, prose and lists, and have the coordinator route each section to one of them.",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Choosing a format per content type is a synthesis output requirement; three new agents add handoffs without adding anything the rule needs."
+    },
+    {
+     "text": "Switch the whole report to one uniform table format, so that every section, including the news, follows a single consistent layout.",
+     "correct": false,
+     "trap": "symptom-fix",
+     "rationale": "It patches the visible table problem but keeps the root cause, one format for every content type, so news events forced into cells lose their order and causes."
+    },
+    {
+     "text": "Write the news developments as short prose paragraphs that keep the order of events and explain how each one led to the next.",
+     "correct": true,
+     "trap": null,
+     "rationale": "News is a sequence of causes and effects, which prose carries and bullet fragments lose."
+    }
+   ],
+   "takeaway": "Render each content type in the format that fits it, such as tables for financial data and prose for news, rather than one uniform format."
   }
  ]
 }
