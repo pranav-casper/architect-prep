@@ -3,7 +3,7 @@
 A study app for the Claude Certified Architect Foundations exam (CCAR-F). It has two paths.
 
 - **Learner** starts with a short animated tour of the exam, then teaches 30 concepts, one per task statement in the official exam guide. It has three levels: Foundations (friendly questions), Applied (short realistic situations) and an Exam bridge into Practitioner. Each level is made of short lessons, one per domain. A wrong answer opens a plain explanation and then a similar question, and missed ideas come back in later lessons. A level unlocks at 70% right on the first try in the level before it.
-- **Practitioner** has 120 exam-style scenario questions, weighted like the real exam's domains, including multi-select ones. Every option is explained and every wrong option names its trap. Sessions are a practice set of 12, 24 or 48 questions, a 60-question timed exam simulation, a focus set on one domain or scenario (same sizes), or a review of questions you got wrong. Questions you have not seen come first.
+- **Practitioner** has 120 exam-style scenario questions, weighted like the real exam's domains, including multi-select ones. Every option is explained and every wrong option names its trap. Sessions are a practice set of 12, 24 or 48 questions, a 60-question timed exam simulation, a focus set on one domain or scenario (same sizes), an endless session that keeps going until you press Finish, or a review of questions you got wrong. Questions you have not seen come first.
 
 Progress (lessons, seen and missed questions, runs in progress) is saved under the email you enter and synced across devices.
 

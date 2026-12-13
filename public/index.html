@@ -125,6 +125,7 @@ main { max-width: 720px; margin: 0 auto; }
 .path .last { font-size: .8rem; color: var(--muted); }
 .fresh { justify-content: center; gap: 20px; margin-top: -10px; }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.endless-bar { font-size: .85rem; color: var(--muted); }
 .choice[disabled] { opacity: .45; cursor: not-allowed; }
 /* Learner levels */
 .level { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
@@ -348,6 +349,7 @@ function resumeP(r) {
   const deck = r.deck.map(([sid, qid]) => { const sx = sc[sid]; const q = sx && sx.questions.find(q => q.id === qid); return q && { s: sx, q }; }).filter(Boolean);
   if (!deck.length) { saved.del("runP"); return pracSetup(); }
   P = { opts: r.opts, deck, i: r.i, log: r.log || [], t0: Date.now() - (r.elapsed || 0) * 1000, budget: r.budget || deck.length * 120, timerId: null };
+  if (P.opts.mode === "endless" && P.i >= P.deck.length - 1) { extendDeck(); saveP(P.i); }
   P.i >= P.deck.length ? pracResults() : pracCard();
 }
 
@@ -375,14 +377,29 @@ const PMODES = {
   exam: { label: "Exam simulation", start: "Start the exam", n: 60 },
   focus: { label: "Focus", start: "Start focus set", n: 12 },
   missed: { label: "Review missed", start: "Start review", n: 30 },
+  endless: { label: "Endless", start: "Start endless", n: 12 },
 };
 // Practice and focus sets come in these sizes.
 const SIZES = [12, 24, 48];
 const focusPool = f => { f = f || "d1"; return allP().filter(x => f[0] === "d" ? x.q.domain === +f.slice(1) : x.s.id === f); };
+// Endless sessions top up the deck as you go: questions not yet asked this session first,
+// and once all have been asked, a fresh round that avoids the last few you saw.
+function extendDeck() {
+  const pool = allP(), asked = new Set(P.deck.map(x => x.q.id));
+  let next = pool.filter(x => !asked.has(x.q.id));
+  if (!next.length) { const recent = new Set(P.deck.slice(-12).map(x => x.q.id)); next = pool.filter(x => !recent.has(x.q.id)); }
+  P.deck.push(...groupByScenario(pickFresh(next, PMODES.endless.n)));
+  P.budget = P.deck.length * 120;
+}
+function finishP() {
+  if (!P.log.length) { clearInterval(P.timerId); saved.del("runP"); return pracSetup(); }
+  pracResults();
+}
 function buildDeck(opts) {
   const pool = allP();
   if (opts.mode === "exam") return shuffle(DATA.practitioner.scenarios).slice(0, 4).flatMap(s => pickFresh(s.questions.map(q => ({ s, q })), 15));
   if (opts.mode === "missed") { const m = missSet(); return groupByScenario(shuffle(pool.filter(x => m.has(x.q.id))).slice(0, PMODES.missed.n)); }
+  if (opts.mode === "endless") return groupByScenario(pickFresh(pool, PMODES.endless.n));
   if (opts.mode === "focus") return groupByScenario(pickFresh(focusPool(opts.focus), opts.size || PMODES.focus.n));
   return groupByScenario(pickFresh(pool, opts.size || PMODES.quick.n));
 }
@@ -473,7 +490,7 @@ function choosePath() {
     : !hasLearnProgress() ? "Start learning →"
     : nx ? `Level ${nx.level} · lesson ${nx.lesson + 1} of ${lessonsOf(nx.level).length} →` : "See your levels →";
   const seenN = seenSet().size, missN = missSet().size;
-  const goP = rP ? `Continue · question ${Math.min(rP.i + 1, rP.deck.length)} of ${rP.deck.length} →` : "Start reps →";
+  const goP = !rP ? "Start reps →" : rP.opts?.mode === "endless" ? `Continue · endless, question ${rP.i + 1} →` : `Continue · question ${Math.min(rP.i + 1, rP.deck.length)} of ${rP.deck.length} →`;
   const lastLine = x => x ? `<span class="last">Last time: ${esc(x)}</span>` : "";
   show(`<div class="path-screen">
     <div class="stack" style="gap:6px"><span class="eyebrow">Choose your path</span><h1 style="font-size:clamp(1.4rem,5.5vw,2rem);line-height:1.15">How do you want to study today?</h1></div>
@@ -487,7 +504,7 @@ function choosePath() {
       <button class="path prac" id="goPrac" type="button">
         <span class="path-head"><span class="path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><h2>Practitioner</h2></span>
         <p>Exam-style scenario reps for when you are close to test day.</p>
-        <ul><li>${nP} scenario questions, single and multi-select</li><li>Practice sets of 12, 24 or 48, a full exam simulation, or review what you missed</li><li>Every option explained, every trap named</li></ul>
+        <ul><li>${nP} scenario questions, single and multi-select</li><li>Practice sets, endless reps, a 60-question exam simulation, or review what you missed</li><li>Every option explained, every trap named</li></ul>
         ${seenN ? `<span class="last">Seen ${seenN} of ${nP}${missN ? ` · ${missN} to review` : ""}</span>` : lastLine(lastP)}<span class="go">${goP}</span>
       </button>
     </div>
@@ -707,6 +724,7 @@ function pracSetup() {
         <button class="choice ${exam ? "on" : ""}" data-mode="exam" type="button"><b>Exam simulation</b><span>60 questions from 4 scenarios, 120 minutes</span></button>
         <button class="choice ${opts.mode === "focus" ? "on" : ""}" data-mode="focus" type="button"><b>Focus</b><span>12, 24 or 48 questions on one domain or scenario</span></button>
         <button class="choice ${opts.mode === "missed" ? "on" : ""}" data-mode="missed" type="button" ${missN ? "" : "disabled"}><b>Review missed</b><span>${missN ? `${missN} question${missN > 1 ? "s" : ""} you got wrong` : "Nothing to review yet"}</span></button>
+        <button class="choice ${opts.mode === "endless" ? "on" : ""}" data-mode="endless" type="button"><b>Endless</b><span>Keep going as long as you like, then press Finish</span></button>
       </div>
       ${opts.mode === "focus" ? `<div class="stack" style="gap:8px"><b>Focus on</b><div class="chips">${focusChips.map(([k, l]) => `<button class="pill ${opts.focus === k ? "on" : ""}" data-focus="${k}" type="button">${esc(l)}</button>`).join("")}</div></div>` : ""}
       ${sized ? `<div class="stack" style="gap:8px"><b>How many questions?</b><div class="chips">${SIZES.map(n => `<button class="pill ${opts.size === n ? "on" : ""}" data-size="${n}" type="button">${n}</button>`).join("")}</div>
@@ -740,11 +758,12 @@ function pracCard() {
   const order = shuffle(q.options.map((_, i) => i));
   const multi = q.type === "multi", need = multi ? 2 : 1;
   const sel = new Set(); let conf = null, done = false;
-  const pct = (P.i / P.deck.length) * 100;
+  const endless = P.opts.mode === "endless";
+  const pct = (P.i / P.deck.length) * 100, right = P.log.filter(x => x.ok).length;
   show(`<div class="stack">
-    <div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div>
+    ${endless ? `<div class="row endless-bar"><span>Endless · ${right} of ${P.log.length} right so far</span><span class="spacer"></span><button class="btn small ghost" id="finish" type="button">Finish</button></div>` : `<div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div>`}
     <div class="card stack" style="gap:18px">
-      <div class="qmeta"><span>Question ${P.i + 1} of ${P.deck.length}</span><span class="row" style="gap:8px">${P.opts.timed ? `<span class="timer" id="timer"></span>` : ""}${domTag(q.domain)}</span></div>
+      <div class="qmeta"><span>Question ${P.i + 1}${endless ? "" : ` of ${P.deck.length}`}</span><span class="row" style="gap:8px">${P.opts.timed ? `<span class="timer" id="timer"></span>` : ""}${domTag(q.domain)}</span></div>
       ${newScenario
         ? `<div class="scenario-box"><b>Scenario: ${esc(s.title)}</b><br>${fmt(s.setup)}</div>`
         : `<details class="scenario-box"><summary><b>Scenario: ${esc(s.title)}</b></summary><p style="margin-top:6px">${fmt(s.setup)}</p></details>`}
@@ -759,6 +778,7 @@ function pracCard() {
       <span class="kbd-hint">Tip: press A to ${KEYS[order.length - 1]} to pick, Enter to check.</span>
     </div></div>`);
   const btns = [...app.querySelectorAll(".opt")], submit = $("#submit");
+  const fin = $("#finish"); if (fin) fin.onclick = finishP;
   if (P.opts.timed) {
     clearInterval(P.timerId);
     const tick = () => { const el = $("#timer"); if (!el) return clearInterval(P.timerId); const left = P.budget - (Date.now() - P.t0) / 1000; el.textContent = fmtTime(left) + " left"; el.classList.toggle("over", left < 0); };
@@ -790,10 +810,15 @@ function pracCard() {
     });
     app.querySelectorAll("[data-c]").forEach(p => p.disabled = true);
     submit.hidden = true;
-    const last = P.i + 1 >= P.deck.length;
-    $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "bad"}"><h3>${ok ? "Correct." : multi ? "Not both right." : "Not this time."}</h3><div class="rulebox">${fmt(q.takeaway)}</div><div class="row"><span class="spacer"></span><button class="btn" id="nx" type="button">${last ? "See my results" : "Next question"}</button></div></div>`;
+    const last = !endless && P.i + 1 >= P.deck.length;
+    $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "bad"}"><h3>${ok ? "Correct." : multi ? "Not both right." : "Not this time."}</h3><div class="rulebox">${fmt(q.takeaway)}</div><div class="row"><span class="spacer"></span>${endless ? `<button class="btn ghost" id="fin2" type="button">Finish</button>` : ""}<button class="btn" id="nx" type="button">${last ? "See my results" : "Next question"}</button></div></div>`;
+    const fin2 = $("#fin2"); if (fin2) fin2.onclick = finishP;
     if (ok) burst(app.querySelector(".opt.right"));
-    const nx = () => { P.i++; if (P.i >= P.deck.length) pracResults(); else pracCard(); };
+    const nx = () => {
+      P.i++;
+      if (endless && P.i >= P.deck.length - 1) { extendDeck(); saveP(P.i); }
+      if (P.i >= P.deck.length) pracResults(); else pracCard();
+    };
     $("#nx").onclick = nx; $("#nx").focus({ preventScroll: true });
     $("#fb").scrollIntoView({ behavior: "smooth", block: "nearest" });
     keyHandler = e => { if (e.key === "Enter") { e.preventDefault(); nx(); } };
