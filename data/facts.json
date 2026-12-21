@@ -1,0 +1,2439 @@
+{
+ "id": "facts",
+ "title": "Facts drill",
+ "setup": "Quick recall: config files, CLI flags, stop signals and wording cues.",
+ "questions": [
+  {
+   "id": "f1",
+   "domain": 3,
+   "ts": "3.1",
+   "lines": [
+    "3.1-k2",
+    "3.1-s1"
+   ],
+   "type": "single",
+   "prompt": "A new teammate never gets the instructions you put in ~/.claude/CLAUDE.md. Why?",
+   "options": [
+    {
+     "text": "It loads only after plan mode is switched on",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Plan mode has nothing to do with which CLAUDE.md files load."
+    },
+    {
+     "text": "A subdirectory CLAUDE.md always overrides it",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Directory-level files add context; the teammate never had the user-level file at all."
+    },
+    {
+     "text": "It is user-level and not shared through git",
+     "correct": true,
+     "trap": null,
+     "rationale": "User-level CLAUDE.md applies only to you and is not shared with teammates via version control."
+    },
+    {
+     "text": "It must be @imported from .mcp.json first",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".mcp.json configures MCP servers; it does not import CLAUDE.md files."
+    }
+   ],
+   "takeaway": "Instructions in ~/.claude/CLAUDE.md reach only you; team instructions belong in project-level CLAUDE.md."
+  },
+  {
+   "id": "f2",
+   "domain": 3,
+   "ts": "3.1",
+   "lines": [
+    "3.1-k1"
+   ],
+   "type": "single",
+   "prompt": "Besides a root CLAUDE.md, where else can project-level CLAUDE.md instructions live?",
+   "options": [
+    {
+     "text": ".claude/CLAUDE.md inside the repository",
+     "correct": true,
+     "trap": null,
+     "rationale": "The guide names .claude/CLAUDE.md or root CLAUDE.md as the project level."
+    },
+    {
+     "text": "~/.claude/CLAUDE.md in your home folder",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "That is the user level, which only you get."
+    },
+    {
+     "text": ".claude/commands/CLAUDE.md in the repo",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".claude/commands/ holds slash commands, not project instructions."
+    },
+    {
+     "text": "~/.claude.json in your home folder",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "~/.claude.json holds user-scoped MCP servers, not CLAUDE.md instructions."
+    }
+   ],
+   "takeaway": "Project-level CLAUDE.md is either root CLAUDE.md or .claude/CLAUDE.md, shared through the repository."
+  },
+  {
+   "id": "f3",
+   "domain": 3,
+   "ts": "3.1",
+   "lines": [
+    "3.1-k3",
+    "3.1-s2"
+   ],
+   "type": "single",
+   "prompt": "Which syntax lets a package's CLAUDE.md pull in a separate standards file?",
+   "options": [
+    {
+     "text": "paths: followed by a glob pattern",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "paths: is rules-file frontmatter that scopes when a rule loads; it does not import files."
+    },
+    {
+     "text": "${VAR} environment variable expansion",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "${VAR} expansion is how .mcp.json reads secrets, not how CLAUDE.md includes files."
+    },
+    {
+     "text": "context: fork in the file frontmatter",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "context: fork is a skill option for running in an isolated sub-agent."
+    },
+    {
+     "text": "@import: an @ followed by the file path",
+     "correct": true,
+     "trap": null,
+     "rationale": "The guide calls it @import; in the file you write @ plus the path (for example @docs/standards/python.md)."
+    }
+   ],
+   "takeaway": "Use @import (written as @path/to/file) in CLAUDE.md to include specific standards files."
+  },
+  {
+   "id": "f4",
+   "domain": 3,
+   "ts": "3.1",
+   "lines": [
+    "3.1-s4"
+   ],
+   "type": "single",
+   "prompt": "Which command shows the memory files Claude Code has actually loaded in this session?",
+   "options": [
+    {
+     "text": "Run /compact in the session",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "/compact shrinks context usage; it does not list memory files."
+    },
+    {
+     "text": "Run /memory in the session",
+     "correct": true,
+     "trap": null,
+     "rationale": "/memory lists the loaded memory files, which helps diagnose inconsistent behaviour."
+    },
+    {
+     "text": "Run claude --resume <name>",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "--resume continues a named prior session; it does not report loaded files."
+    },
+    {
+     "text": "Run claude -p in a terminal",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "-p runs a prompt non-interactively and exits."
+    }
+   ],
+   "takeaway": "/memory shows which memory files are loaded."
+  },
+  {
+   "id": "f5",
+   "domain": 3,
+   "ts": "3.1",
+   "lines": [
+    "3.1-k4",
+    "3.1-s3"
+   ],
+   "type": "single",
+   "prompt": "Your root CLAUDE.md is 900 lines. Where do you split it into topic files like testing.md and deployment.md?",
+   "options": [
+    {
+     "text": "The .claude/commands/ directory",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".claude/commands/ holds slash commands that run when invoked, not standing rules."
+    },
+    {
+     "text": "The .claude/skills/ directory",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Skills are invoked on demand, so always-needed conventions would not load by default."
+    },
+    {
+     "text": "The .claude/rules/ directory",
+     "correct": true,
+     "trap": null,
+     "rationale": "The .claude/rules/ directory holds topic-specific rule files as an alternative to one large CLAUDE.md."
+    },
+    {
+     "text": "Your ~/.claude/ home directory",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Files in your home directory are personal and not shared with the team."
+    }
+   ],
+   "takeaway": "Split a large CLAUDE.md into topic files in .claude/rules/."
+  },
+  {
+   "id": "f6",
+   "domain": 3,
+   "ts": "3.3",
+   "lines": [
+    "3.3-k1",
+    "3.3-s1"
+   ],
+   "type": "single",
+   "prompt": "Which frontmatter field in a .claude/rules/ file limits that rule to matching files?",
+   "options": [
+    {
+     "text": "paths: a list of glob patterns",
+     "correct": true,
+     "trap": null,
+     "rationale": "A paths field with glob patterns makes the rule activate only for matching files."
+    },
+    {
+     "text": "allowed-tools: a list of tools",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "allowed-tools is skill frontmatter that restricts tool access."
+    },
+    {
+     "text": "argument-hint: a parameter prompt",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "argument-hint is skill frontmatter that prompts for missing arguments."
+    },
+    {
+     "text": "context: fork for isolation",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "context: fork is skill frontmatter for running in an isolated sub-agent."
+    }
+   ],
+   "takeaway": "A rules file's YAML paths field holds glob patterns that decide when it loads."
+  },
+  {
+   "id": "f7",
+   "domain": 3,
+   "ts": "3.3",
+   "lines": [
+    "3.3-k2",
+    "3.3-s1"
+   ],
+   "type": "single",
+   "prompt": "When does a .claude/rules/ file with paths: [\"terraform/**/*\"] load?",
+   "options": [
+    {
+     "text": "At every session start for all files",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "That is how an unscoped CLAUDE.md behaves, not a path-scoped rule."
+    },
+    {
+     "text": "Only when invoked as a slash command",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Slash commands run on invocation; rules files load by path match."
+    },
+    {
+     "text": "Only while plan mode is turned on",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Plan mode does not control rule loading."
+    },
+    {
+     "text": "Only when editing files that match",
+     "correct": true,
+     "trap": null,
+     "rationale": "Path-scoped rules load only for matching files, which cuts irrelevant context and tokens."
+    }
+   ],
+   "takeaway": "Path-scoped rules load only when Claude edits files matching their globs."
+  },
+  {
+   "id": "f8",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-k1"
+   ],
+   "type": "single",
+   "prompt": "Where do you keep a personal slash command that your teammates should not get?",
+   "options": [
+    {
+     "text": ".claude/commands/ in the repository",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Project commands are shared with everyone through version control."
+    },
+    {
+     "text": "~/.claude/commands/ in your home folder",
+     "correct": true,
+     "trap": null,
+     "rationale": "User-scoped commands in ~/.claude/commands/ stay personal and are not shared through git."
+    },
+    {
+     "text": "~/.claude.json in your home folder",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "~/.claude.json holds personal MCP servers, not slash commands."
+    },
+    {
+     "text": ".claude/rules/ in the repository",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Rules files are shared project conventions, not personal commands."
+    }
+   ],
+   "takeaway": "Personal commands go in ~/.claude/commands/; team commands go in .claude/commands/."
+  },
+  {
+   "id": "f9",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-k2"
+   ],
+   "type": "single",
+   "prompt": "Which file defines a project skill inside .claude/skills/<skill-name>/?",
+   "options": [
+    {
+     "text": "CLAUDE.md with its frontmatter",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "CLAUDE.md gives always-loaded instructions; it does not define a skill."
+    },
+    {
+     "text": ".mcp.json with a skill entry",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".mcp.json configures MCP servers, not skills."
+    },
+    {
+     "text": "SKILL.md with its frontmatter",
+     "correct": true,
+     "trap": null,
+     "rationale": "Skills live in .claude/skills/ as SKILL.md files with frontmatter options."
+    },
+    {
+     "text": "command.md in .claude/commands/",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".claude/commands/ holds slash commands; a skill is defined by SKILL.md."
+    }
+   ],
+   "takeaway": "A skill is a SKILL.md file in .claude/skills/, configured through frontmatter."
+  },
+  {
+   "id": "f10",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-k3",
+    "3.2-s2"
+   ],
+   "type": "single",
+   "prompt": "Which option runs a skill in an isolated sub-agent so its verbose output stays out of the main conversation?",
+   "options": [
+    {
+     "text": "allowed-tools in SKILL.md",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "allowed-tools limits which tools the skill can use; it does not isolate output."
+    },
+    {
+     "text": "argument-hint in SKILL.md",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "argument-hint prompts for missing parameters."
+    },
+    {
+     "text": "paths in a .claude/rules/ file",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "paths scopes when a rule loads; it does not isolate anything."
+    },
+    {
+     "text": "context: fork in SKILL.md",
+     "correct": true,
+     "trap": null,
+     "rationale": "context: fork runs the skill in an isolated sub-agent context."
+    }
+   ],
+   "takeaway": "context: fork keeps a verbose skill's output out of the main session."
+  },
+  {
+   "id": "f11",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-s3",
+    "3.2-k2"
+   ],
+   "type": "single",
+   "prompt": "Which skill frontmatter field restricts the tools Claude may use while the skill runs?",
+   "options": [
+    {
+     "text": "allowed-tools in the frontmatter",
+     "correct": true,
+     "trap": null,
+     "rationale": "allowed-tools restricts tool access during skill execution, for example to prevent destructive actions."
+    },
+    {
+     "text": "context: fork in the frontmatter",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "context: fork isolates the skill's context; it does not limit tools."
+    },
+    {
+     "text": "argument-hint in the frontmatter",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "argument-hint prompts for parameters; it does not limit tools."
+    },
+    {
+     "text": "tool_choice set to \"any\" in the API",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "tool_choice \"any\" forces some tool call in the API; it is not skill frontmatter."
+    }
+   ],
+   "takeaway": "allowed-tools in SKILL.md frontmatter limits what a skill can do."
+  },
+  {
+   "id": "f12",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-s4",
+    "3.2-k2"
+   ],
+   "type": "single",
+   "prompt": "Developers keep invoking your skill without the ticket ID it needs. Which frontmatter field prompts them for it?",
+   "options": [
+    {
+     "text": "allowed-tools in SKILL.md frontmatter",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "allowed-tools restricts tool access; it does not ask for parameters."
+    },
+    {
+     "text": "argument-hint in SKILL.md frontmatter",
+     "correct": true,
+     "trap": null,
+     "rationale": "argument-hint prompts developers for required parameters when they invoke the skill without arguments."
+    },
+    {
+     "text": "context: fork in SKILL.md frontmatter",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "context: fork isolates the skill's context; it does not ask for parameters."
+    },
+    {
+     "text": "@import of a ticket template file",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "@import includes files in CLAUDE.md; it does not prompt the user."
+    }
+   ],
+   "takeaway": "argument-hint tells developers which arguments a skill needs."
+  },
+  {
+   "id": "f13",
+   "domain": 3,
+   "ts": "3.2",
+   "lines": [
+    "3.2-k4"
+   ],
+   "type": "single",
+   "prompt": "You want your own variant of a team skill without affecting teammates. What do you do?",
+   "options": [
+    {
+     "text": "Create it in ~/.claude/skills/ under a new name",
+     "correct": true,
+     "trap": null,
+     "rationale": "Personal variants go in ~/.claude/skills/ with a different name so teammates are unaffected."
+    },
+    {
+     "text": "Edit the shared copy in .claude/skills/ directly",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Editing the project skill changes it for everyone through git."
+    },
+    {
+     "text": "Add it to ~/.claude/commands/ under the same name",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Commands are a different feature, and reusing the name invites confusion with the team skill."
+    },
+    {
+     "text": "Add context: fork to the team skill's SKILL.md",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "context: fork isolates execution; it does not create a personal variant."
+    }
+   ],
+   "takeaway": "Personal skill variants live in ~/.claude/skills/ under different names."
+  },
+  {
+   "id": "f14",
+   "domain": 2,
+   "ts": "2.4",
+   "lines": [
+    "2.4-k1",
+    "2.4-s1"
+   ],
+   "type": "single",
+   "prompt": "Every developer should get the same Jira MCP server from the repository. Where do you configure it?",
+   "options": [
+    {
+     "text": "~/.claude.json in each home folder",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "User-scoped config is personal and each developer would have to set it up alone."
+    },
+    {
+     "text": ".claude/CLAUDE.md in the repository",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "CLAUDE.md holds instructions, not MCP server definitions."
+    },
+    {
+     "text": ".mcp.json at the project root",
+     "correct": true,
+     "trap": null,
+     "rationale": "Project-scoped .mcp.json is shared team tooling that travels with the repository."
+    },
+    {
+     "text": ".claude/commands/ in the repository",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".claude/commands/ holds slash commands, not MCP servers."
+    }
+   ],
+   "takeaway": "Shared team MCP servers go in the project's .mcp.json."
+  },
+  {
+   "id": "f15",
+   "domain": 2,
+   "ts": "2.4",
+   "lines": [
+    "2.4-k1",
+    "2.4-s2"
+   ],
+   "type": "single",
+   "prompt": "Where do you configure an experimental MCP server that only you will use?",
+   "options": [
+    {
+     "text": ".mcp.json in the repository root",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Project .mcp.json is shared with the whole team."
+    },
+    {
+     "text": "~/.claude/CLAUDE.md in your home folder",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "User CLAUDE.md holds instructions, not MCP server definitions."
+    },
+    {
+     "text": "~/.claude/commands/ in your home folder",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "That folder holds personal slash commands, not MCP servers."
+    },
+    {
+     "text": "~/.claude.json in your home folder",
+     "correct": true,
+     "trap": null,
+     "rationale": "User-scoped ~/.claude.json is for personal or experimental MCP servers."
+    }
+   ],
+   "takeaway": "Personal or experimental MCP servers go in ~/.claude.json."
+  },
+  {
+   "id": "f16",
+   "domain": 2,
+   "ts": "2.4",
+   "lines": [
+    "2.4-k2",
+    "2.4-s1"
+   ],
+   "type": "single",
+   "prompt": "How should a shared .mcp.json supply a GitHub token without committing the secret?",
+   "options": [
+    {
+     "text": "Paste the raw token into the file",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "That commits the secret to the repository."
+    },
+    {
+     "text": "Expand it from ${GITHUB_TOKEN}",
+     "correct": true,
+     "trap": null,
+     "rationale": "Environment variable expansion keeps the secret out of the committed file."
+    },
+    {
+     "text": "Put the token in the root CLAUDE.md",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "CLAUDE.md is committed too, and it does not supply MCP credentials."
+    },
+    {
+     "text": "Pull it in with an @import line",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "@import is CLAUDE.md syntax and does not apply to .mcp.json."
+    }
+   ],
+   "takeaway": "Use ${VAR} expansion in .mcp.json for tokens."
+  },
+  {
+   "id": "f17",
+   "domain": 2,
+   "ts": "2.4",
+   "lines": [
+    "2.4-k3"
+   ],
+   "type": "single",
+   "prompt": "One MCP server is in .mcp.json and another is in ~/.claude.json. Which tools can the agent use?",
+   "options": [
+    {
+     "text": "Only tools from the .mcp.json server",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Project scope does not hide user-scoped servers."
+    },
+    {
+     "text": "Only tools from the ~/.claude.json server",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "User scope does not replace project-scoped servers."
+    },
+    {
+     "text": "Tools from both servers at the same time",
+     "correct": true,
+     "trap": null,
+     "rationale": "Tools from all configured servers are discovered at connection time and available together."
+    },
+    {
+     "text": "Tools named in CLAUDE.md, one at a time",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Tools do not need to be listed in CLAUDE.md to be discovered."
+    }
+   ],
+   "takeaway": "Claude Code discovers tools from every configured MCP server at connection time."
+  },
+  {
+   "id": "f18",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-k1",
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "In a pipeline, what does the -p flag do in claude -p \"Review this diff\"?",
+   "options": [
+    {
+     "text": "Prints the result and exits, no prompts",
+     "correct": true,
+     "trap": null,
+     "rationale": "-p (--print) runs non-interactively: it processes the prompt, writes to stdout and exits."
+    },
+    {
+     "text": "Enters plan mode before making changes",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The p does not stand for plan; plan mode is a separate workflow."
+    },
+    {
+     "text": "Resumes the most recent named session",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Resuming a named session uses --resume <session-name>."
+    },
+    {
+     "text": "Forces output to match a JSON schema",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Schema-enforced output uses --output-format json with --json-schema."
+    }
+   ],
+   "takeaway": "-p (or --print) runs Claude Code non-interactively, which stops CI hangs."
+  },
+  {
+   "id": "f19",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-k2",
+    "3.6-s2"
+   ],
+   "type": "single",
+   "prompt": "CI must post Claude Code findings as inline PR comments. Which flags give machine-parseable output?",
+   "options": [
+    {
+     "text": "--resume <session-name> plus -p",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "--resume continues a session; it does not structure output."
+    },
+    {
+     "text": "--print plus a fork_session call",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "fork_session branches a session; it does not structure output."
+    },
+    {
+     "text": "-p plus a CLAUDE.md output section",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Prose instructions in CLAUDE.md do not enforce a schema."
+    },
+    {
+     "text": "--output-format json plus --json-schema",
+     "correct": true,
+     "trap": null,
+     "rationale": "These flags enforce structured output that a script can parse and post."
+    }
+   ],
+   "takeaway": "Use --output-format json with --json-schema for structured CI findings."
+  },
+  {
+   "id": "f20",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-k3",
+    "3.6-s5"
+   ],
+   "type": "single",
+   "prompt": "How do you give CI-invoked Claude Code your team's review criteria and test fixture conventions?",
+   "options": [
+    {
+     "text": "Put them in ~/.claude/CLAUDE.md on runners",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "User-level files are personal and not kept in the repository."
+    },
+    {
+     "text": "Document them in the project CLAUDE.md",
+     "correct": true,
+     "trap": null,
+     "rationale": "CLAUDE.md is how CI-invoked Claude Code gets project context such as review criteria and fixtures."
+    },
+    {
+     "text": "Define them as servers in .mcp.json",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".mcp.json configures MCP servers, not review standards."
+    },
+    {
+     "text": "Pass them inside the --json-schema file",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "--json-schema shapes the output format; it does not give review criteria."
+    }
+   ],
+   "takeaway": "Project CLAUDE.md carries testing standards and review criteria into CI runs."
+  },
+  {
+   "id": "f21",
+   "domain": 1,
+   "ts": "1.7",
+   "lines": [
+    "1.7-k1",
+    "1.7-s1"
+   ],
+   "type": "single",
+   "prompt": "Which CLI option continues a specific earlier investigation session that you named?",
+   "options": [
+    {
+     "text": "claude --resume <session-name>",
+     "correct": true,
+     "trap": null,
+     "rationale": "--resume <session-name> continues a specific named prior conversation."
+    },
+    {
+     "text": "a fork_session from that session",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "fork_session creates a new independent branch rather than continuing the session."
+    },
+    {
+     "text": "claude -p with the session name",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "-p runs a single prompt non-interactively; it does not reopen a session."
+    },
+    {
+     "text": "/memory to reload that session",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "/memory shows loaded memory files; it does not resume sessions."
+    }
+   ],
+   "takeaway": "--resume <session-name> continues a named session."
+  },
+  {
+   "id": "f22",
+   "domain": 1,
+   "ts": "1.7",
+   "lines": [
+    "1.7-k2",
+    "1.7-s2"
+   ],
+   "type": "single",
+   "prompt": "To compare two refactoring approaches from one shared codebase analysis, what do you use?",
+   "options": [
+    {
+     "text": "--resume the analysis session twice",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Resuming continues the same session, so the two approaches would mix."
+    },
+    {
+     "text": "fork_session to branch from the analysis",
+     "correct": true,
+     "trap": null,
+     "rationale": "fork_session creates independent branches from a shared baseline to explore divergent approaches."
+    },
+    {
+     "text": "/compact, then try each approach",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "/compact reduces context usage; it does not create separate branches."
+    },
+    {
+     "text": "-p runs with --output-format json",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Those flags make non-interactive structured runs, not branches from a baseline."
+    }
+   ],
+   "takeaway": "fork_session branches one analysis into independent explorations."
+  },
+  {
+   "id": "f23",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-s1",
+    "3.4-k1",
+    "3.4-s2"
+   ],
+   "type": "single",
+   "prompt": "Which task most clearly calls for plan mode rather than direct execution?",
+   "options": [
+    {
+     "text": "A one-file fix with a clear stack trace",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "A well-understood single-file fix suits direct execution."
+    },
+    {
+     "text": "Adding one date validation conditional",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "A small, clear change suits direct execution."
+    },
+    {
+     "text": "A library migration touching 45+ files",
+     "correct": true,
+     "trap": null,
+     "rationale": "Large multi-file changes with architectural impact are what plan mode is for."
+    },
+    {
+     "text": "A validation check added to one function",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "A simple, well-scoped change suits direct execution."
+    }
+   ],
+   "takeaway": "Use plan mode for large, multi-file or architectural changes and direct execution for small, clear ones."
+  },
+  {
+   "id": "f24",
+   "domain": 5,
+   "ts": "5.4",
+   "lines": [
+    "5.4-s5"
+   ],
+   "type": "single",
+   "prompt": "Verbose discovery output is filling context in a long exploration session. Which command reduces context usage?",
+   "options": [
+    {
+     "text": "Run /memory in the session",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "/memory lists loaded memory files; it does not free context."
+    },
+    {
+     "text": "Run claude --resume <name>",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Resuming a session brings its context back rather than shrinking it."
+    },
+    {
+     "text": "Add context: fork to CLAUDE.md",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "context: fork is skill frontmatter, not a CLAUDE.md setting."
+    },
+    {
+     "text": "Run /compact in the session",
+     "correct": true,
+     "trap": null,
+     "rationale": "/compact reduces context usage when verbose discovery output fills the window."
+    }
+   ],
+   "takeaway": "/compact shrinks context during long exploration sessions."
+  },
+  {
+   "id": "f25",
+   "domain": 1,
+   "ts": "1.1",
+   "lines": [
+    "1.1-s1",
+    "1.1-k1"
+   ],
+   "type": "single",
+   "prompt": "Your agentic loop should stop and return Claude's answer when stop_reason equals which value?",
+   "options": [
+    {
+     "text": "stop_reason \"end_turn\"",
+     "correct": true,
+     "trap": null,
+     "rationale": "\"end_turn\" is the signal that Claude has finished and the loop should terminate."
+    },
+    {
+     "text": "stop_reason \"tool_use\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"tool_use\" means Claude wants tools run, so the loop must continue, not stop."
+    },
+    {
+     "text": "stop_reason \"completed\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"completed\" is not the stop_reason the guide names; the finished signal is \"end_turn\"."
+    },
+    {
+     "text": "stop_reason \"finished\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"finished\" sounds right but is not the value; the loop ends on \"end_turn\"."
+    }
+   ],
+   "takeaway": "Continue the loop on stop_reason \"tool_use\" and terminate on stop_reason \"end_turn\"."
+  },
+  {
+   "id": "f26",
+   "domain": 1,
+   "ts": "1.1",
+   "lines": [
+    "1.1-k2",
+    "1.1-s2"
+   ],
+   "type": "single",
+   "prompt": "After your code runs the tools Claude requested, what should it do with the results?",
+   "options": [
+    {
+     "text": "Log them and start a fresh request without them",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Without the results in context, Claude cannot reason about what the tools returned."
+    },
+    {
+     "text": "Put them in the system prompt for the next run",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Tool results belong in the conversation history for the next iteration, not in the system prompt."
+    },
+    {
+     "text": "Append them to the conversation history and call again",
+     "correct": true,
+     "trap": null,
+     "rationale": "Appending results to the history lets Claude incorporate them when deciding the next action."
+    },
+    {
+     "text": "Return them to the user as the agent's final answer now",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The loop only ends on \"end_turn\"; raw tool results are inputs for Claude's next step, not the answer."
+    }
+   ],
+   "takeaway": "Append tool results to the conversation history and send it back to Claude for the next iteration."
+  },
+  {
+   "id": "f27",
+   "domain": 1,
+   "ts": "1.1",
+   "lines": [
+    "1.1-s3"
+   ],
+   "type": "single",
+   "prompt": "Which loop-stopping method does the guide name as an anti-pattern?",
+   "options": [
+    {
+     "text": "Continue while stop_reason is \"tool_use\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "This is the correct continuation rule, not an anti-pattern."
+    },
+    {
+     "text": "Stop when stop_reason becomes \"end_turn\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "This is the correct termination rule the guide recommends."
+    },
+    {
+     "text": "Append tool results before each new API call",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Appending results between iterations is required practice, not an anti-pattern."
+    },
+    {
+     "text": "An arbitrary iteration cap as the main stop",
+     "correct": true,
+     "trap": null,
+     "rationale": "The guide lists arbitrary iteration caps as the primary stopping mechanism as an anti-pattern, alongside parsing text and checking for assistant text."
+    }
+   ],
+   "takeaway": "Iteration caps can be a safety net, but stop_reason, not a cap, must be the primary stopping mechanism."
+  },
+  {
+   "id": "f28",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-k2",
+    "1.2-k2",
+    "1.3-s1"
+   ],
+   "type": "single",
+   "prompt": "A subagent spawned by your coordinator needs earlier search findings. How does it get them?",
+   "options": [
+    {
+     "text": "It inherits the coordinator's full history",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Subagents have isolated context and do not inherit the coordinator's conversation automatically."
+    },
+    {
+     "text": "It reads them from memory shared between runs",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Subagents do not share memory between invocations."
+    },
+    {
+     "text": "The coordinator includes them in its prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "Subagent context must be passed explicitly, so complete prior findings go directly into the subagent's prompt."
+    },
+    {
+     "text": "It calls the coordinator back to request them",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "No callback channel is needed; the coordinator simply passes the findings in the prompt when it spawns the subagent."
+    }
+   ],
+   "takeaway": "Subagents start with isolated context: anything they need must be written into their prompt."
+  },
+  {
+   "id": "f29",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-k1"
+   ],
+   "type": "single",
+   "prompt": "In the Claude Agent SDK, which tool does a coordinator use to spawn a subagent?",
+   "options": [
+    {
+     "text": "The Task tool",
+     "correct": true,
+     "trap": null,
+     "rationale": "The guide names the Task tool as the mechanism for spawning subagents."
+    },
+    {
+     "text": "The Bash tool",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Bash runs shell commands; it does not spawn SDK subagents."
+    },
+    {
+     "text": "The Agent hook",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "There is no Agent hook for this; hooks intercept tool calls and results and do not spawn subagents."
+    },
+    {
+     "text": "The Fork tool",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "There is no Fork tool for spawning; forking sessions is a separate feature for divergent exploration."
+    }
+   ],
+   "takeaway": "Subagents are spawned through the Task tool (the exam guide's name; newer SDK versions call it Agent)."
+  },
+  {
+   "id": "f30",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-k1"
+   ],
+   "type": "single",
+   "prompt": "Your coordinator's attempts to invoke subagents fail. What must its allowedTools list include?",
+   "options": [
+    {
+     "text": "\"Bash\" in allowedTools",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Bash runs shell commands; it cannot start an SDK subagent."
+    },
+    {
+     "text": "\"Spawn\" in allowedTools",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"Spawn\" is not a tool name in the guide; the coordinator needs \"Task\"."
+    },
+    {
+     "text": "\"Fork\" in allowedTools",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Forking is for session branches, not for invoking subagents."
+    },
+    {
+     "text": "\"Task\" in allowedTools",
+     "correct": true,
+     "trap": null,
+     "rationale": "A coordinator can only invoke subagents if allowedTools includes \"Task\"."
+    }
+   ],
+   "takeaway": "allowedTools must include \"Task\" for a coordinator to invoke subagents (the exam guide's name; newer SDK versions call this tool Agent)."
+  },
+  {
+   "id": "f31",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "type": "single",
+   "prompt": "How should a coordinator run three independent research subagents in parallel?",
+   "options": [
+    {
+     "text": "One Task call per turn, three turns",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Spreading Task calls across separate turns runs the subagents one after another."
+    },
+    {
+     "text": "Three Task calls in one response",
+     "correct": true,
+     "trap": null,
+     "rationale": "Emitting multiple Task tool calls in a single coordinator response spawns the subagents in parallel."
+    },
+    {
+     "text": "One Task call listing all three jobs",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "A single Task call spawns one subagent, so the three jobs would not run as separate parallel agents."
+    },
+    {
+     "text": "Three Batch API requests at once",
+     "correct": false,
+     "trap": "batch-for-blocking",
+     "rationale": "The coordinator is waiting on the results, and the Batches API has no latency guarantee."
+    }
+   ],
+   "takeaway": "Parallel subagents come from multiple Task tool calls in a single coordinator response."
+  },
+  {
+   "id": "f32",
+   "domain": 1,
+   "ts": "1.5",
+   "lines": [
+    "1.5-k1",
+    "1.5-s1"
+   ],
+   "type": "single",
+   "prompt": "Which hook normalizes tool results, such as Unix timestamps to ISO 8601, before the model sees them?",
+   "options": [
+    {
+     "text": "A PreToolUse hook",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "A hook that runs before the call intercepts outgoing tool calls; it never sees the result."
+    },
+    {
+     "text": "A PostToolUse hook",
+     "correct": true,
+     "trap": null,
+     "rationale": "PostToolUse intercepts tool results for transformation before the model processes them."
+    },
+    {
+     "text": "A SessionStart hook",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "A session start hook runs once at the beginning, not after each tool result."
+    },
+    {
+     "text": "A system prompt rule",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Asking the model to convert formats is probabilistic; a hook transforms the data deterministically."
+    }
+   ],
+   "takeaway": "PostToolUse hooks transform tool results before the model processes them."
+  },
+  {
+   "id": "f33",
+   "domain": 1,
+   "ts": "1.5",
+   "lines": [
+    "1.5-s2",
+    "1.5-k2",
+    "1.5-k3"
+   ],
+   "type": "single",
+   "prompt": "What guarantees that no refund above $500 is ever executed by the agent?",
+   "options": [
+    {
+     "text": "A hook that intercepts the outgoing refund call",
+     "correct": true,
+     "trap": null,
+     "rationale": "A tool-call interception hook blocks policy-violating calls deterministically and can redirect to human escalation."
+    },
+    {
+     "text": "A PostToolUse hook on the refund tool's result",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "PostToolUse runs after the tool has executed, so the refund has already gone through."
+    },
+    {
+     "text": "A bold $500 rule at the top of the system prompt",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Prompt instructions give probabilistic compliance with a non-zero failure rate."
+    },
+    {
+     "text": "Few-shot examples of refusing refunds over $500",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Examples shape behavior but cannot guarantee the rule holds on every call."
+    }
+   ],
+   "takeaway": "Use a hook that intercepts outgoing tool calls when a business rule needs guaranteed compliance."
+  },
+  {
+   "id": "f34",
+   "domain": 2,
+   "ts": "2.1",
+   "lines": [
+    "2.1-k1",
+    "2.1-k2"
+   ],
+   "type": "single",
+   "prompt": "What is the primary mechanism Claude uses to choose between similar tools?",
+   "options": [
+    {
+     "text": "The order tools appear in the request",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Tool order is not the selection mechanism the guide names."
+    },
+    {
+     "text": "Each tool's description text",
+     "correct": true,
+     "trap": null,
+     "rationale": "Tool descriptions are the primary mechanism for tool selection; minimal ones cause unreliable choices."
+    },
+    {
+     "text": "The tool_choice value set to \"auto\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"auto\" lets the model decide whether to call a tool; it does not tell it which tool fits."
+    },
+    {
+     "text": "The tools' JSON parameter names",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Parameter names are not the selection mechanism the guide names; descriptions are primary."
+    }
+   ],
+   "takeaway": "Tool descriptions are the primary input for tool selection, so they must state purpose, inputs and boundaries."
+  },
+  {
+   "id": "f35",
+   "domain": 2,
+   "ts": "2.2",
+   "lines": [
+    "2.2-k1"
+   ],
+   "type": "single",
+   "prompt": "Which MCP flag tells the agent that a tool call failed?",
+   "options": [
+    {
+     "text": "The failed flag",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"failed\" is not the MCP field; the flag is isError."
+    },
+    {
+     "text": "The isError flag",
+     "correct": true,
+     "trap": null,
+     "rationale": "MCP uses the isError flag to communicate tool failures back to the agent."
+    },
+    {
+     "text": "The status field",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "A status field is not the MCP failure flag the guide names."
+    },
+    {
+     "text": "The retry flag",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Retry information is separate metadata; the failure itself is marked with isError."
+    }
+   ],
+   "takeaway": "MCP tools report failures with the isError flag."
+  },
+  {
+   "id": "f36",
+   "domain": 2,
+   "ts": "2.2",
+   "lines": [
+    "2.2-k2",
+    "2.2-s2"
+   ],
+   "type": "single",
+   "prompt": "A refund tool rejects a request because it breaks the return policy. Which error category is this?",
+   "options": [
+    {
+     "text": "A transient error",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Transient errors are timeouts or service unavailability; a policy rejection will not clear on retry."
+    },
+    {
+     "text": "A permission error",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Permission errors are about access rights, not policy rules on the request itself."
+    },
+    {
+     "text": "A validation error",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Validation errors are invalid input; the input was valid but the policy forbids the action."
+    },
+    {
+     "text": "A business error",
+     "correct": true,
+     "trap": null,
+     "rationale": "Policy violations are business errors and should carry retriable: false with a customer-friendly explanation."
+    }
+   ],
+   "takeaway": "Transient = timeouts or outages, validation = bad input, business = policy violation, permission = access."
+  },
+  {
+   "id": "f37",
+   "domain": 2,
+   "ts": "2.2",
+   "lines": [
+    "2.2-s1",
+    "2.2-k4"
+   ],
+   "type": "single",
+   "prompt": "Which structured error field tells the agent whether trying the call again could work?",
+   "options": [
+    {
+     "text": "An isRetryable boolean field",
+     "correct": true,
+     "trap": null,
+     "rationale": "An isRetryable boolean tells the agent whether a retry is worthwhile and prevents wasted attempts."
+    },
+    {
+     "text": "An errorCategory string",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "errorCategory classifies the error (transient, validation, permission); the retry decision is its own boolean."
+    },
+    {
+     "text": "The isError flag on the result",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "isError only says the call failed, not whether retrying could succeed."
+    },
+    {
+     "text": "A human-readable description",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The description explains the error for people; the retry signal is the isRetryable boolean."
+    }
+   ],
+   "takeaway": "Structured errors carry errorCategory, an isRetryable boolean and a human-readable description."
+  },
+  {
+   "id": "f38",
+   "domain": 2,
+   "ts": "2.3",
+   "lines": [
+    "2.3-k1",
+    "2.3-k3"
+   ],
+   "type": "single",
+   "prompt": "The guide contrasts giving an agent 18 tools with giving it how many to keep selection reliable?",
+   "options": [
+    {
+     "text": "About 1 or 2 tools",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "The guide's contrast is with 4 to 5 tools, not stripping the agent to one or two."
+    },
+    {
+     "text": "About 4 or 5 tools",
+     "correct": true,
+     "trap": null,
+     "rationale": "The guide's example says 18 tools instead of 4 to 5 degrades tool selection reliability."
+    },
+    {
+     "text": "About 10 to 12 tools",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "10 to 12 still adds decision complexity well beyond the 4 to 5 the guide cites."
+    },
+    {
+     "text": "About 25 to 30 tools",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "More tools increase decision complexity and degrade selection further."
+    }
+   ],
+   "takeaway": "Scope each agent to the 4 to 5 tools its role needs; 18 tools degrades selection."
+  },
+  {
+   "id": "f39",
+   "domain": 2,
+   "ts": "2.5",
+   "lines": [
+    "2.5-k4",
+    "2.5-s3",
+    "2.5-k3"
+   ],
+   "type": "single",
+   "prompt": "Edit fails because its anchor text appears several times in the file. What is the reliable fallback?",
+   "options": [
+    {
+     "text": "Retry Edit with the same anchor text",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The text is still non-unique, so Edit will fail again."
+    },
+    {
+     "text": "Grep for the line, then run Edit again",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Grep finds matches but does not make the anchor unique for Edit."
+    },
+    {
+     "text": "Use Glob to locate a different copy",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Glob matches file paths by pattern; it does not modify file contents."
+    },
+    {
+     "text": "Read the full file, then Write it back",
+     "correct": true,
+     "trap": null,
+     "rationale": "When Edit cannot find unique anchor text, Read plus Write is the reliable fallback."
+    }
+   ],
+   "takeaway": "Edit needs unique anchor text; when it fails, fall back to Read then Write."
+  },
+  {
+   "id": "f40",
+   "domain": 2,
+   "ts": "2.3",
+   "lines": [
+    "2.3-s5",
+    "4.3-k2",
+    "4.3-s2"
+   ],
+   "type": "single",
+   "prompt": "Which tool_choice setting forces Claude to call some tool but lets it pick which one?",
+   "options": [
+    {
+     "text": "tool_choice \"auto\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "With \"auto\" the model may return text instead of calling a tool."
+    },
+    {
+     "text": "tool_choice \"required\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"required\" is not one of the tool_choice options the guide names; the guarantee-a-call setting is \"any\"."
+    },
+    {
+     "text": "tool_choice \"any\"",
+     "correct": true,
+     "trap": null,
+     "rationale": "\"any\" requires a tool call but leaves the choice of tool to the model."
+    },
+    {
+     "text": "tool_choice \"tool\"",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Forced selection with type \"tool\" and a name makes the model call that one specific tool."
+    }
+   ],
+   "takeaway": "\"auto\" may return text, \"any\" must call a tool of its choice, forced selection must call the named tool."
+  },
+  {
+   "id": "f41",
+   "domain": 4,
+   "ts": "4.3",
+   "lines": [
+    "4.3-s3",
+    "2.3-s4",
+    "4.3-k2"
+   ],
+   "type": "single",
+   "prompt": "How do you make sure extract_metadata runs before any enrichment tool in the first turn?",
+   "options": [
+    {
+     "text": "tool_choice set to \"any\" for the first turn",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"any\" guarantees some tool call but the model could pick an enrichment tool."
+    },
+    {
+     "text": "tool_choice set to \"auto\" for the first turn",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "\"auto\" lets the model skip tools or pick any of them."
+    },
+    {
+     "text": "A system prompt line telling it to run first",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "A prompt instruction is probabilistic; forcing the tool is guaranteed."
+    },
+    {
+     "text": "{\"type\": \"tool\", \"name\": \"extract_metadata\"}",
+     "correct": true,
+     "trap": null,
+     "rationale": "Forced tool selection makes the model call that named tool; later steps run in follow-up turns."
+    }
+   ],
+   "takeaway": "Force a specific first tool with tool_choice {\"type\": \"tool\", \"name\": \"...\"}, then continue in follow-up turns."
+  },
+  {
+   "id": "f42",
+   "domain": 4,
+   "ts": "4.3",
+   "lines": [
+    "4.3-k3",
+    "4.4-k4"
+   ],
+   "type": "single",
+   "prompt": "Strict JSON schemas via tool use eliminate which kind of error?",
+   "options": [
+    {
+     "text": "Line items that do not sum to the total",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "That is a semantic error, which schemas do not prevent."
+    },
+    {
+     "text": "JSON syntax errors in the output",
+     "correct": true,
+     "trap": null,
+     "rationale": "Tool use with strict schemas eliminates syntax errors but not semantic ones."
+    },
+    {
+     "text": "Values placed in the wrong schema field",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Wrong-field placement is a semantic error that still needs validation."
+    },
+    {
+     "text": "Fabricated values for missing information",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Schemas can push the model to invent values for required fields; nullable fields address that, not strictness."
+    }
+   ],
+   "takeaway": "Strict schemas remove syntax errors only; semantic errors still need validation."
+  },
+  {
+   "id": "f43",
+   "domain": 4,
+   "ts": "4.5",
+   "lines": [
+    "4.5-k1"
+   ],
+   "type": "single",
+   "prompt": "What does the Message Batches API offer compared with synchronous calls?",
+   "options": [
+    {
+     "text": "25% lower cost, results within 1 hour",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Both numbers are wrong: the saving is 50% and processing can take up to 24 hours."
+    },
+    {
+     "text": "50% lower cost, results within 1 hour",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The cost saving is right, but there is no 1-hour guarantee; processing can take up to 24 hours."
+    },
+    {
+     "text": "50% lower cost, up to 24 hours to process",
+     "correct": true,
+     "trap": null,
+     "rationale": "Batches save 50% with a processing window of up to 24 hours and no guaranteed latency SLA."
+    },
+    {
+     "text": "25% lower cost, up to 24 hours to process it",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The window is right but the saving is 50%, not 25%."
+    }
+   ],
+   "takeaway": "Message Batches API: 50% cheaper, up to 24 hours, no latency SLA."
+  },
+  {
+   "id": "f44",
+   "domain": 4,
+   "ts": "4.5",
+   "lines": [
+    "4.5-k4",
+    "4.5-s3"
+   ],
+   "type": "single",
+   "prompt": "Which field matches each Message Batches result back to the request that produced it?",
+   "options": [
+    {
+     "text": "The custom_id field",
+     "correct": true,
+     "trap": null,
+     "rationale": "custom_id correlates batch request and response pairs, and identifies failed documents to resubmit."
+    },
+    {
+     "text": "The message id field",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The guide names custom_id, which you set per request, as the correlation field, not a message id."
+    },
+    {
+     "text": "The tool_use_id field",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "tool_use_id links a tool result to a tool call, not batch requests to results."
+    },
+    {
+     "text": "The batch index order",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Do not rely on order; batch results are matched by custom_id."
+    }
+   ],
+   "takeaway": "Use custom_id to correlate batch requests with their results."
+  },
+  {
+   "id": "f45",
+   "domain": 4,
+   "ts": "4.5",
+   "lines": [
+    "4.5-k3",
+    "4.5-k2"
+   ],
+   "type": "single",
+   "prompt": "Why can't a batch request run an agent that needs to call tools and read their results?",
+   "options": [
+    {
+     "text": "Batch requests cannot include tool definitions",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The limit is not about defining tools; it is executing tools mid-request and returning results."
+    },
+    {
+     "text": "Batches allow no multi-turn tool calling",
+     "correct": true,
+     "trap": null,
+     "rationale": "Within one batch request you cannot execute tools mid-request and return results to the model."
+    },
+    {
+     "text": "Batch results only arrive after 24 hours",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Processing takes up to 24 hours, but it can finish sooner; the blocker is multi-turn tool calling."
+    },
+    {
+     "text": "Batches strip stop_reason from responses",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "This is not a batch limit the guide names; the limit is multi-turn tool calling."
+    }
+   ],
+   "takeaway": "The Batches API does not support multi-turn tool calling within a single request."
+  },
+  {
+   "id": "f46",
+   "domain": 5,
+   "ts": "5.1",
+   "lines": [
+    "5.1-s1",
+    "5.1-k1"
+   ],
+   "type": "single",
+   "prompt": "Where should a long support session keep order numbers, amounts and dates so summarization cannot blur them?",
+   "options": [
+    {
+     "text": "In a case facts block in every prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "A persistent case facts block, outside summarized history, keeps transactional facts exact."
+    },
+    {
+     "text": "In the progressive summary of history",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Progressive summaries tend to condense numbers and dates into vague wording."
+    },
+    {
+     "text": "In the middle of the conversation log",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Information in the middle of long inputs is the most likely to be missed."
+    },
+    {
+     "text": "In the raw tool results kept in context",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Raw results bloat context with irrelevant fields; extract the facts into their own block."
+    }
+   ],
+   "takeaway": "Extract transactional facts into a persistent case facts block included in each prompt, outside summarized history."
+  },
+  {
+   "id": "f47",
+   "domain": 5,
+   "ts": "5.1",
+   "lines": [
+    "5.1-k2",
+    "5.1-s4"
+   ],
+   "type": "single",
+   "prompt": "Given the lost-in-the-middle effect, where should a key findings summary go in a long aggregated input?",
+   "options": [
+    {
+     "text": "At the end, after every detailed result",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The end is processed well too, but the guide recommends the summary at the beginning with section headers below."
+    },
+    {
+     "text": "In the middle, between the detailed results",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The middle of long inputs is exactly where findings get omitted."
+    },
+    {
+     "text": "At the beginning, before the detailed results",
+     "correct": true,
+     "trap": null,
+     "rationale": "Key findings go at the start, with detailed results organized under explicit section headers."
+    },
+    {
+     "text": "Spread across every one of the detailed sections",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Scattering the summary puts parts of it in the middle, where they may be missed."
+    }
+   ],
+   "takeaway": "Put a key findings summary at the beginning of long inputs and organize details with explicit section headers."
+  },
+  {
+   "id": "f48",
+   "domain": 5,
+   "ts": "5.2",
+   "lines": [
+    "5.2-k1",
+    "5.2-k3"
+   ],
+   "type": "single",
+   "prompt": "Which of these is an appropriate escalation trigger for a customer support agent?",
+   "options": [
+    {
+     "text": "The customer's message sounds angry",
+     "correct": false,
+     "trap": "sentiment-escalation",
+     "rationale": "Sentiment is an unreliable proxy for case complexity."
+    },
+    {
+     "text": "The agent's self-reported confidence is low",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Self-reported confidence scores are an unreliable proxy for case complexity."
+    },
+    {
+     "text": "The case involves more than three tools",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Tool count is not a trigger; complexity alone does not warrant escalation."
+    },
+    {
+     "text": "Policy is silent on the customer's request",
+     "correct": true,
+     "trap": null,
+     "rationale": "Policy exceptions or gaps, explicit requests for a human, and no meaningful progress are the guide's triggers."
+    }
+   ],
+   "takeaway": "Escalate on explicit human requests, policy gaps or exceptions, and inability to progress, not on tone or confidence."
+  },
+  {
+   "id": "f49",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "Which command, run inside Claude Code, sets up the GitHub App, the auth secret and the workflow files for you?",
+   "options": [
+    {
+     "text": "/init at the Claude Code prompt",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "/init is a real command, but it writes a starter CLAUDE.md; it does not install the GitHub integration."
+    },
+    {
+     "text": "/install-github-app from Claude",
+     "correct": true,
+     "trap": null,
+     "rationale": "Quick setup is /install-github-app, which sets up the authentication secret and workflow files for you."
+    },
+    {
+     "text": "/config at the Claude Code prompt",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "/config opens Claude Code settings; it does not create GitHub secrets or workflows."
+    },
+    {
+     "text": "/mcp at the Claude Code prompt",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "/mcp manages MCP server connections, not the GitHub Actions setup."
+    }
+   ],
+   "takeaway": "Quick setup for the Claude Code GitHub Action is /install-github-app, run from Claude Code (you need repo admin access).",
+   "beyond": true
+  },
+  {
+   "id": "f50",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "Which uses: line runs Claude Code in a GitHub Actions workflow step?",
+   "options": [
+    {
+     "text": "anthropics/claude-code-action@beta",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "@beta is the old pre-release tag; the docs tell you to change @beta to @v1."
+    },
+    {
+     "text": "actions/checkout@v6 with fetch-depth",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "actions/checkout only gives Claude a local copy of the repository; it does not run Claude."
+    },
+    {
+     "text": "anthropics/claude-review-action@v1",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "There is no claude-review-action; reviews run through claude-code-action with a review prompt."
+    },
+    {
+     "text": "anthropics/claude-code-action@v1",
+     "correct": true,
+     "trap": null,
+     "rationale": "The official workflow step is uses: anthropics/claude-code-action@v1."
+    }
+   ],
+   "takeaway": "The GitHub Action is anthropics/claude-code-action@v1.",
+   "beyond": true
+  },
+  {
+   "id": "f51",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "When the Claude Code GitHub Action authenticates with a Claude API key, what is the repository secret named?",
+   "options": [
+    {
+     "text": "CLAUDE_CODE_OAUTH_TOKEN secret",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "That secret holds a subscription OAuth token from claude setup-token, not an API key."
+    },
+    {
+     "text": "GITHUB_TOKEN repository secret",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "GITHUB_TOKEN is GitHub's own token for GitHub operations, not a Claude credential; troubleshooting even says to stop passing it so the action authenticates as the Claude GitHub App."
+    },
+    {
+     "text": "ANTHROPIC_API_KEY Actions secret",
+     "correct": true,
+     "trap": null,
+     "rationale": "The API key secret is ANTHROPIC_API_KEY, passed to the anthropic_api_key input."
+    },
+    {
+     "text": "CLAUDE_API_KEY repository secret",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The docs never use this name; the action reads ANTHROPIC_API_KEY."
+    }
+   ],
+   "takeaway": "Store the Claude API key as the ANTHROPIC_API_KEY secret and pass it with anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}.",
+   "beyond": true
+  },
+  {
+   "id": "f52",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "With no prompt input set, what makes the Claude Code GitHub Action respond in a pull request?",
+   "options": [
+    {
+     "text": "A comment containing @claude",
+     "correct": true,
+     "trap": null,
+     "rationale": "In interactive mode Claude waits for the trigger phrase, @claude by default, in an issue or PR comment."
+    },
+    {
+     "text": "A comment containing /claude",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Troubleshooting says the comment must contain @claude as a whole word, not /claude."
+    },
+    {
+     "text": "A comment with @claude-bot",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "@claude-bot does not match; the trigger must be @claude as a complete word."
+    },
+    {
+     "text": "Any new commit pushed to the branch",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Running on every push needs a prompt input (automation mode); interactive mode waits for a mention."
+    }
+   ],
+   "takeaway": "In interactive mode the trigger phrase is @claude (changeable with trigger_phrase) in an issue or PR comment.",
+   "beyond": true
+  },
+  {
+   "id": "f53",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-k3"
+   ],
+   "type": "single",
+   "prompt": "Where do the docs say to put review criteria and code style rules the GitHub Action should follow?",
+   "options": [
+    {
+     "text": "~/.claude/CLAUDE.md on your laptop",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "User-level memory stays on one machine; the CI runner only sees what is committed to the repository."
+    },
+    {
+     "text": ".mcp.json in the repository root",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": ".mcp.json configures shared MCP servers, not review standards."
+    },
+    {
+     "text": "CLAUDE.md in the repository root",
+     "correct": true,
+     "trap": null,
+     "rationale": "The docs say to create a CLAUDE.md in the repository root for style guidelines, review criteria and project rules."
+    },
+    {
+     "text": "The trigger_phrase action input",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "trigger_phrase only changes the mention Claude listens for, @claude by default."
+    }
+   ],
+   "takeaway": "Project standards and review criteria for the GitHub Action go in CLAUDE.md at the repository root.",
+   "beyond": true
+  },
+  {
+   "id": "f54",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "Which claude-code-action input passes CLI flags such as --max-turns and --model to Claude Code?",
+   "options": [
+    {
+     "text": "the settings action input",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "settings takes Claude Code settings as JSON, for example permissions.allow rules, not CLI flags."
+    },
+    {
+     "text": "the prompt action input",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "prompt holds Claude's instructions or a skill invocation, not CLI flags."
+    },
+    {
+     "text": "the plugins action input",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "plugins lists plugins to install before the run."
+    },
+    {
+     "text": "the claude_args action input",
+     "correct": true,
+     "trap": null,
+     "rationale": "claude_args accepts any Claude Code CLI argument, such as --max-turns, --model and --allowedTools."
+    }
+   ],
+   "takeaway": "Pass Claude Code CLI flags to the GitHub Action through claude_args (e.g. \"--max-turns 5 --model ...\").",
+   "beyond": true
+  },
+  {
+   "id": "f55",
+   "domain": 3,
+   "ts": "3.6",
+   "lines": [
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "Your workflow already triggers on pull_request events. You want the GitHub Action to review each new pull request without anyone typing @claude. What do you add?",
+   "options": [
+    {
+     "text": "A mode: automation action input",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The mode input was removed in v1; the action now detects the mode itself."
+    },
+    {
+     "text": "A prompt input in the workflow",
+     "correct": true,
+     "trap": null,
+     "rationale": "When the workflow provides a prompt input, Claude runs without waiting for a mention, e.g. on pull_request events."
+    },
+    {
+     "text": "An empty trigger_phrase input",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "trigger_phrase only sets which mention Claude answers; it does not switch to automation mode."
+    },
+    {
+     "text": "--print inside claude_args",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "-p/--print is the CLI's non-interactive flag; the action decides its mode from the prompt input."
+    }
+   ],
+   "takeaway": "A prompt input (with a trigger like pull_request) puts the action in automation mode; no prompt means it waits for @claude.",
+   "beyond": true
+  },
+  {
+   "id": "f56",
+   "domain": 1,
+   "ts": "1.5",
+   "lines": [
+    "1.5-s3",
+    "1.4-k2",
+    "1.5-k3"
+   ],
+   "type": "single",
+   "prompt": "A requirement says refunds over $500 must never go through without approval. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "Firmer rule wording in the prompt",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "Prompt instructions have a non-zero failure rate, so they cannot meet a 'must never'."
+    },
+    {
+     "text": "Few-shot examples of declined refunds",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Examples guide behaviour but stay probabilistic; a hard rule needs enforcement in code."
+    },
+    {
+     "text": "A hook or code gate on the tool call",
+     "correct": true,
+     "trap": null,
+     "rationale": "'Must never' or 'always' signals a guarantee, which only deterministic enforcement such as a hook provides."
+    },
+    {
+     "text": "A second model approving each refund",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Another model is still a judgment call; a numeric limit is a simple code check."
+    }
+   ],
+   "takeaway": "'Must never', 'always' or 'guarantee' for a business rule points to a hook or programmatic gate, not prompt wording."
+  },
+  {
+   "id": "f57",
+   "domain": 4,
+   "ts": "4.2",
+   "lines": [
+    "4.2-k1",
+    "4.2-s2"
+   ],
+   "type": "single",
+   "prompt": "Review comments come back in inconsistent formats despite detailed instructions. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "Repeat format rules in capitals",
+     "correct": false,
+     "trap": "system-prompt-enforcement",
+     "rationale": "More instruction wording is what already failed; the guide says examples beat instructions here."
+    },
+    {
+     "text": "2-4 few-shot examples of the format",
+     "correct": true,
+     "trap": null,
+     "rationale": "Inconsistent output despite instructions is the classic cue for few-shot examples of the desired format."
+    },
+    {
+     "text": "A hook that rejects bad comments",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "A hook can block output but does not teach the model the format it should produce."
+    },
+    {
+     "text": "A separate model to reformat output",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "Adding an agent is heavier than showing a few examples in the prompt."
+    }
+   ],
+   "takeaway": "'Inconsistent format or tone despite instructions' points to few-shot examples."
+  },
+  {
+   "id": "f58",
+   "domain": 3,
+   "ts": "3.1",
+   "lines": [
+    "3.1-s1",
+    "3.1-k2",
+    "3.1-k1"
+   ],
+   "type": "single",
+   "prompt": "Coding rules work for one developer, but new hires don't get them. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "Copy rules into each ~/.claude/CLAUDE.md",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "User-level files are not shared through version control, which is why new hires miss them."
+    },
+    {
+     "text": "Project CLAUDE.md committed to the repo",
+     "correct": true,
+     "trap": null,
+     "rationale": "'Whole team' or 'new hires don't get it' means move the config to project scope in version control."
+    },
+    {
+     "text": "A skill each new hire runs by hand",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Skills load on demand; always-on team standards belong in project CLAUDE.md."
+    },
+    {
+     "text": "Paste the rules into every prompt",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Manual pasting is unreliable and still relies on each person remembering to do it."
+    }
+   ],
+   "takeaway": "'Shared with the team' or 'new hires don't get it' points to project-scoped config committed to the repo."
+  },
+  {
+   "id": "f59",
+   "domain": 2,
+   "ts": "2.4",
+   "lines": [
+    "2.4-s2",
+    "2.4-k1"
+   ],
+   "type": "single",
+   "prompt": "A developer wants an experimental MCP server just for themselves. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "Project .mcp.json in the repository",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Project scope shares the server with the whole team, which an experiment should not do."
+    },
+    {
+     "text": "A subfolder CLAUDE.md in the repo",
+     "correct": false,
+     "trap": "wrong-scope",
+     "rationale": "Directory-level CLAUDE.md holds instructions, and it is committed for everyone."
+    },
+    {
+     "text": "A shared .claude/commands/ entry",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Project commands are shared slash commands, not MCP server config."
+    },
+    {
+     "text": "User-scope config, ~/.claude.json",
+     "correct": true,
+     "trap": null,
+     "rationale": "'Personal', 'experimental' or 'only me' points to user scope, ~/.claude.json for MCP servers."
+    }
+   ],
+   "takeaway": "'Personal / experimental / only me' points to user scope (~/.claude.json, ~/.claude/)."
+  },
+  {
+   "id": "f60",
+   "domain": 4,
+   "ts": "4.5",
+   "lines": [
+    "4.5-k2",
+    "4.5-k1",
+    "4.5-s1"
+   ],
+   "type": "single",
+   "prompt": "A weekly audit runs overnight, nobody waits on it, and cost matters. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "The Message Batches API",
+     "correct": true,
+     "trap": null,
+     "rationale": "Latency-tolerant, non-blocking and cost-sensitive work fits the Batches API: 50% savings, up to 24 hours."
+    },
+    {
+     "text": "Synchronous API requests",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Synchronous calls suit blocking work like pre-merge checks; here they cost twice as much for no benefit."
+    },
+    {
+     "text": "Parallel subagent workers",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "More agents add cost and do not answer the cost and latency signal in the wording."
+    },
+    {
+     "text": "A larger max_tokens value",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Output size does nothing for cost or scheduling of a non-urgent job."
+    }
+   ],
+   "takeaway": "'Overnight / not time-sensitive / cost' points to the Batches API; 'someone is waiting / blocking merge' points to synchronous calls."
+  },
+  {
+   "id": "f61",
+   "domain": 5,
+   "ts": "5.2",
+   "lines": [
+    "5.2-s2",
+    "5.2-k1",
+    "5.2-k3"
+   ],
+   "type": "single",
+   "prompt": "Mid-chat, a customer types 'I want to talk to a real person.' What kind of response does that wording point to?",
+   "options": [
+    {
+     "text": "Investigate first, then offer a human",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "The guide says honor explicit requests immediately, without first attempting investigation."
+    },
+    {
+     "text": "Escalate once they also sound angry",
+     "correct": false,
+     "trap": "sentiment-escalation",
+     "rationale": "Tone is not the trigger; the explicit request for a human is, and it should be honored right away."
+    },
+    {
+     "text": "Escalate now on the explicit request",
+     "correct": true,
+     "trap": null,
+     "rationale": "An explicit request for a human is an escalation trigger to honor right away."
+    },
+    {
+     "text": "Ask the model to rate its confidence",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Self-reported confidence is an unreliable proxy and ignores what the customer asked for."
+    }
+   ],
+   "takeaway": "'Customer asks for a human' means escalate at once; angry tone alone is not an escalation trigger."
+  },
+  {
+   "id": "f62",
+   "domain": 4,
+   "ts": "4.6",
+   "lines": [
+    "4.6-s1",
+    "4.6-k1",
+    "3.6-k4"
+   ],
+   "type": "single",
+   "prompt": "The same session that wrote the code is asked to review it and misses bugs. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "Tell it to review more critically",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "The session keeps its own reasoning context, so a stricter instruction still has it checking its own work."
+    },
+    {
+     "text": "Turn on extended thinking for it",
+     "correct": false,
+     "trap": "self-review",
+     "rationale": "The guide says independent instances beat extended thinking for catching subtle issues."
+    },
+    {
+     "text": "Few-shot examples of past reviews",
+     "correct": false,
+     "trap": "few-shot-overload",
+     "rationale": "Examples do not remove the generator's bias toward its own decisions."
+    },
+    {
+     "text": "An independent reviewer instance",
+     "correct": true,
+     "trap": null,
+     "rationale": "'Same session reviews its own code' points to a second instance without the generator's context."
+    }
+   ],
+   "takeaway": "'Same session reviews its own code' points to an independent review instance."
+  },
+  {
+   "id": "f63",
+   "domain": 2,
+   "ts": "2.1",
+   "lines": [
+    "2.1-k1",
+    "2.1-s1",
+    "2.1-k3"
+   ],
+   "type": "single",
+   "prompt": "An agent keeps picking the wrong one of two similar tools. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "Clearer, differentiated tool descriptions",
+     "correct": true,
+     "trap": null,
+     "rationale": "Tool descriptions are the main input for tool selection; overlapping ones cause misrouting."
+    },
+    {
+     "text": "A routing classifier ahead of the agent",
+     "correct": false,
+     "trap": "over-engineering",
+     "rationale": "New infrastructure is heavier than fixing the descriptions the model already reads."
+    },
+    {
+     "text": "Give the agent more tools to pick from",
+     "correct": false,
+     "trap": "tool-bloat",
+     "rationale": "More tools make selection harder, not easier."
+    },
+    {
+     "text": "A hook that blocks one of the two tools",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "Blocking hides the symptom and loses a tool the agent sometimes needs."
+    }
+   ],
+   "takeaway": "'Picks the wrong tool between similar tools' points to better, differentiated tool descriptions."
+  },
+  {
+   "id": "f64",
+   "domain": 1,
+   "ts": "1.1",
+   "lines": [
+    "1.1-s3",
+    "1.1-s1",
+    "1.1-k1"
+   ],
+   "type": "single",
+   "prompt": "An agent loop sometimes ends early when the model writes 'done'. What kind of fix does that wording point to?",
+   "options": [
+    {
+     "text": "Match more completion phrases",
+     "correct": false,
+     "trap": "text-signal-loops",
+     "rationale": "Parsing natural-language signals is the anti-pattern that caused the bug."
+    },
+    {
+     "text": "Raise the loop's iteration cap",
+     "correct": false,
+     "trap": "lookalike-detail",
+     "rationale": "An iteration cap is a safety net, not the primary stopping mechanism."
+    },
+    {
+     "text": "Stop if the reply contains text",
+     "correct": false,
+     "trap": "text-signal-loops",
+     "rationale": "Checking for assistant text as a completion signal is a named anti-pattern."
+    },
+    {
+     "text": "Drive the loop off stop_reason",
+     "correct": true,
+     "trap": null,
+     "rationale": "Continue while stop_reason is \"tool_use\" and stop on \"end_turn\", not on words in the reply."
+    }
+   ],
+   "takeaway": "'Loop ends when the model says done' points to using stop_reason (tool_use vs end_turn)."
+  }
+ ]
+}

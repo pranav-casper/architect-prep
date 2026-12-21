@@ -2,7 +2,7 @@
 // Checks schema, guide-topic tags, the "length must not give away the answer" rule,
 // near-duplicate prompts and trap balance, then prints coverage by guide topic.
 const fs = require('fs');
-const TRAPS = ['system-prompt-enforcement','few-shot-overload','over-engineering','sentiment-escalation','tool-bloat','batch-for-blocking','self-review','text-signal-loops','symptom-fix','wrong-scope'];
+const TRAPS = ['system-prompt-enforcement','few-shot-overload','over-engineering','sentiment-escalation','tool-bloat','batch-for-blocking','self-review','text-signal-loops','symptom-fix','wrong-scope','lookalike-detail'];
 // Task statements in the official exam guide: domain 1 has 1.1-1.7, domain 2 has 2.1-2.5, and so on.
 const TOPICS = { 1: 7, 2: 5, 3: 6, 4: 6, 5: 6 };
 const DUP_ERROR = 0.5, DUP_WARN = 0.35, TRAP_MAX_SHARE = 0.25;

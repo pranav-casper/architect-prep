@@ -5,7 +5,9 @@ const read = f => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8')
 const learner = read('learner.json');
 // One file per scenario in data/practitioner/, in id order (s1.json, s2.json, ...).
 const scenarios = fs.readdirSync(path.join(root, 'data', 'practitioner')).filter(f => f.endsWith('.json')).sort().map(f => read(path.join('practitioner', f)));
-const data = JSON.stringify({ learner, practitioner: { scenarios } }).replace(/</g, '\\u003c');
+// Short recall questions for the Facts drill, kept apart so scenario modes and the exam stay scenario-only.
+const facts = fs.existsSync(path.join(root, 'data', 'facts.json')) ? read('facts.json') : null;
+const data = JSON.stringify({ learner, practitioner: { scenarios, facts } }).replace(/</g, '\\u003c');
 const html = fs.readFileSync(path.join(root, 'src', 'index.html'), 'utf8').replace('/*__DATA__*/null', data);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist', 'index.html'), html);
@@ -26,4 +28,4 @@ ${html}
 `;
 fs.mkdirSync(path.join(root, 'public'), { recursive: true });
 fs.writeFileSync(path.join(root, 'public', 'index.html'), site);
-console.log(`built: ${learner.concepts.length} concepts, ${scenarios.length} scenarios, ${scenarios.reduce((s, x) => s + x.questions.length, 0)} practitioner questions, ${(html.length / 1024).toFixed(0)} KB`);
+console.log(`built: ${learner.concepts.length} concepts, ${scenarios.length} scenarios, ${scenarios.reduce((s, x) => s + x.questions.length, 0)} practitioner questions, ${facts ? facts.questions.length : 0} facts, ${(html.length / 1024).toFixed(0)} KB`);

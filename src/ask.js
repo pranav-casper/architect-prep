@@ -13,8 +13,9 @@ import s3 from "../data/practitioner/s3.json";
 import s4 from "../data/practitioner/s4.json";
 import s5 from "../data/practitioner/s5.json";
 import s6 from "../data/practitioner/s6.json";
+import facts from "../data/facts.json";
 
-const QUESTIONS = Object.fromEntries([s1, s2, s3, s4, s5, s6].flatMap(s => s.questions.map(q => [q.id, { s, q }])));
+const QUESTIONS = Object.fromEntries([s1, s2, s3, s4, s5, s6, facts].flatMap(s => s.questions.map(q => [q.id, { s, q }])));
 const MODEL = "claude-opus-5-5";
 const MAX_TURNS = 16, MAX_CHARS = 2000, LETTERS = "ABCDE";
 const TRAP_NAMES = {

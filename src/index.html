@@ -279,6 +279,7 @@ const TRAPS = {
   "text-signal-loops": ["Text-signal loops", "Ending an agent loop by parsing the model's words instead of checking stop_reason."],
   "symptom-fix": ["Fixing the symptom", "Patching what you can see instead of the thing that is actually broken."],
   "wrong-scope": ["Wrong scope", "Putting config, rules or context at the wrong level, so it reaches too many places or too few."],
+  "lookalike-detail": ["Lookalike detail", "A real-sounding file, flag or value that is not the right one. These are pure recall."],
 };
 const SCENARIO_NAMES = ["Customer Support Resolution Agent", "Code Generation with Claude Code", "Multi-Agent Research System", "Developer Productivity with Claude", "Claude Code for Continuous Integration", "Structured Data Extraction"];
 
@@ -346,18 +347,24 @@ function resumeL(r) {
   L.i >= L.concepts.length ? learnResults() : learnCard();
 }
 function resumeP(r) {
-  const sc = Object.fromEntries(DATA.practitioner.scenarios.map(x => [x.id, x]));
+  const sc = Object.fromEntries([...DATA.practitioner.scenarios, ...(FACTS ? [FACTS] : [])].map(x => [x.id, x]));
   const deck = r.deck.map(([sid, qid]) => { const sx = sc[sid]; const q = sx && sx.questions.find(q => q.id === qid); return q && { s: sx, q }; }).filter(Boolean);
   if (!deck.length) { saved.del("runP"); return pracSetup(); }
-  P = { opts: r.opts, deck, i: r.i, log: r.log || [], t0: Date.now() - (r.elapsed || 0) * 1000, budget: r.budget || deck.length * 120, timerId: null };
+  P = { opts: r.opts, deck, i: r.i, log: r.log || [], t0: Date.now() - (r.elapsed || 0) * 1000, budget: r.budget || deck.length * secsPer(r.opts), timerId: null };
   if (P.opts.mode === "endless" && P.i >= P.deck.length - 1) { extendDeck(); saveP(P.i); }
   P.i >= P.deck.length ? pracResults() : pracCard();
 }
 
 /* ---------- Practitioner progress: which questions you have seen and which to review ---------- */
 const allP = () => DATA.practitioner.scenarios.flatMap(s => s.questions.map(q => ({ s, q })));
+// Facts drill: short recall questions. They feed Review missed and Weak spots, never the scenario modes or the exam.
+const FACTS = DATA.practitioner.facts;
+const allF = () => FACTS ? FACTS.questions.map(q => ({ s: FACTS, q })) : [];
+const allQ = () => [...allP(), ...allF()];
 const seenSet = () => new Set(saved.get("seenP") || []);
 const missSet = () => new Set(saved.get("missP") || []);
+// "Seen" counts on screen are out of the scenario questions, so facts do not inflate them.
+const seenScenarioN = () => { const seen = seenSet(); return allP().filter(x => seen.has(x.q.id)).length; };
 // traps: the traps of the wrong options picked, kept as running counts so weak spots outlive a session.
 // histP keeps the last few answers per question as [time, 1 right / 0 wrong, "s" sure / "u" guessing / 0 unmarked].
 const HIST_KEEP = 5;
@@ -387,7 +394,10 @@ const PMODES = {
   missed: { label: "Review missed", start: "Start review", n: 30 },
   endless: { label: "Endless", start: "Start endless", n: 12 },
   weak: { label: "Weak spots", start: "Start weak spots", n: 12 },
+  facts: { label: "Facts drill", start: "Start facts drill", n: 24, secs: 30 },
 };
+// Seconds per question on the clock: 2 minutes for scenarios, less for quick recall.
+const secsPer = opts => PMODES[opts.mode]?.secs || 120;
 /* ---------- Weak spots: built from your own answer history ---------- */
 // A question you got wrong comes back after a gap and leaves review once you get it right twice in a row.
 // Each guide line is scored from your latest answer on every question that tests it: wrong counts 1,
@@ -396,7 +406,7 @@ const REVIEW_GAP = [20 * 60e3, 24 * 3600e3];   // wait 20 minutes after a miss, 
 const WEAK_MIN_ANSWERS = 50;                    // below this, weak spots are a rough guess
 function streak(h) { let n = 0; for (let i = h.length - 1; i >= 0 && h[i][1]; i--) n++; return n; }
 function weakModel() {
-  const hist = saved.get("histP") || {}, now = Date.now(), byId = Object.fromEntries(allP().map(x => [x.q.id, x]));
+  const hist = saved.get("histP") || {}, now = Date.now(), byId = Object.fromEntries(allQ().map(x => [x.q.id, x]));
   const lines = {}, review = [];
   let answers = 0;
   for (const [id, h] of Object.entries(hist)) {
@@ -426,7 +436,7 @@ function weakDeck(n) {
   const topTraps = new Set(m.traps.slice(0, 3)), weak = new Set(m.weakLines.slice(0, 12));
   const rank = x => (x.q.lines || []).reduce((s, l) => s + (weak.has(l) ? m.score(l) : 0), 0)
     + (seen.has(x.q.id) ? 0 : .5) + .2 * x.q.options.filter(o => topTraps.has(o.trap)).length - (hist[x.q.id] ? .3 : 0);
-  allP().filter(x => (x.q.lines || []).some(l => weak.has(l))).map(x => [rank(x) + Math.random() * .1, x]).sort((a, b) => b[0] - a[0]).forEach(([, x]) => take(x));
+  allQ().filter(x => (x.q.lines || []).some(l => weak.has(l))).map(x => [rank(x) + Math.random() * .1, x]).sort((a, b) => b[0] - a[0]).forEach(([, x]) => take(x));
   // 3. Fill with new questions, so a thin history still makes a full set.
   pickFresh(allP(), n).forEach(take);
   return groupByScenario(out);
@@ -451,7 +461,8 @@ function finishP() {
 function buildDeck(opts) {
   const pool = allP();
   if (opts.mode === "exam") return shuffle(DATA.practitioner.scenarios).slice(0, 4).flatMap(s => pickFresh(s.questions.map(q => ({ s, q })), 15));
-  if (opts.mode === "missed") { const m = missSet(); return groupByScenario(shuffle(pool.filter(x => m.has(x.q.id))).slice(0, PMODES.missed.n)); }
+  if (opts.mode === "missed") { const m = missSet(); return groupByScenario(shuffle(allQ().filter(x => m.has(x.q.id))).slice(0, PMODES.missed.n)); }
+  if (opts.mode === "facts") return pickFresh(allF(), opts.size || PMODES.facts.n);
   if (opts.mode === "weak") return weakDeck(opts.size || PMODES.weak.n);
   if (opts.mode === "endless") return groupByScenario(pickFresh(pool, PMODES.endless.n));
   if (opts.mode === "focus") return groupByScenario(pickFresh(focusPool(opts.focus), opts.size || PMODES.focus.n));
@@ -543,7 +554,7 @@ function choosePath() {
   const goL = rL ? `Continue · Level ${rL.level || 1}, card ${Math.min(rL.i + 1, rL.ids.length)} of ${rL.ids.length} →`
     : !hasLearnProgress() ? "Start learning →"
     : nx ? `Level ${nx.level} · lesson ${nx.lesson + 1} of ${lessonsOf(nx.level).length} →` : "See your levels →";
-  const seenN = seenSet().size, missN = missSet().size;
+  const seenN = seenScenarioN(), missN = missSet().size;
   const goP = !rP ? "Start reps →" : rP.opts?.mode === "endless" ? `Continue · endless, question ${rP.i + 1} →` : `Continue · question ${Math.min(rP.i + 1, rP.deck.length)} of ${rP.deck.length} →`;
   const lastLine = x => x ? `<span class="last">Last time: ${esc(x)}</span>` : "";
   show(`<div class="path-screen">
@@ -826,16 +837,16 @@ function askPanel(el, ctx, chat = []) {
 
 function pracSetup() {
   keyHandler = null; topbar();
-  const nP = allP().length, seenN = seenSet().size, missN = missSet().size;
+  const nP = allP().length, seenN = seenScenarioN(), missN = missSet().size;
   const opts = { mode: store.get("pmode") || "quick", focus: store.get("pfocus") || "d1", size: store.get("psize") || 12, timed: store.get("timed") ?? false };
   if (!SIZES.includes(opts.size)) opts.size = 12;
   if (opts.mode === "missed" && !missN) opts.mode = "quick";
   const focusChips = [...[1, 2, 3, 4, 5].map(d => [`d${d}`, DOMAINS[d].short]), ...DATA.practitioner.scenarios.map(x => [x.id, x.title])];
   const render = () => {
-    const exam = opts.mode === "exam", sized = opts.mode === "quick" || opts.mode === "focus" || opts.mode === "weak";
+    const exam = opts.mode === "exam", sized = ["quick", "focus", "weak", "facts"].includes(opts.mode), facts = opts.mode === "facts";
     const wm = weakModel(), dueN = wm.review.filter(r => r.due).length;
     const weakTopics = [...new Set(wm.weakLines.map(l => l.split("-")[0]))].slice(0, 3);
-    const avail = opts.mode === "focus" ? focusPool(opts.focus).length : nP, count = Math.min(opts.size, avail);
+    const avail = opts.mode === "focus" ? focusPool(opts.focus).length : facts ? allF().length : nP, count = Math.min(opts.size, avail);
     show(`<div class="card stack" style="gap:20px">
       <span class="eyebrow">Practitioner reps</span>
       <h1 style="font-size:clamp(1.7rem,5.5vw,2.2rem)">Pick a session.</h1>
@@ -847,6 +858,7 @@ function pracSetup() {
         <button class="choice ${opts.mode === "missed" ? "on" : ""}" data-mode="missed" type="button" ${missN ? "" : "disabled"}><b>Review missed</b><span>${missN ? `${missN} question${missN > 1 ? "s" : ""} you got wrong` : "Nothing to review yet"}</span></button>
         <button class="choice ${opts.mode === "endless" ? "on" : ""}" data-mode="endless" type="button"><b>Endless</b><span>Keep going as long as you like, then press Finish</span></button>
         <button class="choice ${opts.mode === "weak" ? "on" : ""}" data-mode="weak" type="button" ${wm.answers ? "" : "disabled"}><b>Weak spots</b><span>${wm.answers ? `Built from what you miss${dueN ? `, ${dueN} due for review` : ""}` : "Answer some questions first"}</span></button>
+        ${FACTS ? `<button class="choice ${facts ? "on" : ""}" data-mode="facts" type="button"><b>Facts drill</b><span>${allF().length} quick recall questions: config files, CLI flags, stop signals, wording cues</span></button>` : ""}
       </div>
       ${opts.mode === "focus" ? `<div class="stack" style="gap:8px"><b>Focus on</b><div class="chips">${focusChips.map(([k, l]) => `<button class="pill ${opts.focus === k ? "on" : ""}" data-focus="${k}" type="button">${esc(l)}</button>`).join("")}</div></div>` : ""}
       ${opts.mode === "weak" ? `<div class="weak-box stack" style="gap:6px">
@@ -855,10 +867,10 @@ function pracSetup() {
         ${wm.answers < WEAK_MIN_ANSWERS ? `<span class="hint">Based on ${wm.answers} answer${wm.answers === 1 ? "" : "s"}. It gets reliable after about ${WEAK_MIN_ANSWERS}, so new questions fill the rest for now.</span>` : ""}
       </div>` : ""}
       ${sized ? `<div class="stack" style="gap:8px"><b>How many questions?</b><div class="chips">${SIZES.map(n => `<button class="pill ${opts.size === n ? "on" : ""}" data-size="${n}" type="button">${n}</button>`).join("")}</div>
-        <span class="hint">${opts.size > avail ? `This focus has ${avail} questions, so you get all ${avail}.` : `About ${Math.round(count * 1.25)} minutes untimed, ${count * 2} at exam pace.`}</span></div>` : ""}
+        <span class="hint">${opts.size > avail ? `This ${facts ? "drill" : "focus"} has ${avail} questions, so you get all ${avail}.` : facts ? `About ${Math.ceil(count / 3)} minutes. Misses come back in Weak spots.` : `About ${Math.round(count * 1.25)} minutes untimed, ${count * 2} at exam pace.`}</span></div>` : ""}
       ${exam ? `<p class="hint">Timed like the real exam: 2 minutes per question. Each scenario's questions come together.</p>` : `<div class="stack" style="gap:8px"><b>Pace</b><div class="options-grid">
         <button class="choice ${!opts.timed ? "on" : ""}" data-timed="0" type="button"><b>Untimed</b><span>Take as long as you need</span></button>
-        <button class="choice ${opts.timed ? "on" : ""}" data-timed="1" type="button"><b>Exam pace</b><span>A clock with 2 minutes per question</span></button>
+        <button class="choice ${opts.timed ? "on" : ""}" data-timed="1" type="button"><b>${facts ? "Quick pace" : "Exam pace"}</b><span>A clock with ${facts ? "30 seconds" : "2 minutes"} per question</span></button>
       </div></div>`}
       <div class="row"><button class="btn" id="startP" type="button">${sized ? `Start ${count} questions` : PMODES[opts.mode].start}</button></div>
     </div>`);
@@ -871,9 +883,9 @@ function pracSetup() {
   render();
 }
 function pracStart(opts, onlyIds) {
-  const deck = onlyIds ? groupByScenario(shuffle(allP().filter(x => onlyIds.includes(x.q.id)))) : buildDeck(opts);
+  const deck = onlyIds ? groupByScenario(shuffle(allQ().filter(x => onlyIds.includes(x.q.id)))) : buildDeck(opts);
   if (!deck.length) return pracSetup();
-  P = { opts, deck, i: 0, log: [], t0: Date.now(), budget: deck.length * 120, timerId: null };
+  P = { opts, deck, i: 0, log: [], t0: Date.now(), budget: deck.length * secsPer(opts), timerId: null };
   saveP(0);
   pracCard();
 }
@@ -891,7 +903,8 @@ function pracCard() {
     ${endless ? `<div class="row endless-bar"><span>Endless · ${right} of ${P.log.length} right so far</span><span class="spacer"></span><button class="btn small ghost" id="finish" type="button">Finish</button></div>` : `<div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div>`}
     <div class="card stack" style="gap:18px">
       <div class="qmeta"><span>Question ${P.i + 1}${endless ? "" : ` of ${P.deck.length}`}</span><span class="row" style="gap:8px">${P.opts.timed ? `<span class="timer" id="timer"></span>` : ""}${domTag(q.domain)}</span></div>
-      ${newScenario
+      ${s === FACTS ? (q.beyond ? `<span class="hint">Beyond the exam guide: from Anthropic's Claude Code docs.</span>` : "")
+        : newScenario
         ? `<div class="scenario-box"><b>Scenario: ${esc(s.title)}</b><br>${fmt(s.setup)}</div>`
         : `<details class="scenario-box"><summary><b>Scenario: ${esc(s.title)}</b></summary><p style="margin-top:6px">${fmt(s.setup)}</p></details>`}
       <p class="qprompt">${fmt(q.prompt)}</p>
