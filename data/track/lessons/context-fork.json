@@ -1,0 +1,145 @@
+{
+ "id": "context-fork",
+ "group": "mechanism",
+ "title": "Running a skill in its own context",
+ "ts": [
+  "3.2"
+ ],
+ "depth": "deep",
+ "minutes": 6,
+ "why": "Your team has an `/analyze` skill that reads 60 files. It works, but every time someone runs it the conversation fills with file contents, and Claude starts losing track of the task it was helping with. The skill is fine. Where it runs is the problem.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "What happens when a skill runs normally",
+   "body": "A skill is a folder with a `SKILL.md` file: some settings at the top (the frontmatter), then instructions. When you type `/analyze`, or Claude decides the skill fits, the instructions are added to **the conversation you are already in**. Claude follows them right there.\n\nThat has two effects:\n\n- The skill can use everything said so far. It knows what you are working on.\n- Everything the skill does stays in the conversation. Every file it reads and every search result takes up context that your main task needs.\n\nFor a short skill that is what you want. For a skill that reads a lot and concludes a little, you keep paying for the reading long after you have the conclusion."
+  },
+  {
+   "id": "t2",
+   "h": "What `context: fork` changes",
+   "body": "Add one line to the frontmatter:\n\n```\n---\nname: analyze\ndescription: Map how a module works\ncontext: fork\n---\n```\n\nNow Claude Code starts a **new subagent** each time the skill is invoked. A subagent is a separate Claude with its own fresh context window. In order:\n\n1. The text of `SKILL.md` becomes the subagent's prompt. It is the whole task.\n2. The subagent does the work in its own context: the reading, the searching, the dead ends.\n3. When it finishes, it sends back a summary of its results. Only that reaches your conversation.\n\nSo the main conversation is not kept perfectly empty. A result does arrive. What stays out is the bulky work in between.\n\nThe exam guide names two kinds of skill that fit: ones with verbose output, such as codebase analysis, and exploratory ones, such as brainstorming alternatives. In both, you want the conclusion and not the path to it."
+  },
+  {
+   "id": "t3",
+   "h": "The price: it cannot see your conversation",
+   "body": "The new subagent starts fresh. It does **not** see what you discussed, which files Claude already read, or which skills you already ran.\n\nThis is where the name misleads people. In git, a fork is a copy with the history included. `context: fork` copies no history at all. The skill's instructions have to stand on their own.\n\nTwo things follow:\n\n- **Write the task in full.** \"Analyze the module we discussed\" fails, because the subagent was not there. \"Analyze the module at `$ARGUMENTS`\" works, because you pass the path in when you run the skill. An `argument-hint` line in the frontmatter shows people which argument to type.\n- **Only fork a skill that is a task.** A skill that says \"use these API naming rules\" gives a fresh subagent rules but nothing to do. It returns nothing useful. Rules belong in the main conversation, where the work is happening."
+  },
+  {
+   "id": "t4",
+   "h": "Choosing who runs it, and what they can do",
+   "body": "The `agent` field picks the type of subagent. If you leave it out you get `general-purpose`. You can also name `Explore`, `Plan` or a custom subagent from `.claude/agents/`. The type decides the model, the system prompt and the tools.\n\nFor an analysis skill that should not edit files, `agent: Explore` is a good fit. Explore has no Edit or Write tool. It does have Bash, and a shell command can change a file, so this is not a full lock.\n\nOne catch: `Explore` and `Plan` start without your CLAUDE.md files. A `general-purpose` fork does get them. If an Explore skill must follow a project rule, write that rule into the skill.\n\nTwo more fields are easy to mix up:\n\n- `allowed-tools` lists tools the skill may use **without asking you**. By itself it does not take other tools away.\n- `disallowed-tools` **blocks** tools while the skill runs. In a forked skill it applies to the subagent."
+  },
+  {
+   "id": "t5",
+   "h": "When not to fork",
+   "body": "Isolation costs you the shared history and the detail of the work. Keep the skill in the main conversation when:\n\n- it depends on what you have been discussing\n- you want to see and steer the steps\n- it is short, so there is nothing to keep out\n- it holds conventions, not a task\n\nSteps for an occasional task still belong in a skill, even when you do not fork it. In `CLAUDE.md` they would load in every session.\n\nIf a side task needs the whole discussion **and** should stay out of the way, that is a different feature: a conversation fork, which does copy the history. And if you want to try two approaches from the same starting point as separate sessions, that is a session fork (`fork_session`). Three features share the word \"fork\". Only `context: fork` starts without your conversation."
+  }
+ ],
+ "example": {
+  "situation": "A team shares a `/map-deps` skill. It reads dozens of files to trace how services depend on each other. Developers run it halfway through a feature and then complain that Claude forgets the feature. The output they need is a one-page list of dependencies.",
+  "thinking": [
+   "What is going wrong? The skill's reading fills the conversation the feature work depends on.",
+   "Does the skill need that conversation? No. It needs the name of a service, which can be passed in as an argument.",
+   "Is it a task or a set of rules? A task, with a clear result.",
+   "So the work can happen elsewhere and only the list needs to come back. That is what `context: fork` does.",
+   "It only reads, so `agent: Explore` fits too. If it relies on a rule in CLAUDE.md, that rule has to be copied into the skill."
+  ],
+  "answer": "Add `context: fork` (with `agent: Explore`) to the skill's frontmatter and make its instructions complete, using `$ARGUMENTS` for the service name. Running `/compact` afterwards would only shrink the clutter once it is there. Moving the instructions to CLAUDE.md would load them in every session and still leave the reading in the main conversation."
+ },
+ "contrast": {
+  "intro": "Four things that sound alike. Ask two questions: does it see the conversation, and what comes back?",
+  "cols": [
+   "",
+   "Normal skill",
+   "`context: fork`",
+   "Conversation fork",
+   "`fork_session`"
+  ],
+  "rows": [
+   [
+    "Sees your conversation",
+    "Yes, it runs in it",
+    "No, starts fresh",
+    "Yes, a full copy",
+    "Yes, a copy up to that point"
+   ],
+   [
+    "Where the work goes",
+    "Your conversation",
+    "A subagent's own context",
+    "A subagent's own context",
+    "A separate session"
+   ],
+   [
+    "What comes back",
+    "Everything",
+    "A summary of the result",
+    "The result",
+    "Nothing. It carries on by itself"
+   ],
+   [
+    "Reach for it when",
+    "The skill is short or needs the discussion",
+    "A repeatable task makes a lot of noise",
+    "A side task needs the whole discussion",
+    "You want to compare two directions from one baseline"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "The skill's verbose output crowds out the main task",
+   "pick": "`context: fork`",
+   "because": "The noise moves to a subagent and only the result returns."
+  },
+  {
+   "say": "The skill must build on decisions made earlier in this chat",
+   "pick": "A normal skill, no fork",
+   "because": "A forked skill cannot see the chat."
+  },
+  {
+   "say": "Try two refactoring approaches from the same analysis",
+   "pick": "`fork_session`",
+   "because": "Each branch needs the shared history and carries on independently."
+  },
+  {
+   "say": "Stop a skill from changing files",
+   "pick": "Limit its tools",
+   "because": "`context: fork` isolates the conversation. It does not protect your files."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "`allowed-tools` in skill frontmatter restricts which tools the skill can use.",
+   "docs": "`allowed-tools` lets the skill use the listed tools without asking. Other tools can still be called under your normal permissions. `disallowed-tools` is the field that blocks.",
+   "exam": "If a question asks which frontmatter setting limits a skill's tools, the guide's answer is `allowed-tools`. In a real project, use `disallowed-tools` or a limited agent type."
+  },
+  {
+   "guide": "`argument-hint` prompts developers for required parameters when they run a skill without arguments.",
+   "docs": "`argument-hint` is a hint shown during autocomplete. The docs do not say that it asks for a missing argument.",
+   "exam": "If a question wants developers to be told which parameters a skill needs, choose `argument-hint`."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Skills: run skills in a subagent",
+   "url": "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+  },
+  {
+   "label": "Skills: pre-approve tools for a skill",
+   "url": "https://code.claude.com/docs/en/skills#pre-approve-tools-for-a-skill"
+  },
+  {
+   "label": "Subagents: what loads at startup",
+   "url": "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+  },
+  {
+   "label": "Subagents: fork the current conversation",
+   "url": "https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation"
+  },
+  {
+   "label": "How Claude Code works: resume or fork sessions",
+   "url": "https://code.claude.com/docs/en/how-claude-code-works#resume-or-fork-sessions"
+  }
+ ]
+}

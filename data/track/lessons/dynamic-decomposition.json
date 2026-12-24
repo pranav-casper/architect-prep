@@ -1,0 +1,148 @@
+{
+ "id": "dynamic-decomposition",
+ "group": "planning",
+ "title": "Fixed steps, or steps that follow the findings?",
+ "ts": [
+  "1.6"
+ ],
+ "depth": "deep",
+ "minutes": 9,
+ "why": "You want tests for an old codebase, so you write ten steps in advance and run them in order. Step 3 shows that half the code depends on a module nobody mentioned. Steps 4 to 10 no longer fit what you know, and the pipeline runs them anyway.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "Splitting work, and who decides the split",
+   "body": "**Decomposition** means breaking a large task into smaller ones. There are two reasons to do it. Each small task gets a focused look, and you can check the result of one part before the next begins.\n\nThe more important question is **who decides the steps, and when**:\n\n- **Fixed:** you decide all the steps before the work starts. Every run does the same things in the same order.\n- **Dynamic:** the next step is decided during the work, from what the last step found.\n\nNeither is the better one in general. They suit different kinds of task, and the rest of this lesson is about telling those apart."
+  },
+  {
+   "id": "t2",
+   "h": "Fixed: prompt chaining",
+   "body": "The usual fixed form is **prompt chaining**. You break the task into separate calls to Claude, and the output of one call becomes input for the next. For a release note it could be:\n\n1. Draft the note from the list of changes.\n2. Check the draft against your criteria.\n3. Rewrite it using the problems found in step 2.\n\nBecause each step is a separate call, your code sits between them. It can save the result, check it, or stop if something is wrong. One long prompt with numbered steps does not give you that, because you only see the end.\n\nThat tells you when a chain is worth building: the steps are known in advance, and you want every run to cover the same points or you need to look at the results in between. A review that always checks style, then security, then documentation is a good fit.\n\nThe limit is the other side of the same strength. A chain only looks where its steps tell it to look."
+  },
+  {
+   "id": "t3",
+   "h": "Splitting a big review: each file, then the joins",
+   "body": "Reviewing many files in one go has a known weakness that the exam guide calls **attention dilution**. Claude's attention is spread over everything at once, so some files get careful comments and others barely any, and similar code can be judged differently in two places.\n\nThe fix is a fixed split into two kinds of pass:\n\n```\nfor each changed file:\n    review this file alone        -> local findings\nthen once:\n    review how data moves\n    between the files             -> integration findings\n```\n\nYou need both, because there are two kinds of bug:\n\n- A **local** bug is visible inside one file, such as a loop that runs one step too far.\n- An **integration** bug is invisible in each file alone. One file returns a time in seconds and another reads it as milliseconds. Each file looks correct. Only the pair is wrong.\n\nWe tried this a few times with two small files. One added up prices in cents, and the other put a dollar sign in front of the total. When Claude reviewed each file alone, no run reported that customers would see a total 100 times too high. It could not know, because neither file says what the other one assumes. One extra pass over how the two files work together found it in each of our runs. That is a small example, not a promise that an integration pass finds everything.\n\nA model with a larger context window can hold more files at once. That solves the problem of files not fitting. It does not give each file its own focused look."
+  },
+  {
+   "id": "t4",
+   "h": "Dynamic: let the findings choose the next step",
+   "body": "Some tasks cannot be written as steps in advance, because the steps depend on what you find. \"Find out why orders fail\" is one. If the logs point to the payment service, the next step is there. If they point to a full disk, it is somewhere else entirely.\n\nThis works because of how an agent runs. Claude calls a tool, sees the result, then decides what to do next. The loop continues until Claude answers without calling a tool. The choice of step 5 is made after the result of step 4.\n\nWe gave Claude six notes about an outage. We told it where to begin, and to open another note only if something it had read gave it a reason. The first note blamed payments, the payments note blamed an expired certificate, and the certificate note named a ticket. Claude opened those four in that order and left the other two closed. Nobody could have written that list of steps before reading the first note.\n\nFor a large open-ended task, such as adding tests to an old codebase, the guide gives a pattern in three parts:\n\n1. **Map** the structure. Which modules exist, what depends on what, and where are there no tests?\n2. **Prioritize.** Pick the parts where a failure would hurt most, and order the work.\n3. **Adapt.** Start, and change the plan as you learn. If the billing module turns out to depend on an untested currency module, that becomes a new task and moves up the list. You do not finish the old list first, because you now know it is wrong.\n\nSo dynamic does not mean \"no plan\". There is a plan, and it is expected to change.\n\nThe cost is that you cannot predict the path or the length. The docs warn that open-ended prompts can run long, so set a limit on turns or spending. The limit is a safety net. The run should normally end because Claude has its answer."
+  },
+  {
+   "id": "t5",
+   "h": "How to choose",
+   "body": "Ask yourself: **\"Could I write down every step before seeing any results?\"**\n\n- **Yes:** use fixed steps. You get the same coverage every time and results you can inspect. Checking every pull request for the same four things is an example, even though each pull request is different.\n- **No, because step 3 depends on what step 2 finds:** use dynamic decomposition.\n\nYou can combine them. A nightly job can have fixed stages, such as collect, investigate and report, while the investigate stage is free to follow what it finds.\n\nTwo mistakes to watch for:\n\n- **Splitting too narrowly.** If you divide \"why do customers leave?\" into three questions about price, every part can succeed while support and reliability are never looked at. Compare the parts with the whole question before you start.\n- **Mixing this up with plan mode.** Plan mode is about approving an approach before files change. Decomposition is about where the steps come from."
+  }
+ ],
+ "example": {
+  "situation": "A company has two requests. First, a web shop becomes slow every afternoon and nobody knows why. A teammate suggests a pipeline that always checks the database, then the cache, then the network. Second, every contract that comes in must be checked for payment terms, end date and liability, and the legal team wants a record of each check.",
+  "thinking": [
+   "First request: could I write down every step now? No. If the slowdown comes from a scheduled report at 2 pm, the next step is to look at that report, and no step in the pipeline does.",
+   "So the steps have to follow the findings: look at what changes in the afternoon, follow the strongest lead, and drop the ones that lead nowhere. That is dynamic.",
+   "It can run long, so it needs a limit on turns or spending.",
+   "Second request: could I write down every step now? Yes, there are three, and they are the same for every contract. The record for each check is another reason to keep separate calls. That is a prompt chain.",
+   "Tempting: use dynamic decomposition for both, because it sounds smarter. For the contracts it would make coverage less predictable, with nothing gained.",
+   "Tempting: add more fixed checks to the first pipeline. A longer list is still a guess made before anyone has looked."
+  ],
+  "answer": "Investigate the slow afternoons with steps that adapt to each finding, within a limit. Check the contracts with a fixed chain of three calls. The difference is whether the steps can be known before the first result."
+ },
+ "contrast": {
+  "intro": "Look at who decides the steps, and when they are decided.",
+  "cols": [
+   "",
+   "Prompt chaining",
+   "File passes plus an integration pass",
+   "Dynamic decomposition"
+  ],
+  "rows": [
+   [
+    "When the steps are known",
+    "Before the start",
+    "Before the start: one for each file, then one across files",
+    "During the work"
+   ],
+   [
+    "What decides the next step",
+    "Your code",
+    "Your code",
+    "The last result"
+   ],
+   [
+    "Good at",
+    "Same coverage every time, results you can inspect",
+    "Even depth for each file, plus bugs between files",
+    "Following leads and hidden dependencies"
+   ],
+   [
+    "Weak at",
+    "Anything its steps do not mention",
+    "Little gain on a very small change",
+    "Predicting the path, the time and the cost"
+   ],
+   [
+    "Reach for it when",
+    "The checks are the same for every item",
+    "A review covers many files",
+    "The scope is unclear until you look"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Every document goes through the same checks in the same order",
+   "pick": "Prompt chaining",
+   "because": "The steps are known before the start, and each result can be inspected."
+  },
+  {
+   "say": "An unknown codebase, or \"nobody knows the cause\"",
+   "pick": "Dynamic decomposition",
+   "because": "The next step depends on what the last one finds."
+  },
+  {
+   "say": "One review over many files gives uneven comments",
+   "pick": "One pass for each file, then an integration pass",
+   "because": "Attention is spread too thin. A larger context window fits more in but does not focus it."
+  },
+  {
+   "say": "Each file passed its review, but the feature breaks where two files meet",
+   "pick": "Add an integration pass",
+   "because": "A mismatch between files cannot be seen from inside either one."
+  },
+  {
+   "say": "Add tests to a large old codebase",
+   "pick": "Map, prioritize, then adapt",
+   "because": "You need the structure before you can order the work, and dependencies will change that order."
+  },
+  {
+   "say": "Each part succeeded, but the final report misses whole areas",
+   "pick": "Fix how the task was split",
+   "because": "The parts did what they were given. The split left something out."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Choose between fixed sequential pipelines (prompt chaining) and dynamic adaptive decomposition.",
+   "docs": "Claude handles most multistep reasoning internally. Explicit chaining is still useful when you need to inspect intermediate outputs or enforce a specific pipeline.",
+   "exam": "The guide's rule still gives the answer: prompt chaining for predictable reviews with several aspects, dynamic decomposition for open-ended investigation. In a real project, build a chain only when you need the checks in between or a fixed order."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Prompting best practices: chain complex prompts",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+  },
+  {
+   "label": "Agent SDK: the loop at a glance",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop#the-loop-at-a-glance"
+  },
+  {
+   "label": "Agent SDK: turns and budget",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"
+  },
+  {
+   "label": "Subagents: chain subagents",
+   "url": "https://code.claude.com/docs/en/sub-agents#chain-subagents"
+  }
+ ]
+}

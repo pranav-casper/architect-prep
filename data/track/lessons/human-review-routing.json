@@ -1,0 +1,143 @@
+{
+ "id": "human-review-routing",
+ "group": "extraction",
+ "title": "Deciding what people should review",
+ "ts": [
+  "5.5"
+ ],
+ "depth": "standard",
+ "minutes": 10,
+ "why": "A team measures its extraction system at 97% accuracy and stops checking the results by hand. A month later, the totals from handwritten receipts turn out to be wrong more than one time in four. The 97% was true. It was an average, and an average does not tell you where the mistakes are.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "One good number can hide a bad group",
+   "body": "Imagine you test an extraction system on 1,000 fields that a person has already checked. (The method in this lesson comes from the exam guide. The numbers are made up to show how it works. The guide and the docs give no official threshold or sample size.) 971 are right, so the accuracy is 97.1%. Now split the same 1,000 fields by document type and by field:\n\n- typed invoices, vendor name: 450 fields, 99.6% right\n- typed invoices, total: 450 fields, 98.2% right\n- handwritten receipts, vendor name: 50 fields, 90% right\n- handwritten receipts, total: 50 fields, **72% right**\n\nNothing is wrong with the 97.1%. Typed invoices make up nine tenths of the fields, so they make up nine tenths of the average. A small group can be very bad and hardly move it.\n\nEach of these groups is called a **segment**. The split needs both parts. Looking only at document type, you would see that handwriting is weaker, but not that the totals are the real problem. Looking only at fields, the good typed totals would hide the bad handwritten ones.\n\nSo before you reduce human review, check the accuracy of **every** segment. When you see one overall number, ask: **accurate on what?**"
+  },
+  {
+   "id": "t2",
+   "h": "Confidence for each field, not for the whole document",
+   "body": "You cannot have people check everything, so you need a sign of which results to doubt. A common one is to have the model give a **confidence** with each value it extracts:\n\n```\n\"total\": 48.20,\n\"total_confidence\": \"low\"\n```\n\nWhy one score per field? Because a single document can have a perfectly printed vendor name and a smudged total. One score for the whole document forces a bad choice: check all of it, or trust all of it. A score per field lets a person look at the total and skip the rest.\n\nNow the important limit. The score is the model's **own opinion** of its work. You cannot assume that a confidence of 0.95 means \"right 95% of the time\". A model that misreads a 7 as a 1 may be quite sure about the 1. You do not know what the number is worth until you compare it with the truth, which is the next section.\n\nA practical detail: schemas for Claude do not accept number limits such as `minimum: 0, maximum: 1`. Use a short list such as `high`, `medium`, `low`, or describe the range in words and check it in your code."
+  },
+  {
+   "id": "t3",
+   "h": "Turning a score into a threshold you can trust",
+   "body": "A **threshold** is the cut-off: at or above it you accept the value, below it a person looks. Finding the right cut-off by comparing scores with known answers is called **calibration**. You need a **labelled validation set**, which is a set of documents where people have already written down the correct values.\n\n1. Run the extraction on the labelled documents and keep the confidence scores.\n2. Take one segment. Pick a cut-off and look only at what it would accept. How many of those are wrong?\n3. Move the cut-off until the share of wrong values among the accepted ones is low enough for your business.\n4. Repeat for every segment.\n\nStep 4 is the one people skip. Take our 1,000 fields and accept everything at 0.9 or higher. 902 values are accepted and 9 of them are wrong. That is 1%, which sounds fine. But 7 of the 9 are handwritten totals, and only 31 handwritten totals were accepted. In that segment, more than one accepted value in five is wrong.\n\nCalibration can end in three ways:\n\n- **A lower cut-off is safe.** Typed vendor names are nearly always right even at medium confidence, so people need to see very few of them.\n- **Only a high cut-off is safe.** Below it, too many errors get through.\n- **No cut-off is safe.** For our handwritten totals, even the values with the highest scores are wrong more than one time in five. The model is often sure of its mistakes there, so the whole segment goes to people until the extraction itself gets better.\n\nThere is no standard threshold. If someone proposes \"accept above 0.9\" and has not compared it with labelled data, the number is a guess."
+  },
+  {
+   "id": "t4",
+   "h": "Spending limited reviewer time",
+   "body": "Reviewers are few, so send them the items most likely to be wrong:\n\n- **Low confidence**, meaning below the threshold for that segment.\n- **Documents that are unclear or contradict themselves.** A receipt with two different totals goes to a person even if the model is confident, because the problem is in the document. This is where an `unclear` value in your schema, or a check that finds that the items don't add up, becomes useful.\n- **Segments you have not validated**, or where no threshold worked.\n- **Extractions that keep failing.** If a response still does not match your schema after a retry, the docs suggest logging it or sending it to a person, not dropping it.\n\nWhy not review a random share of everything? Because most items are right, so people would spend the day confirming correct values. In our example there are 29 mistakes in 1,000 fields:\n\n- 98 fields picked at random contain about 3 of them.\n- The 98 fields below a single 0.9 threshold contain 20. The other 9 get through.\n- With a threshold for each segment, and every handwritten total sent to a person, reviewers see 105 fields and only 2 mistakes get through.\n\nThe amount of work is almost the same. What changed is where the attention goes."
+  },
+  {
+   "id": "t5",
+   "h": "Keep checking the pile you trust",
+   "body": "Routing has a blind spot. Nobody ever looks at the accepted values. If the model is confident and wrong, or a supplier changes its layout next month, no low score will warn you.\n\nSo you also take a regular **sample from the high-confidence pile** and have people check it. This tells you two things: how often accepted values are really wrong, and whether a new kind of mistake has appeared. How you pick the sample matters:\n\n- **Random**, because if you pick what already looks suspicious, you learn nothing about the rest.\n- **Stratified**, which means you split the pile into segments first and then pick at random **inside each one**. Suppose 2,000 values were accepted and 40 of them came from handwritten receipts. A plain random sample of 50 would contain about one of those 40. You could miss a serious problem for months. A stratified sample makes sure every segment is looked at.\n\nWhen a segment's error rate goes up in the sample, trust it less: raise its threshold, or send it back to full review.\n\nRouting and sampling are easy to confuse, because both put items in front of people. They answer different questions. Routing asks **\"which items are probably wrong?\"** and fixes those items. Sampling asks **\"how wrong is the pile we trust?\"** and measures it. You need both, and the sampling does not stop once the system is running."
+  }
+ ],
+ "example": {
+  "situation": "A clinic extracts five fields from referral letters. On a labelled test set, 98% of the fields are right. The letters are mostly typed PDFs, with some faxes and some phone photos. The team plans to accept every field with a confidence above 0.9 and to move three of its four reviewers to other work. Is the plan ready?",
+  "thinking": [
+   "98% on what? Typed PDFs are most of the letters, so they are most of that number. It says little about faxes and photos. First split the result by letter type and field.",
+   "Where does 0.9 come from? Nobody compared it with the correct answers. It is a guess until the labelled set shows how many accepted values are wrong.",
+   "Suppose the split shows that medication doses on faxes are often wrong, even at high confidence. No threshold fixes that, so faxed doses keep going to a person.",
+   "The other segments can be accepted, each at the threshold that its own labelled results support.",
+   "What should the remaining reviewer see? Fields below their threshold, and letters that contradict themselves, such as two different doses for the same drug.",
+   "After that, who watches the accepted values? Nobody, so add a random sample from every letter type and field, and keep it running."
+  ],
+  "answer": "Not yet. Measure accuracy by letter type and field, set thresholds for each segment on the labelled set, keep the weak segments with people, and sample the accepted values from every segment. The tempting shortcuts miss the point. Raising the threshold to 0.95 for everything sends more good typed letters to review and still lets confident mistakes on faxes through. Reviewing a random 10% of all fields spends most of the time on typed fields that are already right. Asking the model to check its own work and score it again gives you a second opinion from the same source, and still no comparison with the truth."
+ },
+ "contrast": {
+  "intro": "Four activities that sound alike. Ask what each one is for: finding a weak spot, fixing single items, or measuring what you already trust.",
+  "cols": [
+   "",
+   "Accuracy by segment",
+   "Confidence routing",
+   "Stratified random sampling",
+   "Simple random sampling"
+  ],
+  "rows": [
+   [
+    "Question it answers",
+    "Where is the system weak?",
+    "Which items are probably wrong?",
+    "How wrong are the items we accept, in every segment?",
+    "How wrong are the items on average?"
+   ],
+   [
+    "What people look at",
+    "A labelled test set",
+    "Low-confidence and contradictory items",
+    "A few accepted items from each segment",
+    "Items from the whole pile, mostly the common kind"
+   ],
+   [
+    "When you do it",
+    "Before you reduce review",
+    "On every item, as it comes in",
+    "Regularly, for as long as the system runs",
+    "When all the items are much alike"
+   ],
+   [
+    "What it misses",
+    "Changes that come after the test",
+    "Mistakes the model is confident about",
+    "Most single mistakes. It measures, it does not fix",
+    "Rare segments"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Overall accuracy is high, but complaints come from one kind of document",
+   "pick": "Break accuracy down by document type and field",
+   "because": "The large, easy group hides the small, weak one in the average."
+  },
+  {
+   "say": "The team wants to stop reviewing high-confidence results",
+   "pick": "Validate every segment on labelled data first",
+   "because": "Confidence that is reliable for one segment can be worthless for another."
+  },
+  {
+   "say": "\"Accept everything above 0.9\"",
+   "pick": "Calibrate the threshold on a labelled validation set",
+   "because": "The model's score is its own opinion. Only known answers show what 0.9 is worth."
+  },
+  {
+   "say": "One field is often wrong while the rest of the document is fine",
+   "pick": "Confidence for each field",
+   "because": "People can check that field without re-reading the whole document."
+  },
+  {
+   "say": "There are only a few reviewers and thousands of documents",
+   "pick": "Route low-confidence and contradictory items to them",
+   "because": "Their time goes where mistakes are likely. A random pick is mostly correct items."
+  },
+  {
+   "say": "Are the results we accept automatically really right?",
+   "pick": "Stratified random sampling of the high-confidence pile",
+   "because": "Routing never looks at accepted items, so something else has to."
+  },
+  {
+   "say": "A new error pattern could appear after launch",
+   "pick": "Keep the sampling running",
+   "because": "A new kind of mistake can come with high confidence, so no threshold will flag it."
+  },
+  {
+   "say": "A rare document type makes up a small share of the volume",
+   "pick": "A stratified sample, not a simple random one",
+   "because": "A simple random sample may contain almost none of them."
+  }
+ ],
+ "drift": [],
+ "sources": [
+  {
+   "label": "Schema rules: number limits are not supported (matters for confidence fields)",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules#unsupported-features"
+  },
+  {
+   "label": "Troubleshooting: when an extraction keeps failing, send it to a person",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#schema-enforcement-failed"
+  }
+ ]
+}

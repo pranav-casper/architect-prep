@@ -1,0 +1,154 @@
+{
+ "id": "review-false-positives",
+ "group": "mechanism",
+ "title": "Cutting false alarms in code review",
+ "ts": [
+  "4.1"
+ ],
+ "depth": "standard",
+ "minutes": 8,
+ "why": "The review bot leaves fourteen comments on a pull request. Eleven are about style, or about things the team does on purpose. After two weeks people scroll past all of them, including the one that says the refund total is wrong.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "One noisy category spoils the rest",
+   "body": "A **false positive** is a comment about something that is not a problem. Dismissing one takes a minute. The bigger cost comes later: when most comments are noise, developers stop reading, and then they miss the real bugs too.\n\nTrust works for the bot as a whole. Suppose its security findings are nearly always right and its naming comments are mostly wrong. Few people keep two separate opinions. They see one bot that is often wrong. So the naming comments make the security findings less useful, although nothing about the security findings has changed.\n\nThis tells you where to look first. The bot's overall accuracy hides the problem. Look at each **category** on its own: security, wrong results, naming, performance. Which kinds of comment do people act on, and which do they dismiss? You are looking for the categories that cost the others their readers."
+  },
+  {
+   "id": "t2",
+   "h": "Why \"be conservative\" does not fix it",
+   "body": "The natural first fix is to write: \"Be conservative. Only report findings you are confident about.\" It sounds like a filter. Look at what it asks for.\n\nIt asks Claude to judge **how sure** it is. But many false alarms are not unsure at all. Claude sees an `except:` that swallows every error and knows that this is usually bad practice. What it does not know is that your team does it on purpose there. More caution does not supply that fact.\n\nIt also leaves the line undrawn. How confident is confident enough? Claude has to guess.\n\n**Explicit criteria** name the kinds of finding to report and the kinds to skip:\n\n```\nReport: wrong results, crashes, security problems.\nDo not report: style, naming, missing docs or tests.\nDo not report the bare except in cli/ entry points.\nIt is deliberate, so users never see a traceback.\n```\n\nNow Claude has a question it can answer by looking at the code: is this a wrong result, or is it naming?\n\nWe tried this on a small script with one real bug and one deliberate bare `except`, five times each way. With \"be conservative\" the list got shorter, but the bare `except` was still on it all five times. With explicit criteria it was never listed as a finding, and the real bug was found every time. That is one small test, not proof. It does match the exam guide, which says that asking for caution or high confidence fails to improve precision compared with specific criteria.\n\nThe same idea works for a single check. \"Check the error handling\" is vague. \"Flag an error that is caught and then neither logged nor passed on\" can be tested against the code."
+  },
+  {
+   "id": "t3",
+   "h": "Severity needs a definition and an example",
+   "body": "Labels such as critical, major and minor help only if they mean the same thing each time. Without definitions, the same missing check can be critical in one review and minor in the next. A rule such as \"critical findings block the merge\" then depends on luck.\n\nDefine each level by its **effect**, and show a short piece of code for each:\n\n```\nCRITICAL: wrong data, or a security hole.\n  db.query(\"... WHERE id = \" + userId)\nMAJOR: fails for input that can really occur.\n  items[0].price      // items can be empty\nMINOR: works, but will confuse the next reader.\n  let d = 86400       // seconds in a day\n```\n\nThe sentence gives the principle. The example shows where the line runs, and Claude can compare new code with it. Together they help with cases that a label alone leaves open."
+  },
+  {
+   "id": "t4",
+   "h": "Switch a noisy category off while you repair it",
+   "body": "Suppose you have written good criteria and one category, say performance, is still wrong most of the time. You can leave it on while you improve the wording, or switch it off for now.\n\nSwitch it off. Every day it runs, it uses up trust that the accurate categories need. With it off, most comments people see are right, and they have a reason to read them again.\n\n1. Find the category that people dismiss most.\n2. Put it on the skip list.\n3. Improve its criteria, and try them on old pull requests where you already know which findings were real.\n4. Switch it back on when it is right often enough.\n\nThis is **temporary** and **targeted**. You have not given up on performance comments. You have also not switched off the whole bot, which would lose the findings that were good all along."
+  },
+  {
+   "id": "t5",
+   "h": "Where the criteria live",
+   "body": "Criteria typed into one command help one run. To work every time, they have to be somewhere that every review reads.\n\n- **The project's `CLAUDE.md`**, committed to the repository. Claude Code reads it at the start of each session, on a laptop and in the pipeline. This is the normal place.\n- **A file in `.claude/rules/` with `paths`**, for criteria about certain files only, such as \"in test files, ignore repeated setup code\". It loads when Claude reads a matching file.\n- **`REVIEW.md`**, if you use Anthropic's managed Code Review service for GitHub. It guides that reviewer.\n\nYour own `~/.claude/CLAUDE.md` and a `CLAUDE.local.md` are the wrong places for team criteria, because only you have them. A pipeline that runs with `--bare` does not read `CLAUDE.md` at all.\n\nWhen a review gets something wrong because it did not know a fact about your code, write that fact down here. Then the correction reaches every later review. Keep the file short, under 200 lines, and free of contradictions. Long or conflicting instructions are followed less reliably.\n\nIt is still guidance. Good criteria make reviews more precise, but they guarantee nothing. If something must be blocked every time, that is a job for a hook or a permission rule."
+  }
+ ],
+ "example": {
+  "situation": "A delivery company's review bot is being ignored. The team sorts its last 100 comments. Security: 12 comments, 11 useful. Wrong results: 20 comments, 17 useful. Logging style: 48 comments, 5 useful. Repeated code in `carriers/`: 20 comments, none useful, because each carrier's file is kept separate on purpose. One developer suggests adding \"only report what you are sure about\". Another wants Claude to score its confidence and to hide everything below 80.",
+  "thinking": [
+   "Look at each category. Security and wrong results are good: 28 of 32 useful. Logging style and repeated code are noise: 5 of 68. The good findings are buried under the other two.",
+   "Repeated code: Claude is right that the code repeats. It is missing a fact, that this is deliberate. So name the folder, say \"do not report\", and give the reason.",
+   "\"Only report what you are sure about\" does not help here. Claude is sure that the code repeats. A confidence score has the same weakness: these comments would probably score high and stay.",
+   "Logging style: 5 of 48 are useful, so there is something in it, but the criteria are not good enough yet. Switch it off now, and work on the criteria with old pull requests.",
+   "Security and wrong results stay on as they are. Turning the whole bot off would lose them.",
+   "All of this should apply to every review, so it goes in the project's `CLAUDE.md`, committed."
+  ],
+  "answer": "Write explicit criteria in the project's `CLAUDE.md`: report security problems and wrong results, and skip repeated code in `carriers/`, with the reason. Skip logging style for now and bring it back once its criteria work. The two suggestions filter by how sure Claude feels, and these false alarms are not caused by doubt."
+ },
+ "contrast": {
+  "intro": "Three ways to ask for less noise. Ask what each one makes Claude judge.",
+  "cols": [
+   "",
+   "\"Be conservative\"",
+   "A confidence score",
+   "Explicit criteria"
+  ],
+  "rows": [
+   [
+    "What Claude has to judge",
+    "How careful to be",
+    "How sure it feels",
+    "Whether the finding is of a listed kind"
+   ],
+   [
+    "A pattern you use on purpose",
+    "Can still be reported, because it looks like bad practice",
+    "Can still score high",
+    "Skipped, because you named it"
+   ],
+   [
+    "Where the line is",
+    "Not stated",
+    "A number, but what it measures is a feeling",
+    "Written down, and the same for everyone"
+   ],
+   [
+    "Good for",
+    "Little",
+    "Sorting which findings a person checks first",
+    "Deciding what gets reported"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Developers have started to ignore the bot",
+   "pick": "Find the noisy categories and cut those",
+   "because": "Noise in one category costs the accurate ones their readers."
+  },
+  {
+   "say": "The bot keeps flagging something the team does on purpose",
+   "pick": "A named exception, with the reason",
+   "because": "Claude lacks a fact, and no amount of caution supplies it."
+  },
+  {
+   "say": "An option says \"only report high-confidence findings\"",
+   "pick": "Usually look for the option with explicit criteria",
+   "because": "Confidence says how sure Claude is, not whether your team cares."
+  },
+  {
+   "say": "The same kind of problem gets a different severity each time",
+   "pick": "Define each level, with a code example",
+   "because": "A label without a definition is judged anew in every run."
+  },
+  {
+   "say": "One category is mostly wrong and the others are good",
+   "pick": "Switch that category off for now and improve its criteria",
+   "because": "It stops the damage and keeps the good findings."
+  },
+  {
+   "say": "Every review should know this, on laptops and in the pipeline",
+   "pick": "The project's `CLAUDE.md`",
+   "because": "It is shared through the repository and read at the start of each session."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Review criteria for automated reviews go in `CLAUDE.md`. No other file is mentioned.",
+   "docs": "The managed Code Review service for GitHub also follows a `REVIEW.md` file. It reads that file from the base or default branch, not from the pull request.",
+   "exam": "Choose `CLAUDE.md` for lasting review context. Consider `REVIEW.md` only if the question is about the managed Code Review service."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Memory: write effective instructions",
+   "url": "https://code.claude.com/docs/en/memory#write-effective-instructions"
+  },
+  {
+   "label": "Memory: when to add to CLAUDE.md",
+   "url": "https://code.claude.com/docs/en/memory#when-to-add-to-claude-md"
+  },
+  {
+   "label": "Memory: path-specific rules",
+   "url": "https://code.claude.com/docs/en/memory#path-specific-rules"
+  },
+  {
+   "label": "GitHub Actions: define project standards in CLAUDE.md",
+   "url": "https://code.claude.com/docs/en/github-actions#define-project-standards-in-claude-md"
+  },
+  {
+   "label": "Code Review: how reviews work",
+   "url": "https://code.claude.com/docs/en/code-review#how-reviews-work"
+  },
+  {
+   "label": "Code Review: who controls a review",
+   "url": "https://code.claude.com/docs/en/code-review#who-controls-a-review"
+  },
+  {
+   "label": "Headless: start faster with bare mode",
+   "url": "https://code.claude.com/docs/en/headless#start-faster-with-bare-mode"
+  }
+ ]
+}

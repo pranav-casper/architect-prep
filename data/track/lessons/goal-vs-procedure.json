@@ -1,0 +1,140 @@
+{
+ "id": "goal-vs-procedure",
+ "group": "planning",
+ "title": "Give a subagent a goal, not a script",
+ "ts": [
+  "1.3"
+ ],
+ "depth": "standard",
+ "minutes": 7,
+ "why": "A coordinator tells its subagent: \"Search the `src` folder for TIMEOUT and report the value.\" The setting exists, but it is in another folder and has another name. The subagent does exactly what it was told, finds nothing and reports nothing. The answer was one folder away.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "Why a script fails when the first step is wrong",
+   "body": "A **coordinator** is the Claude that hands out work. A **subagent** is a separate Claude that does one part of it and reports back. The coordinator writes the subagent's prompt **before** anyone has looked at the material.\n\nSo every step in that prompt is a guess about what the subagent will find. \"Search `src` for TIMEOUT\" assumes the folder and the exact word. If either guess is wrong, this can happen:\n\n1. The subagent runs step 1 and finds nothing.\n2. The remaining steps have nothing to work with, and nothing in the prompt says what the answer was for.\n3. It reports \"no TIMEOUT in `src`\". That is true, and it does not help.\n\nOnly the subagent's final message goes back. The coordinator does not see that a settings folder was sitting next to `src`. The one who could see it had been told to follow the steps.\n\nWe ran this case. The setting was `request_timeout_ms: 4500` in `config/defaults.yaml`. The subagent with the script, which also said to do only those steps, reported that `TIMEOUT` does not appear in `src`, and stopped there."
+  },
+  {
+   "id": "t2",
+   "h": "What a goal prompt contains",
+   "body": "A goal prompt says what you need and how to recognize a good answer. It leaves the route to the subagent, which is the one looking at the files or sources. There is no official template, but these parts cover it:\n\n- **Goal:** the question to answer.\n- **Scope:** what is included and what is not.\n- **Quality criteria:** what a good answer must contain.\n- **If it is not there:** what to report in that case.\n\nFor the timeout example:\n\n```\nFind how long this project waits for a network request\nbefore giving up. Look in the whole project except vendor/.\nA good answer gives the value, its unit and the file it\ncomes from. If there is no such setting, say so and list\nwhere you looked.\n```\n\nNothing here says which word to search for. If one search finds nothing, the subagent knows what it is still looking for and can try another. When we ran a shorter version of this prompt on the same project, the subagent came back with 4500 milliseconds and the right file. It also pointed out that no code uses the setting, which nobody had asked about.\n\nThe last part matters as much as the others. We took the setting away and ran the same prompt again. The report said that the project has no such setting and listed what had been checked. That is a useful answer. Without that line in the prompt, an empty result is hard to tell apart from a failed search.\n\nThe quality criteria do a second job. They tell the subagent when it is **finished**. Without them, \"research timeouts\" could end after one file or after fifty.\n\nTo check whether a line is a criterion or a step, ask what it describes. \"Every claim must name its source and the year\" describes the result, so it is a criterion. \"Search the web, then open the top three results\" describes the route, so it is a step."
+  },
+  {
+   "id": "t3",
+   "h": "A goal is not a vague prompt, and not a loss of control",
+   "body": "There are three kinds of prompt here, not two:\n\n- **Vague:** \"Look into our timeouts.\" There is no goal to reach and no way to know when it is done.\n- **Goal with criteria:** specific about the **result**, open about the **route**.\n- **Script:** specific about the route, often silent about the result.\n\nSo the fix for a script is not to write less. It is to be exact about different things.\n\nYou also keep control in other ways. You choose which tools the subagent has, and that limit is enforced, whatever the prompt says. You can limit its number of turns. And you can judge the report it sends back against your own criteria."
+  },
+  {
+   "id": "t4",
+   "h": "When fixed steps are still right",
+   "body": "The docs advise numbered steps when the **order** or the **completeness** of the steps matters. For example:\n\n- Run the test copy of a data change before the real one.\n- Go through all twelve points of a safety checklist and report on each.\n\nHere the route is part of what you want, so write it down.\n\nThe question to ask is: **\"Do I care how it gets there, or only what it brings back?\"** For research and investigation you mostly care about the result, so give a goal. For a procedure where a skipped step is itself a failure, give steps.\n\nOne more limit. Steps in a prompt are followed most of the time, not every time. If an order must **never** be broken, such as checking someone's identity before paying a refund, enforce it in code, for example with a hook that blocks the refund until the check is done."
+  }
+ ],
+ "example": {
+  "situation": "A coordinator sends a subagent to find out why customers cancel. Its prompt has six steps: open the January survey, count the word \"price\", then the word \"support\", and so on. The reports are tidy, but they always say \"price\" or \"support\". Last month most cancellations came from a login problem, and no report mentioned it.",
+  "thinking": [
+   "What do the six steps assume? That the reasons are already known, and that they are in the January survey.",
+   "Did the subagent do anything wrong? No. It counted what it was told to count. The login problem was outside the steps.",
+   "Do I care how it gets there? Not here. I care that the real reasons are found and supported by evidence.",
+   "So the prompt should give the question, the sources that are in scope, and what a good answer includes.",
+   "Tempting: add a seventh step that counts \"login\". That fixes last month. The next new reason will be missed in the same way.",
+   "Tempting: use a stronger model. It would still be told to follow the same six steps."
+  ],
+  "answer": "Replace the steps with a goal: \"Find the main reasons customers cancelled in the last three months, using the surveys and support tickets. For each reason give the number of cases and two quotes with their source. Say which cases do not fit any reason.\" The last criterion makes the subagent report what nobody expected."
+ },
+ "contrast": {
+  "intro": "Ask what the prompt is exact about: nothing, the result, or the route.",
+  "cols": [
+   "",
+   "Vague request",
+   "Goal with quality criteria",
+   "Step-by-step script"
+  ],
+  "rows": [
+   [
+    "Exact about",
+    "Neither",
+    "The result",
+    "The route"
+   ],
+   [
+    "When the first idea finds nothing",
+    "It may stop anywhere",
+    "It can try another way to reach the goal",
+    "It reports that the step found nothing"
+   ],
+   [
+    "How it knows it is finished",
+    "It does not",
+    "The criteria are met",
+    "The last step is done"
+   ],
+   [
+    "Reach for it when",
+    "Avoid it",
+    "Research, investigation, open questions",
+    "Order or completeness is part of the job"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Subagents follow their instructions but miss relevant material",
+   "pick": "Goals and quality criteria in the coordinator's prompt",
+   "because": "The steps limit where they look. A goal lets them adapt to what they find."
+  },
+  {
+   "say": "Sources differ from topic to topic, and the research has to adjust",
+   "pick": "A goal with criteria",
+   "because": "Nobody can write the right steps before seeing the sources."
+  },
+  {
+   "say": "Every item on a fixed checklist must be covered",
+   "pick": "Numbered steps",
+   "because": "Completeness is the requirement, so the route is part of the result."
+  },
+  {
+   "say": "Reports come back too thin, and the prompt is one short line",
+   "pick": "Add the question, scope and criteria",
+   "because": "The prompt is vague. More steps would not say what a good answer is."
+  },
+  {
+   "say": "A step must never be skipped, because money or safety depends on it",
+   "pick": "Enforcement in code, such as a hook",
+   "because": "Any prompt can be missed at times, whether it holds goals or steps."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Coordinator prompts should give research goals and quality criteria rather than step-by-step procedural instructions.",
+   "docs": "The docs do not compare the two for subagents. They advise clear success criteria for research, and numbered steps when order or completeness matters.",
+   "exam": "For research subagents that need to adapt, choose goals and criteria. Choose steps only when the question says that the order or full coverage of the steps is required."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Prompting best practices: research and information gathering",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering"
+  },
+  {
+   "label": "Prompting best practices: be clear and direct",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+  },
+  {
+   "label": "Best practices: deterministic and non-deterministic instructions",
+   "url": "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions"
+  },
+  {
+   "label": "Best practices: know what subagents cost",
+   "url": "https://code.claude.com/docs/en/best-practices#know-what-subagents-cost"
+  },
+  {
+   "label": "Agent SDK: benefits of using subagents",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents#benefits-of-using-subagents"
+  },
+  {
+   "label": "Agent SDK: AgentDefinition configuration",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents#agentdefinition-configuration"
+  }
+ ]
+}

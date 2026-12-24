@@ -1,0 +1,416 @@
+{
+ "obj": "dynamic-decomposition",
+ "questions": [
+  {
+   "id": "dp-dynamic-decomposition-01",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-s1",
+    "1.6-k1"
+   ],
+   "t": "t2",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A housing association receives about 300 tenancy applications a week. Each one is a single scan, but it may be a letter, a form or a photo, and no two look alike. By law, every applicant goes through the same three checks, each with its own set questions: identity, then income, then references. Today Claude does all of this in one request, and last month eleven applications went through without any reference check. How should the work on one application be structured?",
+   "options": [
+    {
+     "text": "Give each file its own pass, then one pass across the files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when several files belong together and can contradict each other. Here each application is one document, and it has nothing to do with the next one."
+    },
+    {
+     "text": "Run a fixed chain of calls, with one call for each step",
+     "correct": true,
+     "trap": null,
+     "rationale": "The three checks and their order are the same for every application. With a separate call for each, there is a result to look for after every check, so a missing one is noticed."
+    },
+    {
+     "text": "Let each result decide what the next step is going to be",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next check depends on what the last one showed. The applications look different, but the three checks never change."
+    },
+    {
+     "text": "Keep the stages fixed, but let one of them follow its leads",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one stage has to follow leads. Here every stage is a set check with a set result."
+    }
+   ],
+   "takeaway": "Varied input does not need varied steps. If you can write down every step before the first result, use a chain."
+  },
+  {
+   "id": "dp-dynamic-decomposition-02",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-s1",
+    "1.6-k3",
+    "1.6-k1"
+   ],
+   "t": "t4",
+   "src": "guide",
+   "type": "single",
+   "prompt": "Since spring, about two parcels a week leave one warehouse with another customer's address on them. The label, order and packing teams each checked their own system and found no fault. The support desk has a five-point checklist for label problems and suggests running Claude through it. This is a one-off job, and all the manager wants is the cause, wherever it turns out to be. How should Claude work?",
+   "options": [
+    {
+     "text": "Let each result decide what the next step is going to be",
+     "correct": true,
+     "trap": null,
+     "rationale": "Where to look second depends on what the first look shows, and nobody can write that down today. Each result should choose the next step."
+    },
+    {
+     "text": "Give each file its own pass, then one pass across the files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a known set of files needs a review of even depth. Nobody knows yet which files or systems matter."
+    },
+    {
+     "text": "Keep the stages fixed, but let one of them follow its leads",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a repeating job with a set beginning and end. This is a single search for a cause, with no set stages around it."
+    },
+    {
+     "text": "Run a fixed chain of calls, with one call for each step",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the checks are the same for every case. The checklist was written before anyone knew where the fault is, so it may never look there."
+    }
+   ],
+   "takeaway": "When nobody knows the cause, a list of steps written in advance is a guess. Let each result choose the next step."
+  },
+  {
+   "id": "dp-dynamic-decomposition-03",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-s2",
+    "1.6-k2"
+   ],
+   "t": "t3",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A bank asks Claude to check a new operations manual, 22 chapter files in one request. All of them fit in the context window. Claude misses two plain mistakes in chapter 19, but finds both at once when it gets that chapter by itself. Several chapters also quote limits that are set in other chapters, and these have to match. How should the check be restructured?",
+   "options": [
+    {
+     "text": "Keep the stages fixed, but let one of them follow its leads",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job in which one stage must follow leads. Here the whole job is to read a known set of files evenly."
+    },
+    {
+     "text": "Let each result decide what the next step is going to be",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when nobody knows what to look at next. The 22 chapters are known, and each of them needs the same look."
+    },
+    {
+     "text": "Run a fixed chain of calls, with one call for each step",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each step is a different kind of check. The kind of check is not the trouble here. Chapter 19 got too little attention among the other 21."
+    },
+    {
+     "text": "Give each file its own pass, then one pass across the files",
+     "correct": true,
+     "trap": null,
+     "rationale": "A pass for each file gives every chapter the same focused look, and the pass across them catches limits that do not match."
+    }
+   ],
+   "takeaway": "If mistakes slip through in a big set of files, attention is spread too thin. Review each file alone, then check how they fit together."
+  },
+  {
+   "id": "dp-dynamic-decomposition-04",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-k1",
+    "1.6-k3"
+   ],
+   "t": "t5",
+   "src": "guide",
+   "type": "single",
+   "prompt": "Every Monday an insurer wants a report on last week's strange claims. The claims always come from the same two systems, and the report always goes into the regulator's template. Why a claim is strange differs each time: one week it was a storm, another week a garage that billed twice, another a typing error. How should the weekly job be structured?",
+   "options": [
+    {
+     "text": "Run a fixed chain of calls, with one call for each step",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when all steps are known, and here the first and last are. The middle one is not, and a set list of causes would miss next week's."
+    },
+    {
+     "text": "Give each file its own pass, then one pass across the files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when known files need an even review. The job is to explain a few odd claims, and the explanation can lie outside the files."
+    },
+    {
+     "text": "Keep the stages fixed, but let one of them follow its leads",
+     "correct": true,
+     "trap": null,
+     "rationale": "Collecting and reporting never change, so they stay fixed. Only the search for a reason has to go where the evidence points."
+    },
+    {
+     "text": "Let each result decide what the next step is going to be",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the whole task is open. Collecting the claims and filling in the template are the same every week, so nothing is gained by deciding them anew."
+    }
+   ],
+   "takeaway": "You can combine the two: fix the stages that never change, and let the investigation stage go where it needs to."
+  },
+  {
+   "id": "dp-dynamic-decomposition-05",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-k2",
+    "1.6-k1"
+   ],
+   "t": "t2",
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#chain-complex-prompts"
+   ],
+   "type": "single",
+   "prompt": "A charity sends a letter to its donors after every campaign. Claude writes it in one go, and the quality goes up and down. The editor wants each draft compared with the six rules of the house style and then corrected. They also want to read the list of problems before the corrected letter is made, because some rules can be waived. Campaigns differ a lot in topic and tone. How should the letters be produced?",
+   "options": [
+    {
+     "text": "Let each result decide what the next step is going to be",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when nobody can say what comes after the draft. Here the editor has named each step, whatever the campaign is about."
+    },
+    {
+     "text": "Keep the stages fixed, but let one of them follow its leads",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one stage has to investigate. Comparing a letter with six written rules has nothing to follow up."
+    },
+    {
+     "text": "Give each file its own pass, then one pass across the files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a set of files that must agree with each other. There is one letter at a time here."
+    },
+    {
+     "text": "Run a fixed chain of calls, with one call for each step",
+     "correct": true,
+     "trap": null,
+     "rationale": "Draft, compare and correct are the same three steps each time. Separate calls let the editor read the problems and step in before the last one."
+    }
+   ],
+   "takeaway": "When someone needs to see or stop the work between set steps, make each step its own call."
+  },
+  {
+   "id": "dp-dynamic-decomposition-06",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-s2",
+    "1.6-k2"
+   ],
+   "t": "t3",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A cinema's ticket printer is driven by nine small files. Claude reviewed each one in its own request and wrote a careful report on every file, with no errors left open. After the release, tickets for 20:00 were printed as 8:00. One file passes on times in the 12-hour format, and the file that prints them expects 24 hours. What should change in the review?",
+   "options": [
+    {
+     "text": "Map the modules and rank them by risk before the next task",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a large codebase that nobody has an overview of. These nine files are known, and all were reviewed."
+    },
+    {
+     "text": "Add a pass that compares what the files expect of each other",
+     "correct": true,
+     "trap": null,
+     "rationale": "Each file is correct by its own rules, so no review of a single file could show the fault. A pass over how they work together can."
+    },
+    {
+     "text": "Revise the task list now, and move the new dependency up",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the work uncovers something that changes the order of the tasks. The review met no surprise. It never looked between the files."
+    },
+    {
+     "text": "Split the question again so that the parts cover all of it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a broad question was cut up and an area was left out. All nine files were covered."
+    }
+   ],
+   "takeaway": "If every file passes alone and the feature still breaks, the review is missing a pass over how the files fit together."
+  },
+  {
+   "id": "dp-dynamic-decomposition-07",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-s3",
+    "1.6-k3"
+   ],
+   "t": "t4",
+   "src": "guide",
+   "type": "single",
+   "prompt": "Claude is removing an outdated encryption library from an old warehouse system. It first drew up an overview of the modules and their links, and the team put twelve of them in order of business risk. During module 4, Claude finds that this module and three later ones all encrypt through one shared helper, which is missing from the overview. Eight modules are still to come. What should happen next?",
+   "options": [
+    {
+     "text": "Revise the task list now, and move the new dependency up",
+     "correct": true,
+     "trap": null,
+     "rationale": "Four modules rest on the helper, so it has to be dealt with before them. The list was made before anyone knew that and should change."
+    },
+    {
+     "text": "Map the modules and rank them by risk before the next task",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This was the right first step, and it has been done. One missing helper calls for a correction to the list, not for a new start."
+    },
+    {
+     "text": "Add a pass that compares what the files expect of each other",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each file is fine alone and the fault lies between them. Here the finding is a shared part that nobody had listed."
+    },
+    {
+     "text": "Split the question again so that the parts cover all of it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the split left out part of the question. The goal and the modules still stand. One dependency has to be added."
+    }
+   ],
+   "takeaway": "A ranked plan is meant to change. When a hidden dependency turns up, add it and reorder the list right away."
+  },
+  {
+   "id": "dp-dynamic-decomposition-08",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-s3"
+   ],
+   "t": "t4",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A ferry company bought a booking system together with another firm and asks Claude to \"improve the error handling everywhere\". Claude started with the two files that had the most warnings, and both turned out to belong to screens that no one uses. Meanwhile, bookings still fail without a message. The people who built the system are gone, and nobody can say what depends on what. What should Claude do now?",
+   "options": [
+    {
+     "text": "Split the question again so that the parts cover all of it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a question was divided and the parts leave gaps. Nothing has been divided yet, because the structure is unknown."
+    },
+    {
+     "text": "Add a pass that compares what the files expect of each other",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when known files have been reviewed one by one. Here nobody knows yet which files matter."
+    },
+    {
+     "text": "Revise the task list now, and move the new dependency up",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a ranked list exists and a finding changes it. There is no list here, only two files picked by their warnings."
+    },
+    {
+     "text": "Map the modules and rank them by risk before the next task",
+     "correct": true,
+     "trap": null,
+     "rationale": "The request is open, and the structure is unknown. An overview and a ranking by risk would send the effort to the bookings that fail."
+    }
+   ],
+   "takeaway": "For an open request on an unknown system, get an overview and rank the parts by risk before you choose tasks."
+  },
+  {
+   "id": "dp-dynamic-decomposition-09",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-k1",
+    "1.6-k3"
+   ],
+   "t": "t1",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A water company wants Claude to look into complaints about high bills. In a trial with twenty complaints, the team wrote down four observations. Which one is the best reason to let Claude choose its steps during the work, and not to set them in advance?",
+   "options": [
+    {
+     "text": "The auditor asked to see the outcome of every single check",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is a reason for a chain of separate calls, which leaves an outcome for each check."
+    },
+    {
+     "text": "In long complaint files, the last pages got shorter notes",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is a reason to give each part its own focused pass. It says how the text should be divided, not where the steps come from."
+    },
+    {
+     "text": "What was checked second depended on what the meter showed",
+     "correct": true,
+     "trap": null,
+     "rationale": "If the second step depends on the first result, nobody can write it down before the work starts. The steps have to come from the results."
+    },
+    {
+     "text": "Some complaints came by letter and others through the app",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would matter if the two kinds needed different handling. A different format alone can still go through the same checks."
+    }
+   ],
+   "takeaway": "The question is whether a later step depends on an earlier result. Other differences between cases do not decide it."
+  },
+  {
+   "id": "dp-dynamic-decomposition-10",
+   "domain": 1,
+   "ts": "1.6",
+   "lines": [
+    "1.6-s1",
+    "1.6-k3"
+   ],
+   "t": "t4",
+   "src": [
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#the-loop-at-a-glance",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"
+   ],
+   "type": "multi",
+   "prompt": "A phone company keeps billing some customers for lines that they cancelled, and nobody knows where it goes wrong. One run took Claude through nine checks from the billing manual, found no fault in any of them and stopped. A second run followed one lead after another, got close, and was ended by hand after seven hours. What should the next run do? Select TWO.",
+   "options": [
+    {
+     "text": "Choose each new check from what the last check has shown",
+     "correct": true,
+     "trap": null,
+     "rationale": "The cause is unknown, and the run that followed leads was the one that got close. The next step has to come from the last result."
+    },
+    {
+     "text": "Work through a longer list of checks taken from the manual",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the checks are known to cover the problem. Nine from the manual found nothing, and more of them would still look only where the manual looks."
+    },
+    {
+     "text": "Put an upper limit on turns or spending, as a safety net",
+     "correct": true,
+     "trap": null,
+     "rationale": "Work that follows leads has no natural length, as the seven hours show. The run should still end by itself when it finds the cause, and the limit catches the case where it does not."
+    },
+    {
+     "text": "Keep each check in a separate call, always in the same order",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the same checks must run, and be inspected, for every case. Here the right check is not known in advance."
+    },
+    {
+     "text": "Give every log file its own pass, and then compare them all",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a known set of files needs an even review. Nobody knows yet that the answer is in the log files."
+    }
+   ],
+   "takeaway": "Let the findings lead an open investigation, and add a limit on turns or spending as a safety net."
+  }
+ ]
+}

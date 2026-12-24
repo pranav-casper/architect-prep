@@ -83,17 +83,8 @@ main { max-width: 720px; margin: 0 auto; }
 .hero-input .btn { flex: none; }
 .hero-title { font-size: clamp(2.3rem, 7.5vw, 3.6rem); font-weight: 400; letter-spacing: -.035em; line-height: 1.05; }
 .hero-title .hl { background: var(--t4); border-radius: .18em; padding: 0 .14em; }
-.field { display: flex; flex-direction: column; gap: 6px; }
-.field label { font-weight: 500; font-size: .9rem; }
-.field input { width: 100%; border: 1.5px solid var(--line); background: var(--bg); border-radius: 14px; padding: 14px 16px; font-size: 1.05rem; transition: border-color .15s; }
-.field input:focus { outline: none; border-color: var(--ink); }
 .hint { font-size: .85rem; color: var(--muted); }
 .err { color: var(--bad); font-size: .85rem; min-height: 1.2em; }
-.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.fact { background: var(--t1); border-radius: 16px; padding: 10px 12px; }
-.fact b { display: block; font-family: var(--display); font-weight: 400; letter-spacing: -.02em; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.fact span { font-size: .75rem; color: var(--muted); }
-@media (max-width: 520px) { .facts { grid-template-columns: repeat(2, 1fr); } }
 
 /* Path choice */
 .path-screen { min-height: calc(100svh - 140px); display: flex; flex-direction: column; justify-content: center; gap: 28px; padding-block: 12px; }
@@ -107,8 +98,6 @@ main { max-width: 720px; margin: 0 auto; }
 .path ul { margin: 0; padding-left: 16px; color: var(--body-ink); font-size: .8rem; display: flex; flex-direction: column; gap: 1px; line-height: 1.35; }
 .path-icon { width: 34px; height: 34px; flex: none; border-radius: 10px; display: grid; place-items: center; }
 .path-icon svg { width: 20px; height: 20px; }
-.path.learn { background: var(--t1); }
-.path.learn .path-icon { background: var(--surface); color: var(--ink); }
 .path.prac { background: var(--t4); }
 .path.prac .path-icon { background: var(--surface); color: var(--ink); }
 .path .go { margin-top: 2px; font-weight: 500; font-size: .9rem; color: var(--ink); }
@@ -128,11 +117,7 @@ main { max-width: 720px; margin: 0 auto; }
 .weak-box { background: var(--t4); border-radius: 14px; padding: 12px 14px; font-size: .9rem; }
 .weak-box b { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
 .choice[disabled] { opacity: .45; cursor: not-allowed; }
-/* Learner levels */
 .level { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
-.level.locked { opacity: .6; }
-.level-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
-.level-head h2 { font-size: 1.25rem; }
 .lessons { display: flex; flex-direction: column; gap: 6px; }
 .lesson { display: flex; align-items: center; gap: 10px; text-align: left; border: 1.5px solid var(--line); background: var(--bg); border-radius: 12px; padding: 10px 12px; cursor: pointer; font-size: .92rem; }
 .lesson .sw { width: 10px; height: 10px; border-radius: 50%; flex: none; }
@@ -141,34 +126,10 @@ main { max-width: 720px; margin: 0 auto; }
 .lesson.done .lc { color: var(--good); }
 .lesson.next { border-color: var(--ink); }
 .lesson[disabled] { cursor: not-allowed; }
-.insight.unlock { background: var(--t4); }
 
-/* Intro walkthrough */
-.intro { min-height: 440px; display: flex; flex-direction: column; gap: 20px; }
-.intro-stage { flex: 1; display: flex; flex-direction: column; gap: 18px; justify-content: center; }
-.intro-stage h2 { font-size: clamp(1.6rem, 5vw, 2.2rem); }
-.dots { display: flex; gap: 6px; }
-.dots i { width: 8px; height: 8px; border-radius: 99px; background: var(--line); transition: width .3s, background .3s; }
-.dots i.on { width: 24px; background: var(--ink); }
 .pop { animation: pop .5s cubic-bezier(.3,1.4,.5,1) both; }
 @keyframes pop { from { opacity: 0; transform: scale(.85) translateY(10px); } to { opacity: 1; transform: none; } }
-.big-num { font-family: var(--display); font-weight: 300; letter-spacing: -.04em; font-size: clamp(2.4rem, 9vw, 3.6rem); line-height: 1; font-variant-numeric: tabular-nums; }
-.bignums { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
-.bignums > div { background: var(--tile); border-radius: 18px; padding: 16px; }
-.bignums small { color: var(--muted); }
-.dombar { display: flex; height: 44px; border-radius: 14px; overflow: hidden; gap: 3px; }
-.dombar > div { height: 100%; transform-origin: left; animation: grow .8s cubic-bezier(.2,.8,.2,1) both; display: grid; place-items: center; color: var(--ink); font-weight: 500; font-size: .85rem; font-variant-numeric: tabular-nums; }
 @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.domlist { display: flex; flex-direction: column; gap: 8px; }
-.domlist div { display: flex; align-items: baseline; gap: 10px; font-size: .95rem; }
-.domlist .sw { width: 12px; height: 12px; border-radius: 4px; flex: none; transform: translateY(1px); }
-.domlist em { font-style: normal; color: var(--muted); font-size: .85rem; }
-.domlist b { font-variant-numeric: tabular-nums; min-width: 2.6em; font-weight: 500; }
-.scen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-@media (max-width: 520px) { .scen-grid { grid-template-columns: repeat(2, 1fr); } }
-.scen { border: 1.5px dashed var(--line); border-radius: 18px; padding: 14px; font-size: .9rem; font-weight: 500; transition: all .4s; min-height: 76px; }
-.scen small { display: block; color: var(--muted); font-weight: 500; font-variant-numeric: tabular-nums; }
-.scen.lit { border-style: solid; border-color: var(--t3); background: var(--t3); transform: translateY(-2px); }
 .rules { display: flex; flex-direction: column; gap: 10px; }
 .rule { display: flex; gap: 14px; align-items: flex-start; background: var(--tile); border-radius: 16px; padding: 14px 16px; }
 .rule .n { font-family: var(--display); font-weight: 400; font-size: 1.2rem; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--ink); color: var(--bg); flex: none; }
@@ -246,6 +207,38 @@ main { max-width: 720px; margin: 0 auto; }
 .burst i { position: absolute; width: 8px; height: 8px; border-radius: 2px; animation: fly .8s cubic-bezier(.2,.7,.3,1) forwards; }
 @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(var(--r)); opacity: 0; } }
 
+/* Deep practice */
+.path.deep { background: var(--t3); }
+.path.deep .path-icon { background: var(--surface); }
+.back { align-self: flex-start; text-decoration: none; }
+.back:hover { text-decoration: underline; }
+.lesson-body { display: flex; flex-direction: column; gap: 16px; line-height: 1.6; }
+.lesson-body h2 { font-size: clamp(1.35rem, 4.4vw, 1.7rem); line-height: 1.2; margin-top: 4px; }
+.lesson-body section { display: flex; flex-direction: column; gap: 12px; padding-top: 10px; scroll-margin-top: 12px; }
+.lesson-body section.hit { background: var(--t3); border-radius: 16px; padding: 16px; margin-inline: -16px; }
+.lesson-body ul, .lesson-body ol { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
+.lesson-body .why { font-size: 1.08rem; color: var(--body-ink); }
+.code { margin: 0; background: var(--tile); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; font-family: var(--mono); font-size: .8rem; line-height: 1.55; overflow-x: auto; white-space: pre; }
+.lesson-body p b, .lesson-body li b { font-weight: 600; }
+.tablebox { overflow-x: auto; border: 1px solid var(--line); border-radius: 14px; }
+.tablebox table { border-collapse: collapse; width: 100%; min-width: 520px; font-size: .88rem; }
+.tablebox th, .tablebox td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); font-weight: 400; }
+.tablebox thead th { background: var(--tile); font-weight: 500; }
+.tablebox tbody th { font-weight: 500; }
+.tablebox tbody tr:last-child > * { border-bottom: 0; }
+.cues { display: flex; flex-direction: column; gap: 10px; }
+.cues > div { display: flex; flex-direction: column; gap: 4px; background: var(--tile); border-radius: 14px; padding: 12px 14px; font-size: .95rem; }
+.cues b { font-weight: 500; }
+.qgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; }
+.qgrid button { aspect-ratio: 1; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); cursor: pointer; font-size: .85rem; font-variant-numeric: tabular-nums; }
+.qgrid .full { background: var(--t4); border-color: var(--t4); }
+.qgrid .flag { box-shadow: 0 0 0 2.5px var(--ink); }
+.mopt { font-size: .92rem; border-left: 3px solid var(--line); padding-left: 12px; }
+.mopt b { font-weight: 500; }
+.mopt.right { border-color: var(--good); }
+.mopt.wrong { border-color: var(--bad); }
+.miss { color: var(--body-ink); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0ms !important; transition-duration: .01ms !important; }
   .burst { display: none; }
@@ -280,8 +273,8 @@ const TRAPS = {
   "symptom-fix": ["Fixing the symptom", "Patching what you can see instead of the thing that is actually broken."],
   "wrong-scope": ["Wrong scope", "Putting config, rules or context at the wrong level, so it reaches too many places or too few."],
   "lookalike-detail": ["Lookalike detail", "A real-sounding file, flag or value that is not the right one. These are pure recall."],
+  "wrong-fit": ["Right idea, wrong situation", "A sound choice somewhere else. A detail in this question rules it out."],
 };
-const SCENARIO_NAMES = ["Customer Support Resolution Agent", "Code Generation with Claude Code", "Multi-Agent Research System", "Developer Productivity with Claude", "Claude Code for Continuous Integration", "Structured Data Extraction"];
 
 /* ---------- small helpers ---------- */
 const $ = s => document.querySelector(s);
@@ -298,7 +291,8 @@ const store = {
 const KEYS = "ABCDE";
 /* Saved progress is keyed by the email entered on the welcome screen. It lives in this browser
    and syncs to the Worker (/api/progress), so the same email picks it up on any device. Newest save wins. */
-const SYNC_KEYS = ["runL", "runP", "lastL", "lastP", "seenP", "missP", "learnP", "trapP", "histP"];
+// runL, lastL and learnP belong to the old Learner path. They are passed along so that saving does not erase them.
+const SYNC_KEYS = ["runL", "runP", "lastL", "lastP", "seenP", "missP", "learnP", "trapP", "histP", "deepP", "runM"];
 const saved = {
   key: k => k + ":" + (store.get("email") || "").toLowerCase(),
   get: k => store.get(saved.key(k)),
@@ -324,7 +318,8 @@ const sync = {
       if (!r.ok) return false;
       const remote = await r.json(), local = store.get(saved.key("updatedAt")) || 0;
       if ((remote.updatedAt || 0) > local) {
-        SYNC_KEYS.forEach(k => remote[k] == null ? store.del(saved.key(k)) : store.set(saved.key(k), remote[k]));
+        // A copy saved by an older version of this page has no entry for newer keys. Keep what this browser has for those.
+        SYNC_KEYS.filter(k => k in remote).forEach(k => remote[k] == null ? store.del(saved.key(k)) : store.set(saved.key(k), remote[k]));
         store.set(saved.key("updatedAt"), remote.updatedAt);
         return true;
       }
@@ -336,16 +331,7 @@ const sync = {
 // Pull, then redraw the path screen if it is showing and the server had newer progress.
 const pullAndRefresh = () => sync.pull().then(changed => { if (changed && $(".path-screen")) choosePath(); });
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden" && sync.timer) sync.push(true); else if (document.visibilityState === "visible" && $(".path-screen")) pullAndRefresh(); });
-function saveL(next) { saved.set("runL", { level: L.level, lesson: L.lesson, review: L.review, ids: L.concepts.map(c => c.id), i: next.i, phase: next.phase, results: L.results }); }
 function saveP(i) { saved.set("runP", { opts: P.opts, deck: P.deck.map(x => [x.s.id, x.q.id]), i, log: P.log, elapsed: (Date.now() - P.t0) / 1000, budget: P.budget }); }
-function resumeL(r) {
-  const byId = Object.fromEntries(DATA.learner.concepts.map(c => [c.id, c]));
-  const level = r.level || 1;
-  const concepts = r.ids.map(id => byId[id]).filter(c => c && (level === 1 || c.applied));
-  if (!concepts.length) { saved.del("runL"); return learnMap(); }
-  L = { level, lesson: r.lesson ?? null, review: r.review || [], concepts, i: r.i, phase: r.phase, results: r.results || {} };
-  L.i >= L.concepts.length ? learnResults() : learnCard();
-}
 function resumeP(r) {
   const sc = Object.fromEntries([...DATA.practitioner.scenarios, ...(FACTS ? [FACTS] : [])].map(x => [x.id, x]));
   const deck = r.deck.map(([sid, qid]) => { const sx = sc[sid]; const q = sx && sx.questions.find(q => q.id === qid); return q && { s: sx, q }; }).filter(Boolean);
@@ -422,8 +408,8 @@ function weakModel() {
   const traps = Object.entries(saved.get("trapP") || {}).sort((a, b) => b[1] - a[1]).map(([t]) => t);
   return { answers, review, weakLines, score, traps };
 }
-// Friendly names for guide task statements, taken from the matching Learner concept.
-const topicName = ts => (DATA.learner.concepts.find(c => c.ts === ts) || {}).title || ts;
+// Friendly names for guide task statements.
+const topicName = ts => DATA.topics[ts] || ts;
 function weakDeck(n) {
   const m = weakModel(), seen = seenSet(), hist = saved.get("histP") || {}, out = [];
   // Misses that are not due yet stay out entirely, so you never re-answer one from short-term memory.
@@ -469,33 +455,6 @@ function buildDeck(opts) {
   return groupByScenario(pickFresh(pool, opts.size || PMODES.quick.n));
 }
 
-/* ---------- Learner progress: levels made of short lessons, one lesson per domain ---------- */
-const LEVELS = {
-  1: { name: "Foundations", desc: "Plain explanations and friendly questions." },
-  2: { name: "Applied", desc: "The same ideas in short, realistic situations." },
-  3: { name: "Exam bridge", desc: "Exam-style questions with traps, from the Practitioner bank." },
-};
-const UNLOCK = 0.7;
-const levelConcepts = lvl => DATA.learner.concepts.filter(c => lvl === 1 || (c.applied && c.applied.length === 2));
-const lessonsOf = lvl => [1, 2, 3, 4, 5].map(d => ({ domain: d, concepts: levelConcepts(lvl).filter(c => c.domain === d) })).filter(x => x.concepts.length);
-const learnRec = lvl => (saved.get("learnP") || {})[lvl] || {};
-function levelStats(lvl) {
-  const cs = levelConcepts(lvl), rec = learnRec(lvl);
-  const tried = cs.filter(c => rec[c.id]).length, first = cs.filter(c => rec[c.id] === "first").length;
-  return { total: cs.length, tried, first, done: cs.length > 0 && tried === cs.length, rate: tried ? first / tried : 0 };
-}
-const unlocked = lvl => lvl === 1 || (levelStats(lvl - 1).done && levelStats(lvl - 1).rate >= UNLOCK);
-const lessonDone = (lvl, lesson) => { const rec = learnRec(lvl); return lesson.concepts.every(c => rec[c.id]); };
-// The next thing to study: the first unfinished lesson in the highest unlocked level.
-function nextLesson() {
-  for (const lvl of [2, 1]) {
-    if (!unlocked(lvl)) continue;
-    const ls = lessonsOf(lvl), k = ls.findIndex(l => !lessonDone(lvl, l));
-    if (k >= 0) return { level: lvl, lesson: k };
-  }
-  return null;
-}
-const hasLearnProgress = () => Object.keys(learnRec(1)).length > 0;
 const domTag = d => `<span class="tag"><span class="sw" style="background:var(--d${d})"></span>${esc(DOMAINS[d].short)}</span>`;
 function show(html) { app.innerHTML = `<div class="screen">${html}</div>`; window.scrollTo({ top: 0, behavior: "smooth" }); }
 function burst(el) {
@@ -548,227 +507,33 @@ function welcome() {
 /* ---------- 2. Path choice ---------- */
 function choosePath() {
   keyHandler = null; topbar();
-  const nL = DATA.learner.concepts.length, nP = DATA.practitioner.scenarios.reduce((s, x) => s + x.questions.length, 0);
-  const rL = saved.get("runL"), rP = saved.get("runP"), lastL = saved.get("lastL"), lastP = saved.get("lastP");
-  const nx = nextLesson();
-  const goL = rL ? `Continue · Level ${rL.level || 1}, card ${Math.min(rL.i + 1, rL.ids.length)} of ${rL.ids.length} →`
-    : !hasLearnProgress() ? "Start learning →"
-    : nx ? `Level ${nx.level} · lesson ${nx.lesson + 1} of ${lessonsOf(nx.level).length} →` : "See your levels →";
+  const nP = allP().length, rP = saved.get("runP"), lastP = saved.get("lastP");
   const seenN = seenScenarioN(), missN = missSet().size;
   const goP = !rP ? "Start reps →" : rP.opts?.mode === "endless" ? `Continue · endless, question ${rP.i + 1} →` : `Continue · question ${Math.min(rP.i + 1, rP.deck.length)} of ${rP.deck.length} →`;
-  const lastLine = x => x ? `<span class="last">Last time: ${esc(x)}</span>` : "";
   show(`<div class="path-screen">
     <div class="stack" style="gap:6px"><span class="eyebrow">Choose your path</span><h1 style="font-size:clamp(1.4rem,5.5vw,2rem);line-height:1.15">How do you want to study today?</h1></div>
     <div class="paths">
-      <button class="path learn" id="goLearn" type="button">
-        <span class="path-head"><span class="path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3Z"/></svg></span><h2>Learner</h2></span>
-        <p>Build the ideas from the ground up with friendly questions.</p>
-        <ul><li>A one-minute tour of the exam</li><li>${nL} concepts in three levels of short lessons</li><li>Miss one and you get a second try</li></ul>
-        ${lastLine(lastL)}<span class="go">${goL}</span>
+      <button class="path deep" id="goDeep" type="button">
+        <span class="path-head"><span class="path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4 3 8.5l9 4.5 9-4.5L12 4Z"/><path d="m3 13 9 4.5 9-4.5"/></svg></span><h2>Deep practice</h2></span>
+        <p>Read the theory, then take the test.</p>
+        <ul><li>17 topics people often get wrong</li><li>Questions you miss come back until you get them right</li><li>Two new 60-question mock exams</li></ul>
+        <span class="go">${saved.get("deepP") ? "Continue →" : "Start with the first topic →"}</span>
       </button>
       <button class="path prac" id="goPrac" type="button">
         <span class="path-head"><span class="path-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/></svg></span><h2>Practitioner</h2></span>
         <p>Exam-style scenario reps for when you are close to test day.</p>
         <ul><li>${nP} scenario questions, single and multi-select</li><li>Practice sets, endless reps, weak-spot drills or a 60-question exam simulation</li><li>Every option explained, every trap named</li></ul>
-        ${seenN ? `<span class="last">Seen ${seenN} of ${nP}${missN ? ` · ${missN} to review` : ""}</span>` : lastLine(lastP)}<span class="go">${goP}</span>
+        ${seenN ? `<span class="last">Seen ${seenN} of ${nP}${missN ? ` · ${missN} to review` : ""}</span>` : (lastP ? `<span class="last">Last time: ${esc(lastP)}</span>` : "")}<span class="go">${goP}</span>
       </button>
     </div>
-    ${rL || rP ? `<div class="row fresh">${rL ? `<button class="link" id="freshL" type="button">Leave this lesson</button>` : ""}${rP ? `<button class="link" id="freshP" type="button">New Practitioner session</button>` : ""}</div>` : ""}
+    ${rP ? `<div class="row fresh"><button class="link" id="freshP" type="button">New Practitioner session</button></div>` : ""}
     </div>`);
-  $("#goLearn").onclick = () => rL ? resumeL(rL) : hasLearnProgress() ? learnMap() : intro(0);
   $("#goPrac").onclick = () => rP ? resumeP(rP) : pracSetup();
-  const fL = $("#freshL"); if (fL) fL.onclick = () => { saved.del("runL"); learnMap(); };
+  $("#goDeep").onclick = deepHome;
   const fP = $("#freshP"); if (fP) fP.onclick = () => { saved.del("runP"); pracSetup(); };
 }
 
-/* ---------- 3. Learner intro walkthrough ---------- */
-const INTRO = [
-  () => `<span class="eyebrow">The exam in one breath</span><h2>A scenario exam about judgment, not trivia.</h2>
-    <p class="lede">CCAR-F checks whether you can make good tradeoff calls when building with Claude Code, the Agent SDK, the Claude API and MCP.</p>
-    <div class="bignums">
-      <div class="pop" style="animation-delay:.05s"><div class="big-num" data-count="60">0</div><small>questions</small></div>
-      <div class="pop" style="animation-delay:.15s"><div class="big-num" data-count="120">0</div><small>minutes</small></div>
-      <div class="pop" style="animation-delay:.25s"><div class="big-num" data-count="720">0</div><small>points to pass, on a 100 to 1,000 scale</small></div>
-      <div class="pop" style="animation-delay:.35s"><div class="big-num">2:00</div><small>minutes per question, on average</small></div>
-    </div>`,
-  () => `<span class="eyebrow">Five domains</span><h2>Everything on the exam fits into five buckets.</h2>
-    <div class="dombar" role="img" aria-label="Domain weights">${[1,2,3,4,5].map((d,i) => `<div style="flex:${DOMAINS[d].weight};background:var(--t${d});animation-delay:${i*.12}s">${DOMAINS[d].weight}%</div>`).join("")}</div>
-    <div class="domlist">${[1,2,3,4,5].map((d,i) => `<div class="pop" style="animation-delay:${.4+i*.08}s"><span class="sw" style="background:var(--d${d})"></span><b>${DOMAINS[d].weight}%</b><span>${esc(DOMAINS[d].name)}</span></div>`).join("")}</div>
-    <p class="hint">Agentic architecture is the biggest slice, so it gets the most questions here too.</p>`,
-  () => `<span class="eyebrow">Six scenarios</span><h2>Exam day draws four of these six worlds.</h2>
-    <div class="scen-grid">${SCENARIO_NAMES.map((n,i) => `<div class="scen pop" data-i="${i}" style="animation-delay:${i*.07}s"><small>Scenario ${i+1}</small>${esc(n)}</div>`).join("")}</div>
-    <p class="hint">Each scenario sets up a system, then asks several questions about it. You will not know which four you get, so learn all six.</p>`,
-  () => `<span class="eyebrow">Three rules</span><h2>Most right answers follow one of three rules.</h2>
-    <div class="rules">
-      <div class="rule pop" style="animation-delay:.05s"><span class="n">1</span><div><b>Fix the root cause, not the symptom.</b><span>Ask what is actually broken before you patch what you can see.</span></div></div>
-      <div class="rule pop" style="animation-delay:.2s"><span class="n">2</span><div><b>Deterministic beats probabilistic.</b><span>When a rule must always hold, enforce it with code such as hooks, gates or schemas, not with a polite request in the prompt.</span></div></div>
-      <div class="rule pop" style="animation-delay:.35s"><span class="n">3</span><div><b>The proportionate fix wins.</b><span>The smallest change that solves the real problem usually beats new infrastructure.</span></div></div>
-    </div>`,
-  () => `<span class="eyebrow">The traps</span><h2>Most wrong answers are one of these in disguise.</h2>
-    <div class="traps">${["system-prompt-enforcement","few-shot-overload","over-engineering","sentiment-escalation","tool-bloat","batch-for-blocking","self-review","text-signal-loops"].map((t,i) => `<span class="trapchip pop" style="animation-delay:${i*.08}s">${esc(TRAPS[t][0])}</span>`).join("")}</div>
-    <p class="lede">You do not need to memorize these now. When you miss a question, we will show you which idea tripped you up and explain it plainly.</p>`,
-  () => `<span class="eyebrow">How this works</span><h2>One card, one idea, then the next.</h2>
-    <div class="rules">
-      <div class="rule pop"><span class="n" style="background:var(--t1);color:var(--ink)">✓</span><div><b>Get it right</b><span>You see why, and you move on.</span></div></div>
-      <div class="rule pop" style="animation-delay:.15s"><span class="n" style="background:var(--t2);color:var(--ink)">?</span><div><b>Get it wrong</b><span>You get a plain explanation, then a similar question so the idea sticks.</span></div></div>
-      <div class="rule pop" style="animation-delay:.3s"><span class="n" style="background:var(--t4);color:var(--ink)">★</span><div><b>At the end</b><span>You see which domains are strong and which ideas to revisit.</span></div></div>
-    </div>`,
-];
-function intro(i) {
-  const last = i === INTRO.length - 1;
-  show(`<div class="card intro">
-    <div class="row"><div class="dots" aria-hidden="true">${INTRO.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div><span class="spacer"></span><button class="link" id="skip" type="button">Skip tour</button></div>
-    <div class="intro-stage">${INTRO[i]()}</div>
-    <div class="row">${i > 0 ? `<button class="btn ghost" id="back" type="button">Back</button>` : ""}<span class="spacer"></span><button class="btn" id="next" type="button">${last ? "Start the questions" : "Next"}</button></div>
-  </div>`);
-  // count-up numbers
-  app.querySelectorAll("[data-count]").forEach(el => {
-    const target = +el.dataset.count, t0 = performance.now(), dur = 900;
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) { el.textContent = target; return; }
-    const step = t => { const p = Math.min(1, (t - t0) / dur); el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); };
-    requestAnimationFrame(step);
-  });
-  // scenario draw animation
-  const scens = app.querySelectorAll(".scen");
-  if (scens.length) {
-    const pick = shuffle([0,1,2,3,4,5]).slice(0, 4);
-    pick.forEach((n, k) => setTimeout(() => scens[n] && scens[n].classList.add("lit"), 700 + k * 280));
-  }
-  const go = d => { const n = i + d; if (n < 0) return; if (n >= INTRO.length) startNext(); else intro(n); };
-  $("#next").onclick = () => go(1); $("#next").focus();
-  const b = $("#back"); if (b) b.onclick = () => go(-1);
-  $("#skip").onclick = () => startNext();
-  keyHandler = e => { if (e.key === "ArrowRight" || e.key === "Enter") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") go(-1); };
-}
-
-/* ---------- 4. Learner levels and lessons ---------- */
-let L = null;
-function learnMap() {
-  keyHandler = null; topbar();
-  const nx = nextLesson();
-  const levelCard = lvl => {
-    const st = levelStats(lvl), open = unlocked(lvl), ls = lvl < 3 ? lessonsOf(lvl) : [];
-    const prev = lvl > 1 ? levelStats(lvl - 1) : null;
-    const lockMsg = prev && !prev.done ? `Finish every Level ${lvl - 1} lesson to unlock.` : `Get ${Math.round(UNLOCK * 100)}% right on the first try in Level ${lvl - 1} to unlock (now ${Math.round((prev?.rate || 0) * 100)}%).`;
-    const body = lvl === 3
-      ? (open ? `<button class="btn" id="bridge" type="button">Start 12 exam-style questions</button>` : "")
-      : `<div class="lessons">${ls.map((l, k) => { const done = lessonDone(lvl, l), isNext = nx && nx.level === lvl && nx.lesson === k;
-          return `<button class="lesson ${done ? "done" : ""} ${isNext ? "next" : ""}" type="button" data-lvl="${lvl}" data-k="${k}" ${open ? "" : "disabled"}><span class="sw" style="background:var(--d${l.domain})"></span><span class="ln">Lesson ${k + 1} · ${esc(DOMAINS[l.domain].short)}</span><span class="lc">${done ? "Done" : `${l.concepts.length} cards`}</span></button>`; }).join("")}</div>`;
-    const missedN = levelConcepts(lvl).filter(c => ["miss", "second"].includes(learnRec(lvl)[c.id])).length;
-    return `<div class="level ${open ? "" : "locked"}">
-      <div class="level-head"><div><span class="eyebrow">Level ${lvl}</span><h2>${LEVELS[lvl].name}</h2></div>${lvl < 3 && st.tried ? `<span class="hint">${st.tried} of ${st.total} cards · ${Math.round(st.rate * 100)}% first try</span>` : ""}</div>
-      <p class="hint">${open ? LEVELS[lvl].desc : lockMsg}</p>
-      ${body}
-      ${open && lvl < 3 && missedN ? `<button class="link" data-review="${lvl}" type="button">Review the ${missedN} idea${missedN > 1 ? "s" : ""} you missed</button>` : ""}
-    </div>`;
-  };
-  show(`<div class="stack" style="gap:18px">
-    <div class="row" style="align-items:flex-end"><div class="stack" style="gap:4px"><span class="eyebrow">Learner</span><h1 style="font-size:clamp(1.5rem,5.5vw,2rem)">Your levels</h1></div><span class="spacer"></span><button class="link" id="tour" type="button">Exam tour</button></div>
-    ${nx ? `<button class="btn" id="nextL" type="button">Next: Level ${nx.level}, lesson ${nx.lesson + 1} · ${esc(DOMAINS[lessonsOf(nx.level)[nx.lesson].domain].short)} →</button>` : ""}
-    ${[1, 2, 3].map(levelCard).join("")}
-  </div>`);
-  $("#tour").onclick = () => intro(0);
-  const n = $("#nextL"); if (n) n.onclick = () => startLesson(nx.level, nx.lesson);
-  app.querySelectorAll(".lesson[data-k]").forEach(b => b.onclick = () => startLesson(+b.dataset.lvl, +b.dataset.k));
-  app.querySelectorAll("[data-review]").forEach(b => b.onclick = () => { const lvl = +b.dataset.review; startConcepts(lvl, null, levelConcepts(lvl).filter(c => ["miss", "second"].includes(learnRec(lvl)[c.id])).slice(0, 10)); });
-  const br = $("#bridge"); if (br) br.onclick = () => pracStart({ mode: "quick", timed: false });
-}
-function startNext() { const nx = nextLesson(); nx ? startLesson(nx.level, nx.lesson) : learnMap(); }
-// A lesson is one domain's concepts, plus up to two earlier ideas from this level that you missed.
-function startLesson(level, k) {
-  const lesson = lessonsOf(level)[k], rec = learnRec(level), here = new Set(lesson.concepts.map(c => c.id));
-  const carry = levelConcepts(level).filter(c => !here.has(c.id) && ["miss", "second"].includes(rec[c.id])).slice(0, 2);
-  startConcepts(level, k, [...lesson.concepts, ...carry], carry.map(c => c.id));
-}
-function startConcepts(level, lesson, concepts, review = []) {
-  L = { level, lesson, review, concepts, i: 0, phase: 0, results: {} };
-  saveL({ i: 0, phase: 0 });
-  learnCard();
-}
-// Kept for the results screen's "practice the ones I missed" button.
-function learnStart(onlyIds) { startConcepts(L ? L.level : 1, null, levelConcepts(L ? L.level : 1).filter(c => onlyIds.includes(c.id))); }
-function learnCard() {
-  const c = L.concepts[L.i], q = (L.level === 2 ? c.applied : c.questions)[L.phase];
-  const where = L.lesson != null ? `Level ${L.level} · lesson ${L.lesson + 1}` : `Level ${L.level} · review`;
-  const order = shuffle([0, 1, 2, 3]);
-  const total = L.concepts.length, pct = (L.i / total) * 100;
-  show(`<div class="stack">
-    <div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div>
-    <div class="card stack" style="gap:20px">
-      <div class="qmeta"><span>${where} · ${L.i + 1} of ${total}${L.phase ? " · second try" : ""}${L.review.includes(c.id) ? " · review" : ""}</span>${domTag(c.domain)}</div>
-      <p class="qprompt">${fmt(q.prompt)}</p>
-      <div class="opts">${order.map((o, k) => `<button class="opt" type="button" data-o="${o}"><span class="key">${KEYS[k]}</span><span class="txt">${fmt(q.options[o])}</span></button>`).join("")}</div>
-      <div id="fb"></div>
-      <span class="kbd-hint">Tip: press A to D to answer.</span>
-    </div></div>`);
-  const btns = [...app.querySelectorAll(".opt")];
-  const answer = btn => {
-    if (btns[0].disabled) return;
-    const o = +btn.dataset.o, ok = o === q.answer;
-    btns.forEach(b => { b.disabled = true; const bo = +b.dataset.o; if (bo === q.answer) b.classList.add("right"); else if (b === btn) b.classList.add("wrong"); else b.classList.add("dim"); });
-    const r = L.results[c.id] || (L.results[c.id] = { domain: c.domain, first: null, second: null });
-    if (L.phase === 0) r.first = ok; else r.second = ok;
-    saveL(ok || L.phase === 1 ? { i: L.i + 1, phase: 0 } : { i: L.i, phase: 1 });
-    const fb = $("#fb");
-    if (ok) {
-      burst(btn);
-      fb.innerHTML = `<div class="feedback good"><h3>${L.phase ? "Now you have it." : "Nice, that's right."}</h3><p>${fmt(q.why)}</p><div class="rulebox">${fmt(c.rule)}</div><div class="row"><span class="spacer"></span><button class="btn" id="nx" type="button">${L.i + 1 < total ? "Next concept" : "See my results"}</button></div></div>`;
-      $("#nx").onclick = nextConcept; $("#nx").focus();
-      keyHandler = e => { if (e.key === "Enter") { e.preventDefault(); nextConcept(); } };
-    } else if (L.phase === 0) {
-      btn.classList.add("shake");
-      fb.innerHTML = `<div class="feedback bad"><span class="eyebrow">Here's the idea</span><h3>${esc(c.title)}</h3><p>${fmt(c.explain)}</p><div class="rulebox">${fmt(c.rule)}</div><p class="hint">${fmt(q.why)}</p><div class="row"><span class="spacer"></span><button class="btn" id="nx" type="button">Try a similar one</button></div></div>`;
-      const sib = () => { L.phase = 1; learnCard(); };
-      $("#nx").onclick = sib; $("#nx").focus();
-      keyHandler = e => { if (e.key === "Enter") { e.preventDefault(); sib(); } };
-    } else {
-      btn.classList.add("shake");
-      fb.innerHTML = `<div class="feedback bad"><h3>Not quite. We'll come back to this one.</h3><p>${fmt(q.why)}</p><div class="rulebox">${fmt(c.rule)}</div><div class="row"><span class="spacer"></span><button class="btn" id="nx" type="button">${L.i + 1 < total ? "Next concept" : "See my results"}</button></div></div>`;
-      $("#nx").onclick = nextConcept; $("#nx").focus();
-      keyHandler = e => { if (e.key === "Enter") { e.preventDefault(); nextConcept(); } };
-    }
-    fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
-  };
-  btns.forEach(b => b.onclick = () => answer(b));
-  keyHandler = e => { const k = "abcd".indexOf(e.key.toLowerCase()); const n = "1234".indexOf(e.key); const idx = k >= 0 ? k : n; if (idx >= 0 && btns[idx]) answer(btns[idx]); };
-}
-function nextConcept() { L.phase = 0; L.i++; if (L.i >= L.concepts.length) learnResults(); else learnCard(); }
-function learnResults() {
-  keyHandler = null;
-  const res = L.concepts.map(c => ({ c, r: L.results[c.id] || {} }));
-  const first = res.filter(x => x.r.first).length;
-  const second = res.filter(x => !x.r.first && x.r.second).length;
-  const missed = res.filter(x => !x.r.first && !x.r.second);
-  const byDom = {};
-  res.forEach(({ c, r }) => { const d = byDom[c.domain] || (byDom[c.domain] = { ok: 0, n: 0 }); d.n++; if (r.first) d.ok++; else if (r.second) d.ok += .5; });
-  const doms = Object.keys(byDom).map(Number).sort();
-  const weakest = doms.slice().sort((a, b) => byDom[a].ok / byDom[a].n - byDom[b].ok / byDom[b].n)[0];
-  const before2 = unlocked(2), before3 = unlocked(3);
-  const all = saved.get("learnP") || {}, rec = all[L.level] || (all[L.level] = {});
-  res.forEach(({ c, r }) => rec[c.id] = r.first ? "first" : r.second ? "second" : "miss");
-  saved.set("learnP", all);
-  saved.del("runL"); saved.set("lastL", `Level ${L.level}: ${first} of ${L.concepts.length} on the first try`);
-  const justUnlocked = !before2 && unlocked(2) ? 2 : !before3 && unlocked(3) ? 3 : 0;
-  const nx = nextLesson();
-  show(`<div class="card stack" style="gap:24px">
-    <span class="eyebrow">Learner results</span>
-    <div class="row" style="align-items:flex-end;gap:20px"><div class="score">${first}<span style="font-size:.4em;color:var(--muted)">/${L.concepts.length}</span></div><p class="lede">concepts right on the first try. ${second ? `You fixed ${second} more on the second try.` : ""}</p></div>
-    <div class="bars">${doms.map(d => { const p = Math.round(byDom[d].ok / byDom[d].n * 100); return `<div class="bar-row"><div class="lbl"><span>${esc(DOMAINS[d].name)}</span><span>${p}%</span></div><div class="bar"><div style="width:${p}%;background:var(--d${d})"></div></div></div>`; }).join("")}</div>
-    ${missed.length ? `<div class="stack" style="gap:10px"><h3 class="section-title">Ideas to revisit</h3><div class="revisit">${missed.map(({ c }) => `<div><b>${esc(c.title)}</b>${fmt(c.rule)}</div>`).join("")}</div></div>`
-      : `<div class="insight"><b>Every concept landed.</b><span>You are ready for exam-style questions. The Practitioner path uses harder scenarios where every wrong answer is a believable trap.</span></div>`}
-    ${missed.length && weakest ? `<div class="insight"><b>Focus next on ${esc(DOMAINS[weakest].short)}.</b><span>It was your lowest domain this round.</span></div>` : ""}
-    ${justUnlocked ? `<div class="insight unlock"><b>Level ${justUnlocked} unlocked: ${LEVELS[justUnlocked].name}.</b><span>${LEVELS[justUnlocked].desc}</span></div>` : ""}
-    <div class="row">${nx ? `<button class="btn" id="nextL" type="button">Next lesson</button>` : justUnlocked === 3 || unlocked(3) ? `<button class="btn" id="toPrac" type="button">Try exam-style questions</button>` : ""}${missed.length ? `<button class="btn ghost" id="again" type="button">Practice the ${missed.length} I missed</button>` : ""}<button class="btn ghost" id="map" type="button">All levels</button></div>
-  </div>`);
-  const a = $("#again"); if (a) a.onclick = () => learnStart(missed.map(x => x.c.id));
-  const n = $("#nextL"); if (n) n.onclick = () => startLesson(nx.level, nx.lesson);
-  const tp = $("#toPrac"); if (tp) tp.onclick = pracSetup;
-  $("#map").onclick = learnMap;
-  if (first === L.concepts.length || justUnlocked) burst($(".score"));
-}
-
-/* ---------- 5. Practitioner ---------- */
+/* ---------- 3. Practitioner ---------- */
 let P = null;
 /* ---------- Ask Claude: a tutor chat under each Practitioner question (server: src/ask.js) ---------- */
 let askState = null;   // { enabled, left } for the current email, fetched once per page load
@@ -900,17 +665,18 @@ function pracCard() {
   const endless = P.opts.mode === "endless";
   const pct = (P.i / P.deck.length) * 100, right = P.log.filter(x => x.ok).length;
   show(`<div class="stack">
+    ${P.head ? `<div class="row endless-bar"><span>${esc(P.head)}</span><span class="spacer"></span><button class="link" id="leaveP" type="button">Save and leave</button></div>` : ""}
     ${endless ? `<div class="row endless-bar"><span>Endless · ${right} of ${P.log.length} right so far</span><span class="spacer"></span><button class="btn small ghost" id="finish" type="button">Finish</button></div>` : `<div class="progress" aria-hidden="true"><div style="width:${pct}%"></div></div>`}
     <div class="card stack" style="gap:18px">
       <div class="qmeta"><span>Question ${P.i + 1}${endless ? "" : ` of ${P.deck.length}`}</span><span class="row" style="gap:8px">${P.opts.timed ? `<span class="timer" id="timer"></span>` : ""}${domTag(q.domain)}</span></div>
-      ${s === FACTS ? (q.beyond ? `<span class="hint">Beyond the exam guide: from Anthropic's Claude Code docs.</span>` : "")
+      ${!s.setup ? "" : s === FACTS ? (q.beyond ? `<span class="hint">Beyond the exam guide: from Anthropic's Claude Code docs.</span>` : "")
         : newScenario
         ? `<div class="scenario-box"><b>Scenario: ${esc(s.title)}</b><br>${fmt(s.setup)}</div>`
         : `<details class="scenario-box"><summary><b>Scenario: ${esc(s.title)}</b></summary><p style="margin-top:6px">${fmt(s.setup)}</p></details>`}
       <p class="qprompt">${fmt(q.prompt)}</p>
       <div class="opts">${order.map((o, k) => `<button class="opt" type="button" data-o="${o}" aria-pressed="false"><span class="key">${KEYS[k]}</span><span class="txt">${fmt(q.options[o].text)}</span></button>`).join("")}</div>
       <div class="row">
-        <div class="conf"><span>How sure are you?</span><button class="pill" data-c="sure" type="button">Sure</button><button class="pill" data-c="unsure" type="button">Guessing</button></div>
+        ${P.head ? "" : `<div class="conf"><span>How sure are you?</span><button class="pill" data-c="sure" type="button">Sure</button><button class="pill" data-c="unsure" type="button">Guessing</button></div>`}
         <span class="spacer"></span>
         <button class="btn" id="submit" type="button" disabled>Check answer</button>
       </div>
@@ -920,6 +686,7 @@ function pracCard() {
     </div></div>`);
   const btns = [...app.querySelectorAll(".opt")], submit = $("#submit");
   const fin = $("#finish"); if (fin) fin.onclick = finishP;
+  const lv = $("#leaveP"); if (lv) lv.onclick = P.leave;
   // Ask Claude: one chat per card that keeps going after you answer.
   let askOpen = false, askPicked = [];
   const askChat = [];   // this card's conversation, kept when the panel re-renders after you answer
@@ -946,8 +713,8 @@ function pracCard() {
     const ok = q.options.every((opt, i) => opt.correct === sel.has(i));
     const picked = [...sel];
     P.log.push({ id: q.id, domain: q.domain, ok, conf, traps: picked.map(i => q.options[i].trap).filter(Boolean) });
-    markP(q.id, ok, picked.map(i => q.options[i].trap).filter(Boolean), conf);
-    saveP(P.i + 1);
+    (P.mark || markP)(q.id, ok, picked.map(i => q.options[i].trap).filter(Boolean), conf);
+    (P.save || saveP)(P.i + 1);
     btns.forEach(b => {
       b.disabled = true; const o = +b.dataset.o, opt = q.options[o];
       b.classList.remove("sel");
@@ -958,8 +725,9 @@ function pracCard() {
     app.querySelectorAll("[data-c]").forEach(p => p.disabled = true);
     submit.hidden = true;
     const last = !endless && P.i + 1 >= P.deck.length;
-    $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "bad"}"><h3>${ok ? "Correct." : multi ? "Not both right." : "Not this time."}</h3><div class="rulebox">${fmt(q.takeaway)}</div><div class="row"><span class="spacer"></span>${endless ? `<button class="btn ghost" id="fin2" type="button">Finish</button>` : ""}<button class="btn" id="nx" type="button">${last ? "See my results" : "Next question"}</button></div></div>`;
+    $("#fb").innerHTML = `<div class="feedback ${ok ? "good" : "bad"}"><h3>${ok ? "Correct." : multi ? "Not both right." : "Not this time."}</h3><div class="rulebox">${fmt(q.takeaway)}</div>${P.after ? P.after(q, ok) : ""}<div class="row"><span class="spacer"></span>${endless ? `<button class="btn ghost" id="fin2" type="button">Finish</button>` : ""}<button class="btn" id="nx" type="button">${last ? "See my results" : "Next question"}</button></div></div>`;
     const fin2 = $("#fin2"); if (fin2) fin2.onclick = finishP;
+    if (P.bind) P.bind();
     askPicked = [...sel];
     if (askOpen) askPanel($("#askPanel"), askCtx, askChat);   // re-render the open chat with answer-aware suggestions
     else if (askState && askState.enabled) {
@@ -971,7 +739,7 @@ function pracCard() {
     const nx = () => {
       P.i++;
       if (endless && P.i >= P.deck.length - 1) { extendDeck(); saveP(P.i); }
-      if (P.i >= P.deck.length) pracResults(); else pracCard();
+      if (P.i >= P.deck.length) (P.finish || pracResults)(); else pracCard();
     };
     $("#nx").onclick = nx; $("#nx").focus({ preventScroll: true });
     $("#fb").scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1007,12 +775,14 @@ function pracResults() {
     ${topTraps.length ? `<div class="stack" style="gap:10px"><h3 class="section-title">The traps that caught you</h3>${topTraps.map(([t, c], i) => `<div class="insight" ${i ? 'style="background:var(--tile)"' : ""}><b>${esc(TRAPS[t][0])} · ${c}×</b><span>${esc(TRAPS[t][1])}</span></div>`).join("")}</div>`
       : `<div class="insight"><b>No traps caught you.</b><span>Every wrong option was a named trap, and you avoided all of them.</span></div>`}
     ${sureAcc !== null || guessAcc !== null ? `<div class="stack" style="gap:6px"><h3 class="section-title">Confidence check</h3><p class="lede" style="font-size:.95rem">${sureAcc !== null ? `When you felt sure, you were right ${sureAcc}% of the time (${sure.length} questions). ` : ""}${guessAcc !== null ? `When you were guessing, you were right ${guessAcc}% of the time (${guess.length} questions).` : ""}${sureAcc !== null && sureAcc < 75 ? " Some confident answers were wrong, so slow down on questions that feel easy." : ""}</p></div>` : ""}
-    <div class="row">${missed.length ? `<button class="btn" id="retry" type="button">Retry the ${missed.length} I missed</button>` : ""}<button class="btn ${missed.length ? "ghost" : ""}" id="newDraw" type="button">New session</button><button class="btn ghost" id="toLearn" type="button">Learner path</button></div>
+    <div class="row">${missed.length ? `<button class="btn" id="retry" type="button">Retry the ${missed.length} I missed</button>` : ""}<button class="btn ${missed.length ? "ghost" : ""}" id="newDraw" type="button">New session</button><button class="btn ghost" id="toDeep" type="button">Deep practice</button></div>
   </div>`);
   const r = $("#retry"); if (r) r.onclick = () => pracStart(P.opts, missed);
-  $("#newDraw").onclick = pracSetup; $("#toLearn").onclick = () => intro(0);
+  $("#newDraw").onclick = pracSetup; $("#toDeep").onclick = deepHome;
   if (pct >= 80) burst($(".score"));
 }
+
+/*__DEEP__*/
 
 /* ---------- boot ---------- */
 if (store.get("email")) { choosePath(); pullAndRefresh(); } else welcome();

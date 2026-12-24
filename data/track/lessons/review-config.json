@@ -1,0 +1,171 @@
+{
+ "id": "review-config",
+ "group": "mechanism",
+ "title": "Setting up Claude Code to review code",
+ "ts": [
+  "3.6"
+ ],
+ "depth": "deep",
+ "minutes": 10,
+ "why": "Your pipeline asks Claude to review each pull request, and it answers with a thoughtful page of text. Your script has to work out which sentence belongs to which line of which file, and it breaks whenever Claude phrases things differently. Last week the reviewer also changed a file. Claude's judgment was fine both times. The job was never set up: nobody had fixed what should come out, what Claude should know, and what it may touch.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "A review job has three settings",
+   "body": "An automated review is one command. Nobody is watching, and a script reads what comes back:\n\n```\ngit diff main | claude -p \"Review this diff\"\n```\n\n`-p` means: run once without a conversation, print the answer, exit. The part before the `|` hands the changes to Claude as text. Three things then happen in order:\n\n1. Claude Code starts in your repository and loads the project's instructions, as it would for you.\n2. Claude reads the prompt and uses tools, for example to open a file that the diff mentions.\n3. Claude gives its final answer, and your script takes over.\n\nEach step has one thing to set:\n\n- **What it knows** (step 1): the project's context.\n- **What it may touch** (step 2): the tools.\n- **What comes out** (step 3): the output format.\n\nWhen a review goes wrong, ask which of the three failed. \"The comments ignore our conventions\" is about what it knows. \"It changed a file\" is about tools. \"Our script can't tell which line it means\" is about output. A fix in the wrong place does nothing. A better output format will not teach Claude your conventions, and a longer `CLAUDE.md` will not make the output readable for a script."
+  },
+  {
+   "id": "t2",
+   "h": "What comes out: findings a script can read",
+   "body": "By default `claude -p` prints plain text. Two flags change that, and they do different jobs.\n\n**`--output-format json`** wraps the run in JSON: the answer, the session ID, the cost. The answer sits in the field `result`, and it is still free text. When we ran a review with only this flag, `result` held a page of explanations and code examples, with nothing a script could rely on.\n\n**`--json-schema`** sets the shape of the answer itself. A **JSON Schema** describes which fields must be there and what type each one has. For a review:\n\n```\n{\"type\": \"object\",\n \"properties\": {\"findings\": {\"type\": \"array\", \"items\": {\n   \"type\": \"object\",\n   \"properties\": {\"file\":  {\"type\": \"string\"},\n                  \"line\":  {\"type\": \"integer\"},\n                  \"issue\": {\"type\": \"string\"}},\n   \"required\": [\"file\", \"line\", \"issue\"]}}},\n \"required\": [\"findings\"]}\n```\n\nUse the two together. The findings then arrive in the field `structured_output`, as a list that your script can go through one by one.\n\nKnow the limits:\n\n- The schema fixes the **shape**, not the truth. A finding can have a file and a line and still be wrong.\n- A run can end without valid output. Then `structured_output` is missing, so check that it is there before you use it.\n- These flags do not post anything. Your script takes the list and creates the comments. In GitHub Actions, Claude's own action can post inline comments, if you allow its comment tool."
+  },
+  {
+   "id": "t3",
+   "h": "What it knows: project context",
+   "body": "A fresh run knows nothing about your team. Without context it judges your code by general good practice, and that brings comments nobody wanted.\n\n`claude -p` loads the project's `CLAUDE.md`, as an interactive session does. So lasting review context goes there: what to report, your testing standards, what makes a test worth having, which fixtures (ready-made test data and helpers) exist, which odd patterns are deliberate. The file is in the repository, so developers and the pipeline work from the same text.\n\nAn instruction for this one job, such as \"look only for accessibility problems\", goes in the prompt or in `--append-system-prompt`. It belongs to that run, not to the project.\n\nTwo more things are worth handing over:\n\n- **Earlier findings.** Each run starts fresh and does not know what was said before. After the next push it can find the same problems and comment on them again. Put the earlier findings in the prompt, and ask for only those that are new or still not fixed.\n- **Existing tests.** If you ask for test ideas, include the test files. Otherwise Claude may suggest cases you already have.\n\nOne trap is the flag `--bare`. It starts faster because it skips `CLAUDE.md`, skills, hooks, subagents, auto memory (notes that Claude saved itself) and the MCP servers you have configured. Permission rules in settings files still apply. A review that depends on your conventions has to run without it, or get them through a flag such as `--append-system-prompt-file`."
+  },
+  {
+   "id": "t4",
+   "h": "What it may touch: three flags that look alike",
+   "body": "A reviewer reads and reports. It has no reason to edit. Three flags have similar names and do three different things:\n\n- `--tools \"Read\"` sets **which built-in tools exist** in this run. There is no Edit, Write or Bash to call.\n- `--allowedTools \"Read\"` sets **which tools run without asking**. It takes nothing away. Edit still exists, and whether an edit goes through depends on your other permission settings.\n- `--disallowedTools \"Edit\"` **blocks** what you name and leaves the rest. A bare name removes the whole tool. A pattern such as `\"Bash(git push *)\"` blocks only the calls that match. It covers the usual way to write a command, not every way: `git -C . push` would get past this one.\n\nThe middle one catches people because its name sounds like a limit. In a `-p` run with default permissions it can even look like one: an edit that nobody approved is refused. But that refusal comes from the default permissions, not from the flag.\n\nWe tested this. We asked Claude to create a file, with `--allowedTools Read` and the permission mode `acceptEdits`, which approves edits. The file was created. With `--tools Read` and the same mode, Claude answered that it could not, and there was no file.\n\nSo ask: am I **removing** tools, **approving** them in advance, or **blocking** a few?\n\nTwo practical points. `--tools` covers built-in tools only. Tools from MCP servers (outside services connected to Claude Code) stay, unless you add `--disallowedTools \"mcp__*\"`. And a reviewer without Bash cannot run `git diff` itself, so pipe the diff in, as in the first section."
+  },
+  {
+   "id": "t5",
+   "h": "Who reviews: not the session that wrote the code",
+   "body": "It is tempting to save a step and let the session that wrote the code review it before it finishes. That works less well than it sounds.\n\nThat session still holds the reasoning that led to the code. Suppose it decided early on that a list can never be empty. When it looks at the loop again, it still believes that, so it is less likely to question it. Asking it to \"review critically\" leaves the belief in place.\n\nA separate run starts without that history. It sees the code and has to work out for itself whether the list can be empty. So make the review its own `claude -p` call, not a last request in the session that made the change. Continuing that session with `--continue` brings the old reasoning along and has the same weakness.\n\nKeep two kinds of context apart:\n\n- The reviewer **should** get the project's standards and the earlier findings. They tell it what matters here.\n- The reviewer should **not** get the author's train of thought. It passes on the same blind spots."
+  }
+ ],
+ "example": {
+  "situation": "A team with a mobile app wants a review on every pull request. Each comment should sit on the right line with a severity, follow the team's standards, and not come back after every push. The reviewer must not change anything. The first version runs `claude -p \"Review this pull request and be precise about line numbers\" --allowedTools \"Read\"`, with `--permission-mode acceptEdits` copied from another job. It prints paragraphs, sometimes leaves edited files behind, and repeats its old comments.",
+  "thinking": [
+   "Sort the complaints first. Paragraphs are about what comes out. Edited files are about what it may touch. Team standards and repeated comments are about what it knows.",
+   "Output: asking for precision still gives sentences. The script needs fields, so `--output-format json` with `--json-schema`, and file, line, severity and issue as required fields. `--output-format json` alone would only wrap the paragraphs.",
+   "Tools: `--allowedTools \"Read\"` approves reading and removes nothing. The copied `acceptEdits` mode approves edits. I want the edit tools gone, so `--tools \"Read\"`, and I drop the copied mode. Bash is gone as well, so the diff has to be piped in.",
+   "Standards: they apply to every review and to the developers too, so they go in the project's `CLAUDE.md`, and the job must not use `--bare`.",
+   "Repeats: a new run has no memory of the last one. I put the earlier findings in the prompt and ask for new or still unfixed ones only.",
+   "Posting: the script checks that `structured_output` is there, goes through the findings and creates one comment for each."
+  ],
+  "answer": "Pipe the diff into `claude -p` with `--output-format json`, `--json-schema` and `--tools \"Read\"`, keep the standards in the project's `CLAUDE.md`, and add the earlier findings to the prompt. The script does the posting. A stricter prompt alone would still produce text to pick apart, and \"do not edit files\" in the prompt would be a request and not a limit."
+ },
+ "contrast": {
+  "intro": "The three tool flags. For each one, ask what happens to the tools you do not name.",
+  "cols": [
+   "",
+   "`--tools`",
+   "`--allowedTools`",
+   "`--disallowedTools`"
+  ],
+  "rows": [
+   [
+    "The question it answers",
+    "Which built-in tools exist?",
+    "Which tools run without asking?",
+    "What is blocked?"
+   ],
+   [
+    "Tools you do not name",
+    "Gone, if they are built in",
+    "Still there, under your permission settings",
+    "Still there"
+   ],
+   [
+    "Tools from MCP servers",
+    "Not affected",
+    "Can be approved by name",
+    "Can be blocked, all of them with `mcp__*`"
+   ],
+   [
+    "Makes a review read-only?",
+    "Yes for built-in tools, with `\"Read\"`",
+    "No",
+    "Only if you name everything that can write"
+   ],
+   [
+    "Reach for it when",
+    "The job should have a few tools and no more",
+    "A tool the job needs is being refused",
+    "One thing should be blocked and the rest kept"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Post each finding as a comment on the right line",
+   "pick": "`--output-format json` with `--json-schema`",
+   "because": "A script needs the file and the line as separate fields."
+  },
+  {
+   "say": "The script breaks when Claude words its answer differently",
+   "pick": "Add `--json-schema`",
+   "because": "The JSON wrapper alone leaves the answer as free text."
+  },
+  {
+   "say": "The reviewer must not be able to change files",
+   "pick": "`--tools` with only reading tools",
+   "because": "It removes the others. `--allowedTools` would leave them in place."
+  },
+  {
+   "say": "The job is refused when it tries to run `npm test`",
+   "pick": "`--allowedTools \"Bash(npm test)\"`",
+   "because": "The tool exists, and it needs approval in advance."
+  },
+  {
+   "say": "It may do anything except push",
+   "pick": "`--disallowedTools \"Bash(git push *)\"`",
+   "because": "One thing is blocked, and the rest keeps its normal permissions."
+  },
+  {
+   "say": "The comments ignore our testing standards",
+   "pick": "The project's `CLAUDE.md`",
+   "because": "A run in the pipeline loads it, so the standards reach every review."
+  },
+  {
+   "say": "The same comments come back after each push",
+   "pick": "Give the run its earlier findings and ask for new or unfixed ones",
+   "because": "Each run starts fresh and cannot know what was already said."
+  },
+  {
+   "say": "The session that wrote the code also reviews it",
+   "pick": "A separate run for the review",
+   "because": "A new run does not carry the reasoning that produced the mistake."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "`--output-format json` with `--json-schema` enforces structured output in CI.",
+   "docs": "The same pair, with one gap: if a run ends without valid output, the `structured_output` field is missing.",
+   "exam": "Choose the pair when a script has to read the findings. In real code, also check that the field is there."
+  },
+  {
+   "guide": "`CLAUDE.md` is how Claude Code gets project context in CI.",
+   "docs": "True for `claude -p`. With `--bare`, `CLAUDE.md` is not loaded. The docs recommend `--bare` for scripts that do not need hooks and plan to make it the default for `-p`.",
+   "exam": "Choose `CLAUDE.md` for project context in a pipeline, unless the question says the job runs with `--bare`."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Headless: get structured output",
+   "url": "https://code.claude.com/docs/en/headless#get-structured-output"
+  },
+  {
+   "label": "Headless: start faster with bare mode",
+   "url": "https://code.claude.com/docs/en/headless#start-faster-with-bare-mode"
+  },
+  {
+   "label": "CLI reference: flags",
+   "url": "https://code.claude.com/docs/en/cli-reference#cli-flags"
+  },
+  {
+   "label": "Permissions: manage permissions",
+   "url": "https://code.claude.com/docs/en/permissions#manage-permissions"
+  },
+  {
+   "label": "GitHub Actions: define project standards in CLAUDE.md",
+   "url": "https://code.claude.com/docs/en/github-actions#define-project-standards-in-claude-md"
+  },
+  {
+   "label": "GitHub Actions: run a skill",
+   "url": "https://code.claude.com/docs/en/github-actions#run-a-skill"
+  }
+ ]
+}

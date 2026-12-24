@@ -1,0 +1,308 @@
+{
+ "obj": "ci-cli",
+ "questions": [
+  {
+   "id": "dp-ci-cli-01",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t3",
+   "lines": [
+    "3.6-k1",
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "A job looks into failed builds in 45 repositories and prints the likely cause. The repositories use different languages and build tools. For weeks the team kept a list of the commands it may use. Still, every second run was refused one that nobody had thought of, and found no cause, so the team has given up on a complete list. The job runs on the company's shared build server, which can also reach the live systems. Nobody is there to answer questions. Which permission mode fits?",
+   "options": [
+    {
+     "text": "`dontAsk` with its commands listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job whose commands are known. Here they differ each time, so whatever nobody thought of would be refused."
+    },
+    {
+     "text": "`auto` with no commands listed",
+     "correct": true,
+     "trap": null,
+     "rationale": "Nobody can list the commands in advance. In this mode a second model checks most actions and decides, so there is still a check on a server that reaches live systems."
+    },
+    {
+     "text": "`bypassPermissions` with nothing listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits an isolated machine that is thrown away afterwards. This server can reach live systems, and nearly nothing would be checked."
+    },
+    {
+     "text": "`acceptEdits` with its commands listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that changes files and needs a few known commands. This one only prints a cause, and its commands are not known."
+    }
+   ],
+   "takeaway": "If you cannot list what a job needs, use `auto`. Skip the checks only on a throwaway machine.",
+   "src": [
+    "https://code.claude.com/docs/en/permission-modes#available-modes",
+    "https://code.claude.com/docs/en/headless#auto-approve-tools"
+   ]
+  },
+  {
+   "id": "dp-ci-cli-02",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t4",
+   "lines": [
+    "3.6-k1"
+   ],
+   "type": "single",
+   "prompt": "A law firm runs a weekly job that compares contract templates. Some runs finish after 6 rounds and others need 70, and both are fine. The job also starts subagents. The finance team has one request: a single run should not cost much more than five dollars. What should be set?",
+   "options": [
+    {
+     "text": "`--max-turns` on the command",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a run goes in circles. Here 70 rounds can be normal, and the number of rounds says little about the cost."
+    },
+    {
+     "text": "A timeout on the pipeline job",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when someone is waiting for the job. Time is not the worry here, and a short run can still be expensive."
+    },
+    {
+     "text": "`--max-budget-usd` on the command",
+     "correct": true,
+     "trap": null,
+     "rationale": "The worry is money. This stops the run when its estimated cost reaches the amount, and the work of subagents counts too."
+    },
+    {
+     "text": "A shorter list in `--allowedTools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when too many commands run without approval. It does not limit what a run spends."
+    }
+   ],
+   "takeaway": "Limit what you are worried about: rounds, money or time.",
+   "src": [
+    "https://code.claude.com/docs/en/cli-reference#cli-flags",
+    "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"
+   ]
+  },
+  {
+   "id": "dp-ci-cli-03",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t5",
+   "lines": [
+    "3.6-k2",
+    "3.6-s2"
+   ],
+   "type": "single",
+   "prompt": "For each change, a harbour company's job runs `claude -p` with the change and the test files, and asks which changed functions no test covers. A script then opens a ticket for each function. Claude names the right functions, but on some days in a list and on others in a paragraph, and then tickets are missing. What should the team change?",
+   "options": [
+    {
+     "text": "Use `--output-format json` and a schema",
+     "correct": true,
+     "trap": null,
+     "rationale": "The answers are right, but the script depends on how they are worded. A schema fixes the fields, so the script finds each function in the same place."
+    },
+    {
+     "text": "Start Claude with the `-p` flag",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that hangs because Claude waits for input. This one already runs with `-p` and finishes."
+    },
+    {
+     "text": "Give the run the existing test files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that suggests tests the team already has. This run gets the test files, and it names the right functions."
+    },
+    {
+     "text": "Write the standards in `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude does not know what the team expects. Here its judgment is right, and only the form of the answer changes."
+    }
+   ],
+   "takeaway": "If a script reads the answer, fix its fields with `--json-schema`.",
+   "src": [
+    "https://code.claude.com/docs/en/headless#get-structured-output"
+   ]
+  },
+  {
+   "id": "dp-ci-cli-04",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t1",
+   "lines": [
+    "3.6-s1",
+    "3.6-k1",
+    "3.6-k3"
+   ],
+   "type": "multi",
+   "prompt": "On a seed bank's server, a script runs `claude \"Update germination.md from today's CSV files\"`. It hangs, so someone adds `-p` and changes nothing else. All the files are in the project folder, and the project's `CLAUDE.md` describes the layout of the table. No permission settings exist anywhere, so the run uses the default mode. The team also wants a run that goes in circles to be stopped. Which two things does the job still lack? Select TWO.",
+   "options": [
+    {
+     "text": "The layout rules in `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would be missing if the job ran with `--bare`. An ordinary `-p` run loads the project's `CLAUDE.md`."
+    },
+    {
+     "text": "A cap on its rounds or spending",
+     "correct": true,
+     "trap": null,
+     "rationale": "By default there is no limit on either, and `-p` does not add one. If the run goes in circles, nobody is there to stop it."
+    },
+    {
+     "text": "A way to exit when it is finished",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This was missing before. With `-p`, Claude works on the prompt, prints the result and exits."
+    },
+    {
+     "text": "Approval to change the table file",
+     "correct": true,
+     "trap": null,
+     "rationale": "`-p` approves nothing. In the default mode an edit needs approval, and with nobody to ask it is denied."
+    },
+    {
+     "text": "Permission to read the CSV files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would be missing if a deny rule covered them. Reading files in the project runs without approval."
+    }
+   ],
+   "takeaway": "`-p` removes the conversation. It does not approve tool calls, and it does not set limits.",
+   "src": [
+    "https://code.claude.com/docs/en/headless#basic-usage",
+    "https://code.claude.com/docs/en/headless#auto-approve-tools",
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  },
+  {
+   "id": "dp-ci-cli-05",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t3",
+   "lines": [
+    "3.6-k1",
+    "3.6-s1"
+   ],
+   "type": "single",
+   "prompt": "Every night a tax office's job compares form templates with the published rates and prints the differences. It reads files and runs one script, `./check-rates.sh`. A later pipeline step saves what was printed. The server also holds signing keys, so anything beyond this should be turned down. Nobody is there to answer questions. Which permission mode fits?",
+   "options": [
+    {
+     "text": "`bypassPermissions` with nothing listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a sealed machine that is thrown away afterwards. This server holds signing keys, and nearly everything would run."
+    },
+    {
+     "text": "`acceptEdits` with its commands listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that is meant to change files. This one only prints, and file edits would be approved without any need."
+    },
+    {
+     "text": "`auto` with no commands listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the commands are not known in advance. Here there is exactly one, so there is no need to let a second model decide about others."
+    },
+    {
+     "text": "`dontAsk` with its commands listed",
+     "correct": true,
+     "trap": null,
+     "rationale": "Everything the job needs can be listed. Reading works, the script is approved, and any other call that would need approval is refused."
+    }
+   ],
+   "takeaway": "If you can list all a job needs, use `dontAsk` and list it. Everything else is refused.",
+   "src": [
+    "https://code.claude.com/docs/en/permission-modes#available-modes",
+    "https://code.claude.com/docs/en/headless#auto-approve-tools"
+   ]
+  },
+  {
+   "id": "dp-ci-cli-06",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t1",
+   "lines": [
+    "3.6-s4"
+   ],
+   "type": "single",
+   "prompt": "A museum's job pipes each changed source file into `claude -p` and prints ideas for new tests, which a developer reads. The run gets nothing else and has no tools. The ideas are well worded and follow the testing standards in `CLAUDE.md`. But for about half of them, the developer finds that such a test was written long ago. What should the team change?",
+   "options": [
+    {
+     "text": "Use `--output-format json` and a schema",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script has to read the ideas. Here a developer reads them, and they are clear."
+    },
+    {
+     "text": "Start Claude with the `-p` flag",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that waits for input. This one already runs with `-p` and prints its ideas."
+    },
+    {
+     "text": "Write the standards in `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the ideas miss what the team expects of a test. Here the standards are in place, and the ideas follow them."
+    },
+    {
+     "text": "Give the run the existing test files",
+     "correct": true,
+     "trap": null,
+     "rationale": "The run sees only the changed file, so it cannot know which cases are covered. With the test files in its context, it can leave those out."
+    }
+   ],
+   "takeaway": "Ask for new tests only with the existing ones in context.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-ci-cli-07",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t1",
+   "lines": [
+    "3.6-k3",
+    "3.6-s5"
+   ],
+   "type": "single",
+   "prompt": "A hearing aid maker wants every volume step tested at the lowest and the highest battery level. A wiki page explains this, and developers who paste the page into a session get the right tests. The pipeline job runs `claude -p` with the change and all test files, and its new tests leave the battery levels out. The team wants the job and every session to know this without any pasting. What should it change?",
+   "options": [
+    {
+     "text": "Give the run the existing test files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that suggests tests the team already has. This run gets all test files, and what it lacks is on a wiki page."
+    },
+    {
+     "text": "Write the standards in `CLAUDE.md`",
+     "correct": true,
+     "trap": null,
+     "rationale": "Claude does not know a lasting standard of the project. Both the job and the developers' sessions load the project's `CLAUDE.md`."
+    },
+    {
+     "text": "Use `--output-format json` and a schema",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script cannot read the answer. Tests in neat fields would still leave the battery levels out."
+    },
+    {
+     "text": "Start Claude with the `-p` flag",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that waits for input. This one already runs with `-p`, and the flag does not tell Claude about the standard."
+    }
+   ],
+   "takeaway": "Lasting standards go in the project's `CLAUDE.md`, where the pipeline and every developer get them.",
+   "src": [
+    "https://code.claude.com/docs/en/github-actions#define-project-standards-in-claude-md",
+    "https://code.claude.com/docs/en/memory#how-claude-md-files-load"
+   ]
+  }
+ ]
+}

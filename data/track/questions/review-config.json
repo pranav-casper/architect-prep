@@ -1,0 +1,424 @@
+{
+ "obj": "review-config",
+ "questions": [
+  {
+   "id": "dp-review-config-01",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t4",
+   "lines": [
+    "3.6-k1"
+   ],
+   "type": "single",
+   "prompt": "A map company runs `claude -p` on every pull request, with the diff piped in. The reviewer only has to read files, yet twice last week it left edited files behind. The run has no connections to outside services. Nobody wants to keep track of every tool that is able to write. What should the team add?",
+   "options": [
+    {
+     "text": "A short list of tools in `--allowedTools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a tool the job needs is being refused. It approves the tools you list and leaves the editing tools in place."
+    },
+    {
+     "text": "A short list of tools in `--disallowedTools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one known thing must not happen. Here the team would have to name every tool that can write, and it does not want to."
+    },
+    {
+     "text": "A short list of tools in `--tools`",
+     "correct": true,
+     "trap": null,
+     "rationale": "It sets which built-in tools exist in the run. With only `Read` on the list there is nothing left to edit with, and nobody has to know the names of the others."
+    },
+    {
+     "text": "A sentence on tools in the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a preference about how to work. The reviewer could still edit, because a sentence in the prompt removes nothing."
+    }
+   ],
+   "takeaway": "If a job should have a few tools and no more, name those few in `--tools`.",
+   "src": [
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  },
+  {
+   "id": "dp-review-config-02",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t3",
+   "lines": [
+    "3.6-k3"
+   ],
+   "type": "single",
+   "prompt": "A bank's app writes each transfer to two databases on purpose, until a migration ends next year. Every review reports this as a mistake. Developers hear the same complaint from Claude when they work on their own computers. What should the team do?",
+   "options": [
+    {
+     "text": "Change what this run is told in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits something that matters for one job only. Developers' own sessions would go on complaining about the second write."
+    },
+    {
+     "text": "Change what every run reads in `CLAUDE.md`",
+     "correct": true,
+     "trap": null,
+     "rationale": "It is a lasting fact about the project that both the reviews and the developers' sessions lack. They all load the project's `CLAUDE.md`."
+    },
+    {
+     "text": "Change what the run can use with `--tools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a reviewer does something it should not do. Here it only lacks a fact."
+    },
+    {
+     "text": "Change what comes back with `--json-schema`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script cannot use the answer. The same wrong finding would then arrive in neat fields."
+    }
+   ],
+   "takeaway": "A lasting fact that every review and every developer needs belongs in the project's `CLAUDE.md`.",
+   "src": [
+    "https://code.claude.com/docs/en/github-actions#define-project-standards-in-claude-md",
+    "https://code.claude.com/docs/en/memory#how-claude-md-files-load"
+   ]
+  },
+  {
+   "id": "dp-review-config-03",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t2",
+   "lines": [
+    "3.6-k2",
+    "3.6-s2"
+   ],
+   "type": "single",
+   "prompt": "A ticket shop's script puts each review comment next to the code it is about. The run's output is already JSON, and the script reads the session ID and the cost from it without trouble. For the file and the line it has to search through paragraphs, and about one comment in five ends up in the wrong place. Which output should the job use?",
+   "options": [
+    {
+     "text": "`--output-format json` and a schema",
+     "correct": true,
+     "trap": null,
+     "rationale": "`--json-schema` sets the shape of the answer itself. With file and line as required fields, the script no longer has to search through sentences."
+    },
+    {
+     "text": "A request for JSON in the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a person reads the answer and JSON is only handy. The shape is then a request, and the script needs one it can rely on."
+    },
+    {
+     "text": "Plain text, the default one",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a person reads the review. A script would have even less to work with than now."
+    },
+    {
+     "text": "`--output-format json` alone",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script needs the session ID or the cost. The job already has that, and the review inside it is still free text."
+    }
+   ],
+   "takeaway": "`--output-format json` wraps the run. The schema shapes the answer.",
+   "src": [
+    "https://code.claude.com/docs/en/headless#get-structured-output",
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  },
+  {
+   "id": "dp-review-config-04",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t3",
+   "lines": [
+    "3.6-k3"
+   ],
+   "type": "single",
+   "prompt": "A shop is about to accept a second currency. Until the launch in four weeks, an extra review job should look only for places where the old currency symbol is written into the code. The main review job and the developers' own sessions should go on as they are. How should the team set up the extra job?",
+   "options": [
+    {
+     "text": "Change what the run can use with `--tools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a job should lose the ability to do something. It does not tell Claude what to look for."
+    },
+    {
+     "text": "Change what comes back with `--json-schema`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script has to read the findings. It would shape them, but Claude would still report every kind of problem."
+    },
+    {
+     "text": "Change what every run reads in `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits facts that should reach every review. Here the main job and the developers' sessions would be narrowed as well."
+    },
+    {
+     "text": "Change what this run is told in its prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "The instruction is for one job and for four weeks. In that job's prompt it affects nothing else and disappears with the job."
+    }
+   ],
+   "takeaway": "An instruction for one job goes in that job's prompt.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#how-claude-md-files-load",
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  },
+  {
+   "id": "dp-review-config-05",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t5",
+   "lines": [
+    "3.6-k4"
+   ],
+   "type": "single",
+   "prompt": "A Claude session rewrote the fare calculator of a tram company. It was then asked to check its own work and found nothing. A week later the calculator crashed on a fare of zero. The session's notes from the start of the work say that a fare is never zero. Who should review such changes from now on?",
+   "options": [
+    {
+     "text": "The same session with a stricter prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a request to finish something the session left out. For a review, it would still believe that a fare is never zero."
+    },
+    {
+     "text": "A separate run with the change and notes",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a second run has to continue the unfinished work. For a review, the notes pass on the same wrong belief."
+    },
+    {
+     "text": "The same session with a findings schema",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script has to read what the session reports. It changes the shape of the findings, not what the session sees."
+    },
+    {
+     "text": "A separate run with only the change",
+     "correct": true,
+     "trap": null,
+     "rationale": "A new run starts without the belief that a fare is never zero. It has to work out from the code whether zero can occur."
+    }
+   ],
+   "takeaway": "Let a run that does not know the author's reasoning do the review.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-review-config-06",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t4",
+   "lines": [
+    "3.6-k1"
+   ],
+   "type": "single",
+   "prompt": "A shipping firm's review job reads code, runs several analysis commands and looks things up in a few connected services. What it uses changes almost every month, and that is fine. There is one exception. It must not use the built-in `WebFetch` tool, because the addresses it opens end up in a public log. What should the team add?",
+   "options": [
+    {
+     "text": "A sentence on tools in the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when using the tool now and then would do no harm. Here a single use puts an address in a public log."
+    },
+    {
+     "text": "A short list of tools in `--disallowedTools`",
+     "correct": true,
+     "trap": null,
+     "rationale": "One tool has to go and everything else should stay as it is. Naming `WebFetch` here removes it and leaves the changing rest alone."
+    },
+    {
+     "text": "A short list of tools in `--tools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a job that needs a few fixed tools. Here the list would have to be changed almost every month."
+    },
+    {
+     "text": "A short list of tools in `--allowedTools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a tool is being refused and should run. It takes nothing away, so `WebFetch` would still be there."
+    }
+   ],
+   "takeaway": "If one thing must not happen and the rest is fine, block that one thing with `--disallowedTools`.",
+   "src": [
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  },
+  {
+   "id": "dp-review-config-07",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t1",
+   "lines": [
+    "3.6-k3",
+    "3.6-s5"
+   ],
+   "type": "multi",
+   "prompt": "A printing company has two complaints about its review job, which gets the diff piped in. First, it keeps asking for a fake database in tests, although the company tests against a real one, and developers get the same advice in their own sessions. Second, it reformatted 30 files last night, although it only has to read. Which two changes address these complaints? Select TWO.",
+   "options": [
+    {
+     "text": "Change what the run can use with `--tools`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The second complaint is about what the run may touch. With only a reading tool on the list, it has nothing to reformat files with."
+    },
+    {
+     "text": "Change what this run is told in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits an instruction for one job. The advice about tests also reaches developers' sessions, which never see this prompt."
+    },
+    {
+     "text": "Change what runs unasked with `--allowedTools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a tool the job needs is refused. It approves tools and would not take the editing tools away."
+    },
+    {
+     "text": "Change what every run reads in `CLAUDE.md`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The first complaint is about something Claude does not know, in the job and on developers' computers. Both read the project's `CLAUDE.md`."
+    },
+    {
+     "text": "Change what comes back with `--json-schema`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script cannot use the findings. Neither complaint is about the form of the answer."
+    }
+   ],
+   "takeaway": "Sort each complaint first: what the run knows, what it may touch, or what comes out.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#how-claude-md-files-load",
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  },
+  {
+   "id": "dp-review-config-08",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t2",
+   "lines": [
+    "3.6-k2"
+   ],
+   "type": "single",
+   "prompt": "An insurance company mails each review as ordinary text to the author of the change. For a monthly report, a script also has to record the session ID and the cost of every run. Nothing else is done with the output automatically. Which output should the job use?",
+   "options": [
+    {
+     "text": "A request for JSON in the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a person who wants to copy the answer somewhere as JSON. The run's cost and session ID would not be in it."
+    },
+    {
+     "text": "`--output-format json` alone",
+     "correct": true,
+     "trap": null,
+     "rationale": "It wraps the run in JSON with the session ID and the cost, and the review stays ordinary text in `result`. That covers both needs."
+    },
+    {
+     "text": "`--output-format json` and a schema",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script has to go through the findings one by one. Here a person reads them, and separate fields would only make that harder."
+    },
+    {
+     "text": "Plain text, the default one",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits if only the author needed the output. The script would find no session ID and no cost in it."
+    }
+   ],
+   "takeaway": "Use a schema when a script reads the findings. For the run's own data, the JSON wrapper is enough.",
+   "src": [
+    "https://code.claude.com/docs/en/headless#get-structured-output",
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  },
+  {
+   "id": "dp-review-config-09",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t3",
+   "lines": [
+    "3.6-s3"
+   ],
+   "type": "single",
+   "prompt": "Each push to a pull request starts a new review run. By the fourth push, authors see the same comment up to four times, although they are already working on it. The team keeps the findings of every run in a file next to the pull request. What should it change?",
+   "options": [
+    {
+     "text": "Change what comes back with `--json-schema`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a script cannot tell the findings apart. Here they are clear, but each run finds them anew."
+    },
+    {
+     "text": "Change what every run reads in `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits facts that hold for the whole project. These findings belong to one pull request and change with every push."
+    },
+    {
+     "text": "Change what this run is told in its prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "A new run does not know what was said before. With the saved findings in its prompt, it can be asked to report only what is new or still open."
+    },
+    {
+     "text": "Change what the run can use with `--tools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the run does something it should not do. Reading and commenting are what it is for."
+    }
+   ],
+   "takeaway": "Give each new run the earlier findings, and ask for new or still open ones only.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-review-config-10",
+   "domain": 3,
+   "ts": "3.6",
+   "t": "t4",
+   "lines": [
+    "3.6-k1"
+   ],
+   "type": "single",
+   "prompt": "A bakery chain's review job already runs with `Read` as its only built-in tool. It still sent three messages to a team chat, through a chat server that is connected in the repository. More servers will be connected soon, and this job should not be able to use any of them. What should the team add?",
+   "options": [
+    {
+     "text": "A short list of tools in `--disallowedTools`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The setting that limits built-in tools does not touch tools from connected servers. A pattern such as `mcp__*` here removes all of them, including those of future servers."
+    },
+    {
+     "text": "A sentence on tools in the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a message now and then would be acceptable. The chat tool would still be there to use."
+    },
+    {
+     "text": "A short list of tools in `--allowedTools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a server's tool is needed and is being refused. It approves tools and removes none."
+    },
+    {
+     "text": "A short list of tools in `--tools`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits built-in tools, and that limit is already in place. It has no effect on tools from connected servers."
+    }
+   ],
+   "takeaway": "`--tools` covers built-in tools only. Block the tools of connected servers with `--disallowedTools`.",
+   "src": [
+    "https://code.claude.com/docs/en/cli-reference#cli-flags"
+   ]
+  }
+ ]
+}

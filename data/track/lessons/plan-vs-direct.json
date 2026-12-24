@@ -1,0 +1,161 @@
+{
+ "id": "plan-vs-direct",
+ "group": "planning",
+ "title": "Plan first, or start editing?",
+ "ts": [
+  "3.4"
+ ],
+ "depth": "deep",
+ "minutes": 9,
+ "why": "You ask Claude to move an app from one date library to another. It starts editing at once. Forty files later you find out that the two libraries treat time zones differently, so the whole approach has to change. Each edit was fine. They were made before anyone had chosen a direction.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "What direct execution assumes",
+   "body": "**Direct execution** means you give Claude a task and it starts making the change. The exam guide uses this name. It is not a setting in Claude Code, only a way to say \"no separate planning stage\".\n\nClaude still reads files before it edits, and it can still correct itself along the way. Depending on your permission mode, it may also ask you before each edit. What is missing is a moment where the whole approach is laid out and you can say no to it before the first edit.\n\nSo direct execution assumes the approach is already known. Take an error message that names the line, on a value that can be empty. The fix is a check on that line. There is nothing to choose between, and a plan would repeat your request back to you."
+  },
+  {
+   "id": "t2",
+   "h": "What plan mode changes",
+   "body": "**Plan mode** is a permission mode: a setting that decides what Claude may do without asking you. You can start in it with `claude --permission-mode plan`. Then, in order:\n\n1. Claude reads files and runs shell commands to explore.\n2. It writes a plan: what it will change and how.\n3. It shows you the plan and asks how to proceed. You can approve it, or keep planning and say what to change.\n4. Approving **ends** plan mode. Claude starts editing.\n\nWhile Claude plans, edits through its file tools are usually blocked until you approve. That is a pause for a decision, not a lock on your files. A shell command that runs during planning can still change a file. And in a terminal session where bypass permissions is available, even a file edit can go through. Use plan mode to agree on an approach.\n\nTo keep Claude's edit tools out of a folder for good, add a **permission rule** that denies edits there. It still applies after you approve a plan. It has a limit too: a script that Claude runs can still write to the folder itself. To limit what shell commands can reach, the docs point to the sandbox.\n\nWhen we asked for a one-line comment in plan mode, Claude saved a plan and left the file as it was. After we approved and continued the same conversation in a mode that allows edits, it made the change without being told again what the change was. The plan was still in the conversation."
+  },
+  {
+   "id": "t3",
+   "h": "What makes a task need a plan",
+   "body": "A wrong approach is cheap to fix while it is a paragraph in a plan. It is expensive to fix once it is spread over many files. Planning costs time and tokens at the start, so it pays off when a wrong start is likely or costly. For a small, clear change it buys very little. In two small runs of ours, a one-line edit cost about 17 and 25 times as much in plan mode as it did directly. Do not read that as a general ratio. We had Haiku selected, and with Haiku selected Claude Code plans with Sonnet, a larger model. With another model the gap can be very different.\n\nLook for three signs that a plan is worth it:\n\n- **Several valid approaches.** Two designs would both work, and they lead to different edits. Someone has to choose.\n- **Many files.** A mistake in the approach is repeated in every file it touches.\n- **A decision that is costly to reverse.** Examples are where one service ends and the next begins, or which library everything else will call.\n\nThere is no official number of files where planning starts. The guide's examples are a migration that touches 45 or more files on one side, and a one-file bug fix on the other.\n\nIn the exam, ask: **\"Do I already know what the right change is?\"** If yes, go direct. If the honest answer is \"that depends on what is in the code\" or \"there are two good ways\", plan first.\n\nJudge by what the task already tells you. If the request itself describes many modules and an open design choice, the complexity is known now. Starting to edit and planning \"if it gets complicated\" means the plan arrives after the edits it was meant to guide."
+  },
+  {
+   "id": "t4",
+   "h": "Where the Explore subagent fits",
+   "body": "Before you can plan, you have to find things out. That can cause a different problem. If Claude reads 80 files to learn how logins work, those 80 files fill the conversation, and there is less room for the work itself.\n\nA **subagent** is a separate Claude with its own context, which is the text it can see at one time. **Explore** is a subagent built into Claude Code for searching and understanding code. It does the reading in its own context, and only its findings come back. It has no Edit or Write tool.\n\nPlan mode and Explore are easy to mix up because both come before the edits. They solve different problems:\n\n- \"We might build the wrong thing.\" That needs a decision before editing: **plan mode**.\n- \"The searching is drowning out the task.\" That needs the searching done elsewhere: **Explore**.\n\nExplore does not ask you to approve anything. Plan mode does not, by itself, move the reading out of your conversation. A big task often needs both.\n\nOne catch: Explore starts without your CLAUDE.md files. If a project rule matters for the search, such as \"ignore the `vendor/` folder\", it has to be in the request that Explore gets."
+  },
+  {
+   "id": "t5",
+   "h": "Multi-phase work: a mode for each phase",
+   "body": "Large tasks are rarely all planning or all doing. A common order is:\n\n1. **Discover.** Explore does the wide search and returns what matters.\n2. **Design.** In plan mode, Claude turns the findings into an approach. You correct it.\n3. **Implement.** You approve, and Claude carries out the plan with direct execution.\n\nStep 3 is direct on purpose. The plan answered the open questions, so the work is now well understood, which is what direct execution needs. Planning again for each file would ask a question that already has an answer. Explore is not built for this step, because it has no Edit or Write tool.\n\nChoose the mode for the **phase**, not for the whole project. And keep planning, implementing and testing in the main conversation, because each one builds on the one before. Only the noisy discovery is worth sending away."
+  }
+ ],
+ "example": {
+  "situation": "An online shop stores prices as decimal numbers, and small rounding errors are showing up on invoices. The team wants exact amounts. Prices are read and written in about 30 files, and two designs would work: store whole cents, or use a decimal type. The last time someone asked Claude to find every place that uses a price, the search results nearly filled the conversation.",
+  "thinking": [
+   "Do I already know what the right change is? No. There are two valid designs, and each one leads to different edits in 30 files.",
+   "Is it costly to reverse? Yes. Stored prices and every file that reads them would have to change again. So the design comes before the edits, and that is plan mode.",
+   "Is there a second problem? Yes. The search output fills the conversation. Plan mode does not fix that. The Explore subagent does.",
+   "What happens after the plan is approved? The questions are answered, so the edits are direct execution.",
+   "Tempting: go direct, but with very detailed instructions. That means writing the design before anyone has looked at how the 30 files use prices.",
+   "Tempting: start with one file and plan later if it gets hard. The request already says it is hard, and the first file would silently pick one of the two designs."
+  ],
+  "answer": "Work in phases. Let Explore find where prices are used, settle on cents or a decimal type in plan mode, then carry out the approved plan with direct execution. Explore alone would keep the conversation clean, but nobody would have agreed on a design before the edits began."
+ },
+ "contrast": {
+  "intro": "Ask two questions: is the right change already known, and is the searching getting in the way?",
+  "cols": [
+   "",
+   "Direct execution",
+   "Plan mode",
+   "Explore subagent",
+   "Multi-phase work"
+  ],
+  "rows": [
+   [
+    "What it is",
+    "Working without a planning stage",
+    "A permission mode",
+    "A separate Claude for searching code",
+    "Discovery, then a plan, then edits"
+   ],
+   [
+    "Problem it solves",
+    "None to solve: the change is clear",
+    "Choosing a direction before editing",
+    "Search output filling the conversation",
+    "A task that has all of these problems"
+   ],
+   [
+    "Do you approve an approach first?",
+    "No",
+    "Yes",
+    "No",
+    "Yes, in the planning phase"
+   ],
+   [
+    "Main cost",
+    "Rework, if the direction was wrong",
+    "Time and tokens before the first edit",
+    "It starts without your conversation or CLAUDE.md",
+    "More stages to run"
+   ],
+   [
+    "Reach for it when",
+    "One clear change, small scope",
+    "Several approaches, many files, hard to undo",
+    "Wide searching with a short answer",
+    "A migration you must understand, decide on and carry out"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "The error message points to one line in one file",
+   "pick": "Direct execution",
+   "because": "The change is already known, so there is nothing for a plan to decide."
+  },
+  {
+   "say": "Two integration approaches with different infrastructure needs",
+   "pick": "Plan mode",
+   "because": "There is more than one valid answer, and the choice is costly to undo."
+  },
+  {
+   "say": "A library change that touches dozens of files",
+   "pick": "Plan mode, then direct execution",
+   "because": "A wrong approach would be repeated in every file. Once the plan is approved, the edits are clear."
+  },
+  {
+   "say": "Discovery output is using up the context before the work starts",
+   "pick": "The Explore subagent",
+   "because": "The problem is noise, not approval. Explore returns findings and keeps the reading out."
+  },
+  {
+   "say": "An answer that says \"start directly and switch to plan mode if it becomes complex\"",
+   "pick": "Usually wrong when the task is already described as complex",
+   "because": "The complexity is known now. By the time of the switch, edits have already chosen a direction."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Plan mode enables safe codebase exploration and design before committing to changes.",
+   "docs": "Edits through Claude's file tools are usually blocked until you approve, but a shell command that runs during planning can change your files.",
+   "exam": "When a question wants exploration and design before edits, choose plan mode. Do not rely on it as a guarantee that no file can change. To keep Claude's edits out of a folder, choose a permission rule or a hook."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Permission modes: analyze before you edit with plan mode",
+   "url": "https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode"
+  },
+  {
+   "label": "Permission modes: review and approve a plan",
+   "url": "https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan"
+  },
+  {
+   "label": "Subagents: built-in subagents",
+   "url": "https://code.claude.com/docs/en/sub-agents#built-in-subagents"
+  },
+  {
+   "label": "Subagents: choose between subagents and main conversation",
+   "url": "https://code.claude.com/docs/en/sub-agents#choose-between-subagents-and-main-conversation"
+  },
+  {
+   "label": "Costs: work efficiently on complex tasks",
+   "url": "https://code.claude.com/docs/en/costs#work-efficiently-on-complex-tasks"
+  },
+  {
+   "label": "Model configuration: opusplan, and Haiku in plan mode",
+   "url": "https://code.claude.com/docs/en/model-config#opusplan-model-setting"
+  },
+  {
+   "label": "Permissions: what Read and Edit rules cover",
+   "url": "https://code.claude.com/docs/en/permissions#what-read-and-edit-rules-cover"
+  }
+ ]
+}

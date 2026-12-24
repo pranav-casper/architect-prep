@@ -1,0 +1,427 @@
+{
+ "obj": "plan-vs-direct",
+ "questions": [
+  {
+   "id": "dp-plan-vs-direct-01",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-s2",
+    "3.4-k2"
+   ],
+   "t": "t1",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A ferry booking site gives the child fare to passengers who are already 12, but the tariff says it ends on the twelfth birthday. The fare desk has traced this to one comparison in `fareBand()`, which should be `<` and not `<=`, and a test file already covers that function. The repository has about 1,800 files, and fares feed straight into payments. What should you do?",
+   "options": [
+    {
+     "text": "Have the Explore subagent search and report its findings",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when someone has to find where a rule lives. Here the fare desk has already found the line, so the size of the repository does not matter."
+    },
+    {
+     "text": "Have Claude make the edits directly in this conversation",
+     "correct": true,
+     "trap": null,
+     "rationale": "The function, the wrong operator and the right one are all named, and a test will confirm the fix. No decision is left for a plan to settle."
+    },
+    {
+     "text": "Use plan mode, and approve an approach before any edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the right change is still open. Payments make the fix important, but they do not add a second way to do it."
+    },
+    {
+     "text": "Use Explore for the search, then plan mode, then make edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the location and the design are both unknown. Here both are known, so two extra stages would only repeat the request."
+    }
+   ],
+   "takeaway": "When the change and its place are already known, edit directly, even in a large or important codebase."
+  },
+  {
+   "id": "dp-plan-vs-direct-02",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-k1",
+    "3.4-s1"
+   ],
+   "t": "t3",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A chain of twelve museums will print a permanent member number on plastic cards. The number could be a running count for each museum, or one random code that is unique across the chain, and the two need different code. Once the cards are out, a change would mean printing and mailing all of them again. All the code involved sits in four short files, and Claude has read them earlier in this session. What should you do next?",
+   "options": [
+    {
+     "text": "Have Claude make the edits directly in this conversation",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the change is settled. Only four files are involved, but the first edit would silently pick one of the two designs."
+    },
+    {
+     "text": "Use plan mode, and approve an approach before any edits",
+     "correct": true,
+     "trap": null,
+     "rationale": "Two designs would both work, they lead to different edits, and switching later is expensive. The choice should be agreed while it is still text."
+    },
+    {
+     "text": "Have the Explore subagent search and report its findings",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when relevant code still has to be found across a large repository. Here the four files are known and already read."
+    },
+    {
+     "text": "Use Explore for the search, then plan mode, then make edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when there is also a wide, noisy search to do first. Nothing is left to search for here, so only the decision remains."
+    }
+   ],
+   "takeaway": "A small number of files can still need a plan when there are two good designs and the choice is costly to undo."
+  },
+  {
+   "id": "dp-plan-vs-direct-03",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-k4",
+    "3.4-s3"
+   ],
+   "t": "t4",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#built-in-subagents"
+   ],
+   "type": "single",
+   "prompt": "You are halfway through a layout fix with Claude when the security officer asks for a list of every place where the app writes a customer's e-mail address to a log. The app uses several logging helpers, spread over a very large repository. The list goes into an audit form, and another team will decide next quarter what to change. You want to carry on with the layout fix in the same conversation. How should you get the list?",
+   "options": [
+    {
+     "text": "Use plan mode, and approve an approach before any edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you must agree on an approach before editing. No edit follows from this request, so there is nothing to approve."
+    },
+    {
+     "text": "Use Explore for the search, then plan mode, then make edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the search leads to a design and then to edits in the same task. Here the task ends with the list."
+    },
+    {
+     "text": "Have the Explore subagent search and report its findings",
+     "correct": true,
+     "trap": null,
+     "rationale": "The job is a wide search with a short answer. Explore does the reading in its own context, so the layout work keeps its room."
+    },
+    {
+     "text": "Have Claude make the edits directly in this conversation",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when code has to change now. The request is for a list, and any edits belong to another team next quarter."
+    }
+   ],
+   "takeaway": "When you need only the answer to a wide search, send the search to Explore and keep the reading out of your conversation."
+  },
+  {
+   "id": "dp-plan-vs-direct-04",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-s3",
+    "3.4-s4",
+    "3.4-k1"
+   ],
+   "t": "t5",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A news publisher has to move article photos out of its database and into object storage this quarter. It could copy everything in one weekend, or move each photo the first time someone requests it, and the two need different code. Nobody knows which parts of the site read or write photos, and the codebase is so large that tracing this would take up most of the conversation. How should you run the work?",
+   "options": [
+    {
+     "text": "Use Explore for the search, then plan mode, then make edits",
+     "correct": true,
+     "trap": null,
+     "rationale": "There are three needs in a row: a noisy search, a choice between two designs, and the edits. Each phase gets the way of working that suits it."
+    },
+    {
+     "text": "Have Claude make the edits directly in this conversation",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the approach and the places to change are known. Here neither is, so the first edits would be guesses."
+    },
+    {
+     "text": "Have the Explore subagent search and report its findings",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the list of places is all you need. Here someone also has to choose between two ways to move the photos, and then do it."
+    },
+    {
+     "text": "Use plan mode, and approve an approach before any edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the approach is open but the code is easy to survey. It does not by itself keep the tracing out of the conversation, and here the tracing would fill most of it."
+    }
+   ],
+   "takeaway": "When a task has a noisy search, an open choice and then edits, pick the way of working for each phase."
+  },
+  {
+   "id": "dp-plan-vs-direct-05",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-s4",
+    "3.4-k2"
+   ],
+   "t": "t5",
+   "src": [
+    "https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan",
+    "https://code.claude.com/docs/en/sub-agents#choose-between-subagents-and-main-conversation"
+   ],
+   "type": "single",
+   "prompt": "You and Claude compared two ways to support right-to-left languages in a design system. You approved a plan that names the chosen way, every component to change and the order. In the same conversation, the first five components now match the plan and pass their tests. Thirty listed components remain, and a colleague says that so many files call for more caution. How should you handle the rest?",
+   "options": [
+    {
+     "text": "Use plan mode, and approve an approach before any edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a component raises a question that the plan does not answer. None has, so a second plan would repeat the first one."
+    },
+    {
+     "text": "Have the Explore subagent search and report its findings",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you do not know which components are affected. The plan lists them all."
+    },
+    {
+     "text": "Use Explore for the search, then plan mode, then make edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This was the right order at the start of the project. The search and the design are finished, and only the edits are left."
+    },
+    {
+     "text": "Have Claude make the edits directly in this conversation",
+     "correct": true,
+     "trap": null,
+     "rationale": "The plan already answered what to change and how, and the first five components show that it holds. What remains is well understood work."
+    }
+   ],
+   "takeaway": "Once a plan is approved and holds up, carry out the rest directly. The number of files left does not reopen the decision."
+  },
+  {
+   "id": "dp-plan-vs-direct-06",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-k3",
+    "3.4-k1"
+   ],
+   "t": "t2",
+   "src": [
+    "https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan"
+   ],
+   "type": "single",
+   "prompt": "You are in plan mode, adding gift cards to a cinema chain's checkout. The plan that Claude shows you is detailed, names every file and leaves the `reports/` folder alone, as you asked. It also has the browser work out how much is left on a card. You know that the server has to do this, because the box office uses the same cards. What should you do?",
+   "options": [
+    {
+     "text": "Add a permission rule that blocks edits to the folder",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a folder must never be changed. The plan already leaves `reports/` alone, and the folder is not the problem."
+    },
+    {
+     "text": "Approve the plan as it is, and let Claude move on to the edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you agree with the approach. A detailed plan can still be wrong, and approving it starts the edits."
+    },
+    {
+     "text": "Keep planning, and tell Claude what to change in the plan",
+     "correct": true,
+     "trap": null,
+     "rationale": "The approach has one wrong decision, and it costs one sentence to correct now. After approval it would be spread over the checkout code."
+    },
+    {
+     "text": "Repeat the folder rule in the request that Explore gets",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a search ignored a folder rule. No search went wrong here. The plan puts a calculation in the wrong place."
+    }
+   ],
+   "takeaway": "If the plan has a wrong decision, correct it while it is still a plan. Approving it starts the edits."
+  },
+  {
+   "id": "dp-plan-vs-direct-07",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-k3"
+   ],
+   "t": "t2",
+   "src": [
+    "https://code.claude.com/docs/en/permissions#what-read-and-edit-rules-cover",
+    "https://code.claude.com/docs/en/permission-modes#review-and-approve-a-plan"
+   ],
+   "type": "single",
+   "prompt": "A pharmacy's repository has a `signed-labels/` folder with texts that a regulator approved word for word, so they must never change. The team always works in plan mode and relied on that to protect them. Last week, after a sound plan was approved, Claude also tidied the spacing in two of these files with its edit tool. Today's plan is on the screen, does not mention the folder, and looks right to you. What will keep the folder safe from such edits from now on?",
+   "options": [
+    {
+     "text": "Keep planning, and tell Claude what to change in the plan",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the approach needs correcting. A line in today's plan would guide this one task, but it would not block an edit, and it would not cover the next task."
+    },
+    {
+     "text": "Repeat the folder rule in the request that Explore gets",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Explore searches a folder that it should skip. The damage came from an edit, and Explore has no Edit tool."
+    },
+    {
+     "text": "Approve the plan as it is, and let Claude move on to the edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you only want today's work to go ahead. It leaves the folder as open to edits as it was last week."
+    },
+    {
+     "text": "Add a permission rule that blocks edits to the folder",
+     "correct": true,
+     "trap": null,
+     "rationale": "Plan mode is a pause for a decision, and it ends at approval. A rule that denies edits to the folder still applies afterward, and it covers the edit tool that changed the two files."
+    }
+   ],
+   "takeaway": "Plan mode helps you agree on an approach. To keep Claude's edit tools out of a folder, add a permission rule."
+  },
+  {
+   "id": "dp-plan-vs-direct-08",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-k4",
+    "3.4-s3"
+   ],
+   "t": "t4",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#built-in-subagents"
+   ],
+   "type": "single",
+   "prompt": "A project's CLAUDE.md says to skip the `generated/` folder, because its code is rebuilt for every release. In plan mode, you have Claude use Explore to list the callers of an old billing function. The report names 140 callers, and 120 of them are in `generated/`. The main conversation has followed the folder rule all week, and no plan has been written yet. What should you do?",
+   "options": [
+    {
+     "text": "Repeat the folder rule in the request that Explore gets",
+     "correct": true,
+     "trap": null,
+     "rationale": "Explore starts without the CLAUDE.md files, so it never saw the rule. A rule that matters for the search has to be in its request."
+    },
+    {
+     "text": "Approve the plan as it is, and let Claude move on to the edits",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a finished plan is right. The planning has not started, because its input is not usable yet."
+    },
+    {
+     "text": "Add a permission rule that blocks edits to the folder",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the folder must be protected from edits. The problem is that it was searched, not that it was changed."
+    },
+    {
+     "text": "Keep planning, and tell Claude what to change in the plan",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a plan exists and has a wrong decision in it. There is no plan yet, only a search report that is mostly noise."
+    }
+   ],
+   "takeaway": "Explore does not load CLAUDE.md. Put any project rule that matters for the search into the request it gets."
+  },
+  {
+   "id": "dp-plan-vs-direct-09",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-k1",
+    "3.4-s1"
+   ],
+   "t": "t3",
+   "src": "guide",
+   "type": "single",
+   "prompt": "An airline caterer wants its recipe system to keep a history of changes. Before the work starts, the team writes down four facts about the job and the code. Which fact is the strongest reason to use plan mode, and not some other measure?",
+   "options": [
+    {
+     "text": "The `audit-export/` folder must never be edited by Claude",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is a reason for a permission rule. Plan mode pauses for approval, but once a plan is approved it no longer holds back edits."
+    },
+    {
+     "text": "The first item on the job list is a typo in one named template",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is a reason to make that change directly. The fix and its place are known."
+    },
+    {
+     "text": "The history could sit in the recipe tables or in its own log",
+     "correct": true,
+     "trap": null,
+     "rationale": "Two workable designs lead to different edits, so someone has to choose before the first one. That is what plan mode is for."
+    },
+    {
+     "text": "A trial search for recipe updates printed hundreds of files",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is a reason to use Explore, which keeps the search output out of the conversation. Plan mode does not do that by itself."
+    }
+   ],
+   "takeaway": "Match the measure to the problem: an open design choice needs a plan, a noisy search needs Explore, a ban needs a permission rule."
+  },
+  {
+   "id": "dp-plan-vs-direct-10",
+   "domain": 3,
+   "ts": "3.4",
+   "lines": [
+    "3.4-s3",
+    "3.4-s4",
+    "3.4-k4"
+   ],
+   "t": "t5",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#built-in-subagents",
+    "https://code.claude.com/docs/en/sub-agents#choose-between-subagents-and-main-conversation"
+   ],
+   "type": "multi",
+   "prompt": "A payroll company is replacing its home-made PDF writer with a library. An architecture review has already chosen the library, the wrapper that all code will call and the order of the work, and Claude has read the signed decision. Nobody has a list of the places that create PDFs. They are scattered over the codebase, and a trial search printed so much code that the conversation was nearly full. How should the team continue? Select TWO.",
+   "options": [
+    {
+     "text": "Compare wrapper designs in plan mode before the edits start",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the wrapper is still an open question. The review has already decided it, and the decision is signed."
+    },
+    {
+     "text": "Have the Explore subagent find the places that create PDFs",
+     "correct": true,
+     "trap": null,
+     "rationale": "The search is wide and noisy, and the team needs only the list. Explore does the reading in its own context."
+    },
+    {
+     "text": "Block changes to the PDF code with a permission rule for now",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits code that must stay as it is. This code has to be changed for the project to succeed."
+    },
+    {
+     "text": "Have a separate subagent carry out each of the edits alone",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a self-contained side task. These edits build on the signed decision and the list, so they belong in the main conversation, where both are known."
+    },
+    {
+     "text": "Make the edits directly once the list of places is known",
+     "correct": true,
+     "trap": null,
+     "rationale": "The review settled the design and the order. With the list in hand, the work is well understood, so no further planning stage is needed."
+    }
+   ],
+   "takeaway": "Look at what is still missing. If the design is settled and only the places are unknown, search with Explore, then edit directly."
+  }
+ ]
+}

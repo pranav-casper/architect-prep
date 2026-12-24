@@ -4,7 +4,7 @@
   "description": "CCAR-F study app served by a Cloudflare Worker",
   "scripts": {
     "build": "node tools/build.js",
-    "validate": "node tools/validate.js data/learner.json data/practitioner/*.json",
+    "validate": "node tools/validate.js data/track/lessons/*.json data/track/questions/*.json data/mocks/*.json data/practitioner/*.json data/facts.json",
     "dev": "wrangler dev",
     "deploy": "wrangler deploy"
   },

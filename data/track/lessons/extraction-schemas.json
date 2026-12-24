@@ -1,0 +1,181 @@
+{
+ "id": "extraction-schemas",
+ "group": "extraction",
+ "title": "Designing schemas for extraction",
+ "ts": [
+  "4.3"
+ ],
+ "depth": "deep",
+ "minutes": 13,
+ "why": "You pull fields out of thousands of invoices and save them to a database. Every record parses and every record passes the schema. Then finance finds purchase order numbers that are really invoice numbers, and a tax amount of 0 on invoices that never mentioned tax. Nothing broke. The schema demanded an answer the document did not have, so it got one.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "From free text to a form",
+   "body": "Ask Claude to \"reply in JSON\" and most replies will parse. A few will have a sentence in front, a missing field, or a number written as text. Your code breaks on those few.\n\nA **JSON Schema** closes that gap. It is a written description of the data you want: the field names, the type of each one (text, number, list), which fields must be present and which values are allowed. Think of a printed form with labelled boxes.\n\nThere are two ways to hand Claude the form:\n\n- **As a tool.** You define a tool, for example `save_invoice`, and its `input_schema` is your form. Claude calls the tool, and you read the fields from the `input` of the `tool_use` block in the response. The tool does not have to do anything. Filling in its inputs **is** the extraction. Add `\"strict\": true` to the tool definition to guarantee that the inputs follow the schema. Each object in the schema must then also set `\"additionalProperties\": false`.\n- **As JSON outputs.** You send the schema in `output_config.format`, and Claude's answer itself is the JSON.\n\nBoth are far more reliable than describing the format in the prompt and hoping. The exam guide mostly talks about the tool version, so that is the one to know well."
+  },
+  {
+   "id": "t2",
+   "h": "A schema guarantees shape, not truth",
+   "body": "The form can check that every box is filled in with the right kind of thing. It cannot check that what is written there is correct.\n\n**What the schema takes care of,** with `strict: true` or JSON outputs: the field names, the types, the required fields and the allowed values in a fixed list. Broken JSON stops being your daily problem. Without `strict`, a tool's input can still have a wrong type or a missing field. One small gap: on Claude 5.5 and earlier models, a list value can come back with different capital letters, so ignore case when you compare.\n\n**What it cannot see:**\n\n- line items of 40 and 40 with a total of 90\n- the delivery date written in the invoice date field\n- a value that appears nowhere in the document\n\nThese are called **semantic errors**, which means errors of meaning. Each of them fits the form perfectly: 40, 40 and 90 are all numbers, so the record passes. You catch them after extraction, with checks in your own code. A common one is to extract the total printed on the page as `stated_total`, work out `calculated_total` from the line items, and flag the record when the two differ.\n\nAsk yourself: **could a wrong answer still fit the form?** If yes, a stricter schema will not help.\n\nThe guarantee also has an edge. A response can end early, for example on a refusal or a token limit, and then the output may not match. So check `stop_reason` before you use the data: `tool_use` for a strict tool, `end_turn` for JSON outputs."
+  },
+  {
+   "id": "t3",
+   "h": "When the document has no answer",
+   "body": "Some invoices have a purchase order (PO) number and some do not. What should Claude write when there is none? Your schema decides which answers are possible.\n\n**Required, plain text.** `required` means the field must be there. The type `string` means it must hold text. Together they rule out the honest answer, \"it isn't there\". Claude has to write something. The docs warn that Claude might make up a value here.\n\nWe tried this 24 times on one short invoice with no PO number (Claude Haiku 5.5, through Claude Code's `--json-schema` option). We got an empty string 22 times and the words \"Not provided\" twice, and no invented number. That is one small test, not a rule. The exam guide and the docs both warn about made-up values, so that is the risk to name in a question. An empty string sounds harmless, but it isn't:\n\n- **It looks like a value.** The field is present and has the right type, so every check passes.\n- **It has several meanings.** Was the PO box on the invoice left blank? Did the document never mention one? Did Claude miss it? An empty string cannot tell you.\n- **It has several spellings.** Your code now has to guess every way of writing \"nothing\".\n\nWith other types there is not even an empty value to fall back on. On the same invoice, which never mentions tax, a required number for tax came back as `0`. That reads as \"no tax was charged\", which the invoice never said. A required choice between three payment methods went two ways: in some runs Claude picked a method with no evidence for it, and in others the run ended with no data at all. (Claude Code does its own schema check, so do not read this as how strict mode in the API behaves.)\n\n**Required, but nullable.** Allow `null`, the JSON value for \"no value\":\n\n```\n\"properties\": {\n  \"vendor\":    { \"type\": \"string\" },\n  \"po_number\": { \"type\": [\"string\", \"null\"] }\n},\n\"required\": [\"vendor\", \"po_number\"]\n```\n\nNow the field is always there, and Claude has an honest way to say that the document has no answer. `null` cannot be confused with text or with a number. With this one change, all 10 of our runs on the same invoice returned `null`.\n\n**Optional.** Leave the field out of `required`, and it may be missing altogether. That also permits \"no answer\", but the signal is weaker. Claude might skip an optional field even when the document has the value, so a missing field could mean either thing. That is why the docs advise keeping the field required and allowing `null`: Claude has to answer the question, and \"there isn't one\" is a legal answer.\n\nIn our runs, the optional version was also the least steady of the three. Sometimes the field was left out, sometimes it was an empty string, and several times it held the **invoice** number, a real value in the wrong field.\n\nThe rule that follows: make a field required and non-null only when **every** document has it."
+  },
+  {
+   "id": "t4",
+   "h": "Missing, muddy or new: `null`, `unclear` and `other`",
+   "body": "A fixed list of allowed values is called an **enum**, for example `\"travel\", \"software\", \"hardware\"`. Lists keep your data tidy, but real documents do not always fit. There are three different reasons why, and each needs its own way out. So ask: **is the answer missing, muddy or new?**\n\n- **Missing: `null`.** The document says nothing about it. A receipt never mentions how it was paid.\n- **Muddy: `\"unclear\"`.** The document says something, but you cannot tell which value is right. A receipt is stamped PAID and also says \"balance due 60 USD\".\n- **New: `\"other\"` plus a detail field.** The document is perfectly clear, but your list has no such value. The receipt is for catering. You record `category: \"other\"` and `category_detail: \"catering\"`.\n\nWhy not use one of them for everything? Because the next step is different. A missing value may be fine, or you may ask for another document. A muddy one should go to a person. A new one is good data, and if \"catering\" turns up 200 times you add it to the list. Put all three under \"other\" and you lose that.\n\nAnd why not leave them out? Because a closed list with no way out leaves only wrong choices. Catering becomes \"travel\", and nobody finds out.\n\nTwo practical notes:\n\n- A simple schema cannot say \"the detail is needed only when the category is `other`\". Allow `null` for the detail and check that rule in your code.\n- To let an enum be null, put the enum and `{\"type\": \"null\"}` side by side in an `anyOf`."
+  },
+  {
+   "id": "t5",
+   "h": "Making sure the form gets used: `tool_choice`",
+   "body": "A tool's schema only shapes the output if Claude calls the tool. The `tool_choice` setting in your request controls that:\n\n- **`auto`** (the default when you provide tools): Claude decides. It may answer in ordinary text instead.\n- **`any`**: Claude must call one of your tools, and it picks which one.\n- **`tool`** with a name: Claude must call the tool you name.\n\nTo choose, ask what you know before the call:\n\n- You have a tool each for invoices, contracts and receipts, and you do not know which document is coming. You need **a** call but cannot say which: `any`.\n- One extraction has to happen first, for example the metadata that later steps look up. You know exactly which: name the tool. Go back to `auto` for the steps after it.\n- Claude may need to ask a question or explain itself: `auto`.\n\nKeep the three jobs apart. `tool_choice` decides **whether and which** tool is called. The schema decides the **shape** of what goes in. Neither one decides whether it is **true**. To be sure of both a call and the right shape, combine `any` with `strict: true`.\n\nOne warning for real projects: the newest models (Claude Opus 5.5 and 5.6, Sonnet 5.5 and 5.6, Fable 5.1 and 5.2, Mythos 5.1 and 5.2) reject `any` and named tools with an error. There you leave `auto` on, ask for the tool in your message, and check that the response contains a `tool_use` block. If all you need is JSON in a fixed shape, use JSON outputs instead."
+  },
+  {
+   "id": "t6",
+   "h": "What still belongs in the prompt",
+   "body": "One supplier writes \"03/04/26\", another writes \"4 March 2026\". Both are text, so both fit a `string` field. The schema is satisfied and your date column is a mess.\n\nSo put **format rules in the prompt**, next to the schema: \"Write dates as YYYY-MM-DD. Write currencies as three-letter codes.\" The prompt is also where you explain what the ways out mean: \"Use `unclear` when the document contradicts itself. Use `null` when it says nothing.\"\n\nA useful way to split the work:\n\n- **Schema:** which fields exist, what type they are, which values are allowed.\n- **Prompt:** how to read the document, how to format values, when to use `null`, `unclear` and `other`.\n- **Your code:** whether the values make sense together. Some limits belong here too, because schemas for Claude do not accept number ranges such as `minimum` and `maximum`, and do not enforce text lengths."
+  }
+ ],
+ "example": {
+  "situation": "A cold-storage warehouse extracts data from drivers' delivery notes. The schema has three required fields: `carrier` (one of `dhl`, `ups`, `fedex`), `arrival_temp_c` (a number) and `condition` (`good` or `damaged`). Every record passes. But deliveries by a small local carrier are filed under `ups`, notes that never mention temperature show 0, and a note that says both \"2 boxes crushed\" and \"all received in good order\" is filed as `good`.",
+  "thinking": [
+   "All the records pass, so this is not a problem of shape. The form itself leaves no room for what these notes say. Take the fields one at a time.",
+   "The carrier: the note is clear, but the list has no such name. That is \"new\". It needs `other` and a detail field for the name.",
+   "The temperature: the note says nothing. That is \"missing\". The field needs to allow `null`. A 0 here is worse than a gap, because 0 degrees is a believable reading in cold storage.",
+   "The condition: the note says two things that conflict. That is \"muddy\". It needs `unclear`, and those notes should go to a person.",
+   "Would `strict: true` help? No. It enforces the shape, and the shape was never wrong.",
+   "Would \"never guess\" in the prompt be enough? No. As long as the field must be a number, Claude has no legal way to follow that instruction.",
+   "Would a retry help? No. The temperature is not in the note, so asking again cannot find it."
+  ],
+  "answer": "Change the form: add `other` and `carrier_detail`, let `arrival_temp_c` be a number or `null`, and add `unclear` to `condition`. Then explain in the prompt when to use each one. Strict mode, sterner wording and retries all leave the same form in place, and the form is what forces the wrong answers."
+ },
+ "contrast": {
+  "intro": "Four things you might find in a field when there is no ordinary answer. Three of them tell you something. The last one does not.",
+  "cols": [
+   "",
+   "`null`",
+   "`unclear`",
+   "`other` + detail",
+   "Empty string or 0"
+  ],
+  "rows": [
+   [
+    "What the document shows",
+    "Nothing about this field",
+    "Something, but it conflicts or can't be pinned down",
+    "A clear value that is not on your list",
+    "You can't tell"
+   ],
+   [
+    "What your code learns",
+    "The document has no answer",
+    "There is an answer, and a person should look",
+    "The real value, in the detail field",
+    "Nothing. It looks like ordinary data"
+   ],
+   [
+    "Sensible next step",
+    "Accept the gap, or ask for another document",
+    "Send it to a reviewer",
+    "Store it, and extend the list if it keeps coming up",
+    "Find out how it got there, then allow `null`"
+   ],
+   [
+    "How you allow it",
+    "`\"type\": [\"string\", \"null\"]`",
+    "Add `\"unclear\"` to the enum",
+    "Add `\"other\"` and a nullable detail field",
+    "You don't. It appears when a required field has no honest way out"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "The model invents a value when the document doesn't contain one",
+   "pick": "Let the field be `null` (the guide says \"optional (nullable)\")",
+   "because": "A required field leaves no honest answer. Allowing `null` adds one."
+  },
+  {
+   "say": "Every record passes the schema, but the line items don't match the total",
+   "pick": "A check on the values after extraction",
+   "because": "This is an error of meaning. The schema only sees shape."
+  },
+  {
+   "say": "The model sometimes replies in prose instead of calling the extraction tool",
+   "pick": "`tool_choice: \"any\"`, or a named tool if there is only one right tool",
+   "because": "`auto` allows a text reply. The other two require a call, on models that support them."
+  },
+  {
+   "say": "Several extraction tools, and the document type isn't known in advance",
+   "pick": "`tool_choice: \"any\"`",
+   "because": "A call is guaranteed, and Claude picks the tool that matches the document."
+  },
+  {
+   "say": "One extraction must run before the enrichment steps",
+   "pick": "Name that tool in `tool_choice` for the first call",
+   "because": "You know exactly which tool has to come first. `any` might pick a different one."
+  },
+  {
+   "say": "New kinds of expense keep getting squeezed into the wrong category",
+   "pick": "`other` plus a detail field",
+   "because": "The value is clear and the list is too short. The detail field keeps the real value."
+  },
+  {
+   "say": "The document contradicts itself",
+   "pick": "An `unclear` value, then a human look",
+   "because": "There is evidence, so `null` would be wrong, and choosing one side would hide the conflict."
+  },
+  {
+   "say": "Dates and currencies come back in five different formats",
+   "pick": "Format rules in the prompt, next to the schema",
+   "because": "All five are valid text, so the schema accepts them all."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Set `tool_choice: \"any\"` to guarantee structured output, or force a named tool so that it runs first.",
+   "docs": "Both settings still work on many models, but Claude Opus 5.5 and 5.6, Sonnet 5.5 and 5.6, Fable 5.1 and 5.2 and Mythos 5.1 and 5.2 reject them with a 400 error. On those, use `auto`, ask for the tool in the message and check for a `tool_use` block, or use JSON outputs.",
+   "exam": "Answer from what the settings do: `any` for \"some tool, I don't know which\", a named tool for \"this one first\". Change your answer only if the question names one of the models that reject them."
+  },
+  {
+   "guide": "Design fields as \"optional (nullable)\" when the document may lack the information.",
+   "docs": "These are two different things. Optional means the field can be left out. Nullable means the field is there and can hold `null`. The docs recommend required plus `null`.",
+   "exam": "Treat \"optional\", \"nullable\" and \"optional (nullable)\" as the same idea in an answer: let the model say that there is no value. If a question makes you choose between the two, required plus `null` gives the clearer signal."
+  },
+  {
+   "guide": "Tool use with a JSON schema is the most reliable way to get output that follows a schema.",
+   "docs": "JSON outputs (`output_config.format`) do the same job without a tool. For tools, the guarantee needs `strict: true`.",
+   "exam": "Tool use with a schema beats asking for JSON in the prompt or repairing it afterwards. Choose it when those are the alternatives."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Structured outputs: how they work and what to check",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs"
+  },
+  {
+   "label": "Troubleshooting: a value is made up or missing",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#a-value-is-made-up-or-missing"
+  },
+  {
+   "label": "Schema rules: required, null and unsupported features",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+  },
+  {
+   "label": "Strict tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use"
+  },
+  {
+   "label": "Define tools: tool_choice and forcing tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+  },
+  {
+   "label": "Structured outputs on Claude 5.5 and earlier: capital letters and optional fields",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/earlier-models"
+  }
+ ]
+}

@@ -1,0 +1,300 @@
+{
+ "obj": "sync-vs-batch",
+ "questions": [
+  {
+   "id": "dp-sync-vs-batch-01",
+   "domain": 4,
+   "ts": "4.5",
+   "t": "t4",
+   "lines": [
+    "4.5-s2",
+    "4.5-k1"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations"
+   ],
+   "type": "single",
+   "prompt": "A hospital group extracts billing codes from discharge notes that are signed at all hours. The codes for a note must be in the billing system within 42 hours of signing. After a batch has ended, loading the results and repairing failed requests takes up to 5 hours. In tests, batches came back in about 40 minutes. The group wants the batch price and as few batches as possible, and the deadline must hold even when a batch uses its full processing window. What should it do?",
+   "options": [
+    {
+     "text": "Send each document synchronously",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the deadline leaves no room for the 24-hour window. Here 42 - 24 - 5 leaves 13 hours to collect notes for a batch, at half the price."
+    },
+    {
+     "text": "Submit a batch every 4 hours",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a deadline of 33 hours: 4 + 24 + 5 = 33. Here it also meets the deadline, but with three times as many batches as needed."
+    },
+    {
+     "text": "Submit a batch every 12 hours",
+     "correct": true,
+     "trap": null,
+     "rationale": "42 - 24 - 5 = 13, so an interval of up to 13 hours works. With 12, the unluckiest note is done after 12 + 24 + 5 = 41 hours."
+    },
+    {
+     "text": "Submit a batch every 24 hours",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a deadline of 53 hours: 24 + 24 + 5 = 53. It seems to fit 42 hours only if you count on 40 minutes of processing."
+    }
+   ],
+   "takeaway": "Longest interval = deadline - 24 - spare time. Use the full window, not the time a batch usually takes."
+  },
+  {
+   "id": "dp-sync-vs-batch-02",
+   "domain": 4,
+   "ts": "4.5",
+   "t": "t4",
+   "lines": [
+    "4.5-s2",
+    "4.5-k1"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations"
+   ],
+   "type": "single",
+   "prompt": "A product safety office has Claude list the products named in each new accident report. Reports come in around the clock, and each list has to be ready within 20 hours, with no exceptions. Nobody sits waiting for a list. In a trial, most batches ended within an hour, and the office would like to pay the lower batch price. What should it do?",
+   "options": [
+    {
+     "text": "Submit a batch every 24 hours",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a deadline of 48 hours plus spare time. Here a report that just misses a batch could wait 24 hours and then up to 24 more."
+    },
+    {
+     "text": "Send each document synchronously",
+     "correct": true,
+     "trap": null,
+     "rationale": "A batch may take 24 hours, which is already more than 20. No interval can make up for that, so the reports cannot go through a batch."
+    },
+    {
+     "text": "Submit a batch every 12 hours",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a deadline of 36 hours plus spare time. Here a report could wait 12 hours and then up to 24 more."
+    },
+    {
+     "text": "Submit a batch every 4 hours",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a deadline of 28 hours plus spare time. It works on a normal day, but the slowest case is 4 + 24 = 28 hours."
+    }
+   ],
+   "takeaway": "If the deadline is 24 hours or less, no batch interval is safe."
+  },
+  {
+   "id": "dp-sync-vs-batch-03",
+   "domain": 4,
+   "ts": "4.5",
+   "t": "t1",
+   "lines": [
+    "4.5-k2",
+    "4.5-s1"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+   ],
+   "type": "single",
+   "prompt": "A newspaper needs 900 photo captions translated before its presses start at 23:00. The captions are final at 19:00. The prompt has worked well for months, and Claude needs no tools for it. The job runs unattended, and the finance team has asked every department to use the batch discount where it can. What should the newspaper do?",
+   "options": [
+    {
+     "text": "Send the whole job as one batch",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the captions are for next week's issue. Here the batch has up to 24 hours, and the presses start in four."
+    },
+    {
+     "text": "Run your tools between two batches",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude needs data from your systems halfway through and there is time for a second batch. Here there are no tools and no time."
+    },
+    {
+     "text": "Try a small sample, then send a batch",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the prompt is new and there are days to spare. Here the prompt is proven, and the batch would still have no promised end before 23:00."
+    },
+    {
+     "text": "Send the requests synchronously",
+     "correct": true,
+     "trap": null,
+     "rationale": "The presses cannot start without the captions, so something is waiting even though no person is. The 900 requests can be sent side by side."
+    }
+   ],
+   "takeaway": "Ask what stands still until the answer comes back. It can be a machine or a next step, and not only a person."
+  },
+  {
+   "id": "dp-sync-vs-batch-04",
+   "domain": 4,
+   "ts": "4.5",
+   "t": "t5",
+   "lines": [
+    "4.5-s4"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A recipe site wants allergens listed for 45,000 recipes by the end of next month. An engineer wrote the prompt this morning. One request has gone through the Messages API without an error, and the answer for that recipe, a sponge cake, was right. The collection also has stews, cocktails and baby food. Claude needs no tools for this. What should the site do next?",
+   "options": [
+    {
+     "text": "Try a small sample, then send a batch",
+     "correct": true,
+     "trap": null,
+     "rationale": "One cake shows that the request is built correctly, not that the prompt works for stews and baby food. A small, varied sample shows that before 45,000 answers depend on it."
+    },
+    {
+     "text": "Send the requests synchronously",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when someone needs the list today. Here there are weeks to spare, and the site would pay the full price for all 45,000."
+    },
+    {
+     "text": "Send the whole job as one batch",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the prompt has already done well on a varied set. Here it has seen one recipe, and a batch cannot be changed once it is submitted."
+    },
+    {
+     "text": "Run your tools between two batches",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude needs something from your systems before it can finish. Here the recipe text is all it needs."
+    }
+   ],
+   "takeaway": "Check a new prompt on a small, varied sample before a large batch depends on it."
+  },
+  {
+   "id": "dp-sync-vs-batch-05",
+   "domain": 4,
+   "ts": "4.5",
+   "t": "t2",
+   "lines": [
+    "4.5-k3",
+    "4.5-k1"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A wholesaler wants offers drafted for 30,000 customer emails by the end of the month. The budget covers the batch price but not the full price. For each email, Claude asks for exactly one `lookup_stock` call to the wholesaler's own database and then writes the offer. The prompt gave good drafts on a varied set of 200 emails, using ordinary requests. In a first batch, each result was a request for `lookup_stock` and no offer. What should the wholesaler do?",
+   "options": [
+    {
+     "text": "Try a small sample, then send a batch",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the prompt is untested. Here it did well on 200 varied emails, and another sample sent as a batch would stop at the same point."
+    },
+    {
+     "text": "Run your tools between two batches",
+     "correct": true,
+     "trap": null,
+     "rationale": "Your code cannot run a tool in the middle of a batch request. With one lookup per email, it can run them all after the first batch and send the stock figures in a second."
+    },
+    {
+     "text": "Send the requests synchronously",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when someone is waiting, or when Claude needs many lookups in turn. Here there is one lookup and plenty of time, and the budget does not cover the full price."
+    },
+    {
+     "text": "Send the whole job as one batch",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each request holds all it needs. Here every request stops at the lookup, which is what the first batch showed."
+    }
+   ],
+   "takeaway": "A batch request ends when Claude asks for your tool. The tool's result has to go into a new request."
+  },
+  {
+   "id": "dp-sync-vs-batch-06",
+   "domain": 4,
+   "ts": "4.5",
+   "t": "t3",
+   "lines": [
+    "4.5-s3"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results"
+   ],
+   "type": "single",
+   "prompt": "To save money, a library sends 60,000 book descriptions through a batch to have them tagged. When it ends, 59,100 results are `succeeded` and 900 are `expired`. The 900 descriptions differ in length, and all of them are well within the model's limits. The tags go live in two weeks. What should the library do with the 900?",
+   "options": [
+    {
+     "text": "Split the texts, then send a new batch",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a document was too long for the model. Here all 900 are within the limits, and `expired` does not mean that a text was too long."
+    },
+    {
+     "text": "Send them again, but synchronously",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when too little time is left for another batch. Here there are two weeks, so there is no reason to pay the full price."
+    },
+    {
+     "text": "Fix the requests, then send a new batch",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when results are `errored` because the request was invalid. Here nothing was wrong with the requests."
+    },
+    {
+     "text": "Send them unchanged in a new batch",
+     "correct": true,
+     "trap": null,
+     "rationale": "`expired` means that the 24 hours ran out before these requests reached the model. They are fine as they are, and there is time for another batch."
+    }
+   ],
+   "takeaway": "Read the result type before you repair anything: `expired` requests can be sent again as they are."
+  },
+  {
+   "id": "dp-sync-vs-batch-07",
+   "domain": 4,
+   "ts": "4.5",
+   "t": "t2",
+   "lines": [
+    "4.5-k1",
+    "4.5-k4"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations",
+    "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results"
+   ],
+   "type": "multi",
+   "prompt": "A utility sorts about 600 letters a week for its complaints desk and wants to keep the batch price. All letters are in by Friday at 12:00, and the desk needs the results on Monday at 08:00. The batch goes out on Sunday at 20:00 and has usually ended by 22:00, but this week it was still running on Monday at 08:00. When it ended, every request had succeeded, yet some letters had another letter's category. The script gives the first result to the first letter, and so on. Which TWO changes should the utility make? Select TWO.",
+   "options": [
+    {
+     "text": "Check the batch status more often",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a batch has ended and nobody notices for hours. Here it had not ended, and asking more often does not make it faster."
+    },
+    {
+     "text": "Submit the batch on Friday afternoon",
+     "correct": true,
+     "trap": null,
+     "rationale": "A batch may take 24 hours, and Sunday evening leaves only 12. From Friday afternoon, the full window fits with time to spare."
+    },
+    {
+     "text": "Send the letters again on Monday",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when requests failed and need another try. Here every request succeeded, and the answers were attached to the wrong letters."
+    },
+    {
+     "text": "Match each result by its `custom_id`",
+     "correct": true,
+     "trap": null,
+     "rationale": "Results can come back in any order, so position means nothing. The label that was sent with each letter comes back with its result."
+    },
+    {
+     "text": "Split the letters into smaller batches",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a job is larger than one batch may be. Here the late start and the matching by position would both remain."
+    }
+   ],
+   "takeaway": "Leave room for the full 24 hours, and match results by `custom_id`, never by position."
+  }
+ ]
+}

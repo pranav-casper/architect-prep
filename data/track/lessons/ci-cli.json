@@ -1,0 +1,173 @@
+{
+ "id": "ci-cli",
+ "group": "mechanism",
+ "title": "Running Claude Code with nobody at the keyboard",
+ "ts": [
+  "3.6"
+ ],
+ "depth": "standard",
+ "minutes": 9,
+ "why": "The nightly job that fixes lint errors has shown a green tick all week. Then someone notices that no file was ever changed. Each night Claude asked to edit, nobody was there to say yes, and it ended with a polite explanation that nobody read.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "What `-p` changes, and what it does not",
+   "body": "A **pipeline** (CI) runs commands on a server with nobody at the keyboard. Plain `claude` opens a conversation and waits for a person, so a pipeline job that starts it that way can hang.\n\n`-p`, or `--print`, runs without a conversation. Claude works on the prompt, prints the result, and the command ends. You can also pipe text in:\n\n```\ngit diff main | claude -p \"Explain the risks in this diff\"\n```\n\nIt is still the full Claude Code. It can use tools over many steps, and it loads the project's `CLAUDE.md`, hooks and skills, unless you add `--bare`.\n\nA new run knows nothing about your team, so it needs that context from you. Lasting standards, such as what a good test looks like here, go in the project's `CLAUDE.md`. If the job suggests tests, give it the existing test files as well. Otherwise it may suggest cases you already have.\n\nWhat `-p` does **not** do is approve anything. It removes the person, and with the person goes the one who would have clicked yes. It sets no limit on rounds or cost either."
+  },
+  {
+   "id": "t2",
+   "h": "The tool call nobody approved",
+   "body": "Each time Claude wants to use a tool, Claude Code goes through the same steps:\n\n1. A deny rule matches: blocked.\n2. An ask rule matches: it needs approval.\n3. An allow rule matches: it runs.\n4. No rule matches: the **permission mode** decides.\n\nIn the default mode, reading files in the project runs without asking. Editing a file or running `npm test` needs approval. At your desk you would see a question. In a `-p` run there is normally nobody to ask, so the call is **denied**. The run does not hang and does not stop. Claude learns that the call was refused, may try something else, and finishes.\n\nSo approve in advance what the job needs:\n\n```\nclaude -p \"Run the tests and fix what fails\" \\\n  --allowedTools \"Bash(npm test)\" \"Edit\"\n```\n\nList the narrowest thing that works. `Bash(npm test)` approves one command. `Bash` approves them all.\n\nOne surprise on a build server: Claude Code ignores the allow rules in the repository's `.claude/settings.json` until someone has marked the folder as trusted, and on a fresh machine nobody has. Its deny and ask rules still count. Put the approvals on the command line."
+  },
+  {
+   "id": "t3",
+   "h": "Permission modes: the baseline for everything else",
+   "body": "`--allowedTools` approves single tools. `--permission-mode` decides about the rest:\n\n- `default`: reading runs, most other things need approval. Unattended, that means denied.\n- `acceptEdits`: file edits run too, and so do simple file commands such as `mkdir` and `mv`. Apart from read-only commands such as `ls`, other commands still need approval.\n- `plan`: Claude explores and writes a plan. Edits with its file tools are blocked, but a shell command that runs during planning can still change files.\n- `dontAsk`: anything that would need approval is denied. Reads and the tools you listed run.\n- `auto`: edits inside the project run, and a second model checks most other actions and decides.\n- `bypassPermissions`: nearly everything runs unchecked. Only for an isolated, throwaway machine.\n\nTwo names mislead. `dontAsk` does not mean \"go ahead without asking\". It means \"do not ask, refuse\". And `acceptEdits` accepts edits, not every command, so `npm test` is still refused unless you list it.\n\nTo choose, ask: **can I list what this job needs?**\n\n- Yes: `dontAsk` with `--allowedTools`. Anything you did not foresee is refused.\n- Yes, and the job is to change files: `acceptEdits`, plus `--allowedTools` for the commands it needs.\n- No, the steps are different each time: `auto`.\n\nDeny rules hold in every mode, even in `bypassPermissions`."
+  },
+  {
+   "id": "t4",
+   "h": "Limits: rounds and money",
+   "body": "Nobody is there to stop an unattended run that goes in circles, and by default there is **no limit** on rounds or on spending. Two flags set one. Both work only with `-p`.\n\n- `--max-turns 8` limits the number of **turns**. A turn is one round: Claude answers, its tool calls run, the results go back. The final answer counts as one more. Use it when the worry is endless trying.\n- `--max-budget-usd 2` stops the run when its estimated cost reaches the amount. Use it when the worry is money. Work done by subagents counts too.\n\nThe budget is not an exact wall. Claude Code checks it after each response, so the response that crosses the line is still finished and still counts. We set a budget of $0.0001 to see this, and the run reported about $0.0024 before it stopped. The figure is also Claude Code's own estimate, which can differ from your bill. Leave some room.\n\nA run that hits a limit **fails**. You get an error and no final answer, not a shorter answer. With `--max-turns 1` on a task that needed several rounds, our run ended with exit code 1 and an empty result. So set the limit above what a normal run needs. It is there to catch the runaway, not to trim the ordinary job.\n\nNeither flag limits time. Set a timeout for the job in the pipeline itself."
+  },
+  {
+   "id": "t5",
+   "h": "A green tick is not proof",
+   "body": "Your pipeline looks at the **exit code**: 0 means success, anything else means failure. When a limit stops the run, the code is not 0 and the job turns red.\n\nBut be clear about what 0 says. The run finished without failing. It does not say that the work was done. We ran the case from the start of this page: default mode, a request to edit one file. The edit was denied, the file stayed as it was, and the exit code was 0.\n\n`--output-format json` gives your script more to check:\n\n- `is_error`: true when the run failed, for example because of a failed sign-in or a limit. Check it even if `subtype` says `success`.\n- `subtype`: names the limit that was hit, `error_max_turns` or `error_max_budget_usd`.\n- `permission_denials`: the tool calls that were refused. In our run it named `Edit`, while `is_error` was false and `subtype` said `success`.\n\nIf a script has to use the answer itself, add `--json-schema`. It fixes the fields of the answer, so the script does not depend on how Claude words it.\n\nThen check the work itself. Did the files change? Do the tests pass? That is an ordinary pipeline step after Claude, and it is the only one that looks at the outcome."
+  }
+ ],
+ "example": {
+  "situation": "A team plans two jobs. Job A runs on every pull request and explains why tests fail. It may read code and run `npm test`, and it must not edit anything. Job B runs at night, applies lint fixes and commits nothing itself. A test version of job B once tried the same two fixes in turn for two hours. A colleague suggests `--permission-mode bypassPermissions` for both, \"so that nothing gets stuck waiting\".",
+  "thinking": [
+   "Does an unapproved call get stuck here? No. In a `-p` run with nobody to ask, it is denied and the run goes on. Bypass solves a problem they do not have, and it removes the checks.",
+   "Job A: can I list what it needs? Yes, reading and one command. So `--permission-mode dontAsk --allowedTools \"Bash(npm test)\"`. If Claude tries to edit, the call is refused.",
+   "Job B has to change files, so `acceptEdits`. That does not cover the lint command, so it goes in `--allowedTools` as well.",
+   "The two hours: the worry is endless rounds, so `--max-turns` is the direct answer. I add `--max-budget-usd` as a second guard, and a timeout on the job, because neither flag limits time.",
+   "How will they know that job B worked? Exit code 0 is not enough. The next step runs the linter again and looks at what changed."
+  ],
+  "answer": "Job A: `claude -p` with `dontAsk` and `npm test` listed. Job B: `claude -p` with `acceptEdits`, the lint command listed, `--max-turns`, a budget and a job timeout, followed by a step that runs the linter again. `bypassPermissions` would let job A edit files, and it would not have stopped the two-hour loop."
+ },
+ "contrast": {
+  "intro": "Permission modes in an unattended `-p` run with nobody to ask. Rules you set yourself still apply on top.",
+  "cols": [
+   "",
+   "`default`",
+   "`acceptEdits`",
+   "`plan`",
+   "`dontAsk`",
+   "`auto`"
+  ],
+  "rows": [
+   [
+    "An edit in the project, not listed",
+    "Denied",
+    "Runs",
+    "Blocked",
+    "Denied",
+    "Normally runs"
+   ],
+   [
+    "`npm test`, not listed",
+    "Denied",
+    "Denied",
+    "Depends on your setup",
+    "Denied",
+    "The checking model decides"
+   ],
+   [
+    "Pick it when",
+    "Someone is at the keyboard to answer",
+    "The job is to change files",
+    "You want a proposal, not changes",
+    "You can list all the job needs",
+    "You cannot list it in advance"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "The job runs in a pipeline and must not wait for input",
+   "pick": "`-p`",
+   "because": "It runs without a conversation, prints the result and exits."
+  },
+  {
+   "say": "Only these commands and nothing else, with no questions",
+   "pick": "`dontAsk` with `--allowedTools`",
+   "because": "Whatever is not listed is refused."
+  },
+  {
+   "say": "Apply the fixes automatically",
+   "pick": "`acceptEdits`, plus the commands it needs",
+   "because": "It approves edits, and other commands still have to be listed."
+  },
+  {
+   "say": "We can't say in advance which commands it will need",
+   "pick": "`auto`",
+   "because": "A second model judges the commands, so you do not need a complete list."
+  },
+  {
+   "say": "It keeps trying the same thing",
+   "pick": "`--max-turns`",
+   "because": "The problem is the number of rounds."
+  },
+  {
+   "say": "A run must not cost more than a few dollars",
+   "pick": "`--max-budget-usd`",
+   "because": "It counts estimated spending. Leave some room, because it can go over."
+  },
+  {
+   "say": "The job is green but nothing changed",
+   "pick": "Look for denied tool calls, then approve what the job needs",
+   "because": "Exit code 0 means the run finished, not that the work was done."
+  },
+  {
+   "say": "Everything is allowed, in a container that is thrown away afterwards",
+   "pick": "`bypassPermissions`",
+   "because": "With the checks off, only the isolation protects you."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Running with `-p` prevents the job from hanging while it waits for input.",
+   "docs": "That holds for an ordinary `-p` run. If you have connected something that answers permission questions, such as a tool set with `--permission-prompt-tool`, the run waits for its answer. `--permission-prompts none` turns that off.",
+   "exam": "When a pipeline job hangs because Claude waits for input, the answer is `-p`."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Headless: basic usage",
+   "url": "https://code.claude.com/docs/en/headless#basic-usage"
+  },
+  {
+   "label": "Headless: auto-approve tools",
+   "url": "https://code.claude.com/docs/en/headless#auto-approve-tools"
+  },
+  {
+   "label": "Headless: turn off permission prompts in unattended runs",
+   "url": "https://code.claude.com/docs/en/headless#turn-off-permission-prompts-in-unattended-runs"
+  },
+  {
+   "label": "Permission modes: available modes",
+   "url": "https://code.claude.com/docs/en/permission-modes#available-modes"
+  },
+  {
+   "label": "Permission modes: tool calls denied in claude -p",
+   "url": "https://code.claude.com/docs/en/permission-modes#which-mode-a-non-interactive-run-starts-in"
+  },
+  {
+   "label": "Permissions: what runs before you trust a folder",
+   "url": "https://code.claude.com/docs/en/permissions#what-runs-before-you-trust-a-folder"
+  },
+  {
+   "label": "CLI reference: flags",
+   "url": "https://code.claude.com/docs/en/cli-reference#cli-flags"
+  },
+  {
+   "label": "Agent loop: turns and budget",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop#turns-and-budget"
+  },
+  {
+   "label": "Headless: get structured output",
+   "url": "https://code.claude.com/docs/en/headless#get-structured-output"
+  }
+ ]
+}

@@ -1,0 +1,295 @@
+{
+ "obj": "goal-vs-procedure",
+ "questions": [
+  {
+   "id": "dp-goal-vs-procedure-01",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s4"
+   ],
+   "t": "t1",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A coordinator asks a subagent for the ticket prices of six ferry companies. Its prompt says: open the company's fares page, copy the table, go on to the next company. Two of the companies publish their fares as a PDF, and one shows them only in its booking form. For these three, the report names the page that was opened and says \"no table here\", although the prices were one click away. The report is honest about the gap, but the coordinator needs the prices. What should the team change?",
+   "options": [
+    {
+     "text": "List the steps in order, and ask for a result for each one",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the order or full coverage of the steps is required. The prompt already has steps, and nobody could write the right ones without seeing the sites."
+    },
+    {
+     "text": "Say what to report when nothing is found, and where it looked",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when an empty report cannot be told apart from a failed search. These reports already say where they looked. They stopped too early."
+    },
+    {
+     "text": "State the question, the scope and what a good answer contains",
+     "correct": true,
+     "trap": null,
+     "rationale": "The subagent did what it was told, and the steps were wrong for three companies. If it knows which prices are needed, it can find them wherever they are."
+    },
+    {
+     "text": "Block the second action in code until the first one has passed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one action must never happen before another. No price lookup puts anything at risk."
+    }
+   ],
+   "takeaway": "If steps written in advance do not match what the subagent finds, tell it what you need and leave the route open."
+  },
+  {
+   "id": "dp-goal-vs-procedure-02",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s4"
+   ],
+   "t": "t4",
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#be-clear-and-direct"
+   ],
+   "type": "single",
+   "prompt": "Before each loan, a subagent goes through a museum's photos and notes on a painting. Its prompt is \"Describe the condition of the painting, and report anything that worries you.\" The insurer wants all 18 points of its form checked in the order of the form, with an answer for each. Every report leaves out a few points, and not always the same ones. The insurer then sends it back, and a curator fills in the rest. What should the team change?",
+   "options": [
+    {
+     "text": "Block the second action in code until the first one has passed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits two actions where the second is dangerous without the first. The trouble is missing answers, not an action that came too early."
+    },
+    {
+     "text": "State the question, the scope and what a good answer contains",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits research, where only the result counts. Here the insurer has set the route as well, and a description of a good report would still leave the order open."
+    },
+    {
+     "text": "List the steps in order, and ask for a result for each one",
+     "correct": true,
+     "trap": null,
+     "rationale": "A skipped point is itself a failure here. A numbered list with a result for each point asks for exactly the coverage that the insurer wants."
+    },
+    {
+     "text": "Say what to report when nothing is found, and where it looked",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the thing asked for may not exist. All 18 points can be answered, and some were simply not covered."
+    }
+   ],
+   "takeaway": "When every step has to be done and reported, write the steps down. The route is then part of the result."
+  },
+  {
+   "id": "dp-goal-vs-procedure-03",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s4",
+    "1.4-k2"
+   ],
+   "t": "t4",
+   "src": [
+    "https://code.claude.com/docs/en/best-practices#deterministic-and-non-deterministic-instructions"
+   ],
+   "type": "single",
+   "prompt": "A subagent in a blood lab has two tools. One confirms the barcode on a tube, and the other starts a test that uses up the whole sample. Its prompt lists them as steps 1 and 2 and explains why the order matters. In 900 runs, the test was started four times without a confirmed barcode, and none of those samples could be replaced. What should the team do?",
+   "options": [
+    {
+     "text": "Say what to report when nothing is found, and where it looked",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a search that may come back empty. Here the trouble is an action that was taken too early."
+    },
+    {
+     "text": "Block the second action in code until the first one has passed",
+     "correct": true,
+     "trap": null,
+     "rationale": "A lost sample cannot be replaced, so the order must hold every time. Any prompt is missed now and then, and a block in code is not."
+    },
+    {
+     "text": "State the question, the scope and what a good answer contains",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the subagent has to find its own way to an answer. Here the way is set, and more freedom would not prevent a fifth case."
+    },
+    {
+     "text": "List the steps in order, and ask for a result for each one",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when an occasional slip is acceptable. The steps are already listed and explained, and they were still missed four times."
+    }
+   ],
+   "takeaway": "If a step must never be skipped, enforce it in code. Goals and steps in a prompt are both followed only most of the time."
+  },
+  {
+   "id": "dp-goal-vs-procedure-04",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s4"
+   ],
+   "t": "t2",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A subagent looks for late-delivery penalties in supplier contracts. Its prompt gives the question, the folders to use and the details that each find must include, and its finds are correct. For about one contract in five, though, the report says nothing at all. The coordinator cannot tell whether that contract has no penalty or could not be read, so people open the file by hand. What should the team do?",
+   "options": [
+    {
+     "text": "State the question, the scope and what a good answer contains",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a prompt that is vague about the result. This one already has all three, and the finds that it brings back are correct."
+    },
+    {
+     "text": "List the steps in order, and ask for a result for each one",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the order or full coverage of set steps is required. The way it searches works. The report is silent when the search ends with nothing."
+    },
+    {
+     "text": "Block the second action in code until the first one has passed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one action must wait for another. The subagent only reads contracts."
+    },
+    {
+     "text": "Say what to report when nothing is found, and where it looked",
+     "correct": true,
+     "trap": null,
+     "rationale": "An empty result means two different things here. If the subagent says that it found nothing and what it checked, the coordinator can tell them apart."
+    }
+   ],
+   "takeaway": "Tell the subagent what to report when the answer is not there. Otherwise \"none\" and \"failed\" look the same."
+  },
+  {
+   "id": "dp-goal-vs-procedure-05",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s4"
+   ],
+   "t": "t3",
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#research-and-information-gathering"
+   ],
+   "type": "single",
+   "prompt": "An online shoe shop's coordinator gives a subagent the prompt \"Look into our returns.\" The first report was three lines about postage. The next one, from the same prompt, was twelve pages about packaging. The coordinator needed to know which models come back most often in the past year, and why. A developer says that the subagent has too much freedom. What should the team change?",
+   "options": [
+    {
+     "text": "Block the second action in code until the first one has passed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when an action has to be held back until a check has passed. A report on returns has no such action."
+    },
+    {
+     "text": "Say what to report when nothing is found, and where it looked",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the subagent knows what it is looking for and may not find it. Here it was never told what to look for."
+    },
+    {
+     "text": "List the steps in order, and ask for a result for each one",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the route itself matters. Steps would limit the freedom, but they still would not say which question to answer."
+    },
+    {
+     "text": "State the question, the scope and what a good answer contains",
+     "correct": true,
+     "trap": null,
+     "rationale": "The prompt never says what the coordinator wants to know or when the work is done. With the question, the period and the details stated, the reports have something to aim at."
+    }
+   ],
+   "takeaway": "A vague prompt is not fixed by adding steps. Be exact about the result, and leave the route open."
+  },
+  {
+   "id": "dp-goal-vs-procedure-06",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s4"
+   ],
+   "t": "t2",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A team is rewriting the prompt of a subagent that collects heat pump prices. The new prompt gets four parts: the goal, the scope, the quality criteria, and what to do if something is missing. While sorting the lines of the old prompt, they want to put each one in the right part or leave it out. Which line belongs under the quality criteria?",
+   "options": [
+    {
+     "text": "Start with the makers' own sites, then try the trade press",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This describes the route. It belongs in a procedure where the order matters, and in this prompt it can be left out."
+    },
+    {
+     "text": "Give every price with and without the cost of installation",
+     "correct": true,
+     "trap": null,
+     "rationale": "This describes what a good answer must contain, wherever the price was found. The subagent can check its result against it."
+    },
+    {
+     "text": "Cover home units on sale in Norway, and leave out used ones",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This says what is included and what is not, so it belongs under the scope."
+    },
+    {
+     "text": "If a maker lists no price, say so and name the pages checked",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This says what to report when the answer is not there, so it belongs in the part about missing information."
+    }
+   ],
+   "takeaway": "A criterion describes the result. A line that describes how to get there is a step."
+  },
+  {
+   "id": "dp-goal-vs-procedure-07",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-k3",
+    "1.3-s4"
+   ],
+   "t": "t3",
+   "src": [
+    "https://code.claude.com/docs/en/best-practices#know-what-subagents-cost",
+    "https://code.claude.com/docs/en/agent-sdk/subagents#agentdefinition-configuration"
+   ],
+   "type": "multi",
+   "prompt": "A city archive now gives its research subagents a goal and quality criteria, and no longer a list of steps. The head of the archive has two worries: a subagent might change a catalog record while it looks around, and it might go on searching all night. Both limits have to hold even if a subagent misreads its prompt. What should the team do? Select TWO.",
+   "options": [
+    {
+     "text": "List the pages to open, in order, in the subagent's prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the order of the pages is part of the job. It takes away the freedom that research needs, and it still relies on the prompt."
+    },
+    {
+     "text": "Give the subagent only the tools for reading and searching",
+     "correct": true,
+     "trap": null,
+     "rationale": "Without a tool that can write, it cannot change a record, whatever the prompt says or however it is read."
+    },
+    {
+     "text": "Set a maximum number of turns in the subagent's settings",
+     "correct": true,
+     "trap": null,
+     "rationale": "The turn limit is a setting outside the prompt, so it ends a search that goes on too long."
+    },
+    {
+     "text": "Ask for a source and a date beside every claim that it makes",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is a good quality criterion for the report. It limits neither what the subagent can change nor how long it runs."
+    },
+    {
+     "text": "Write in the prompt that it should stop after ten searches",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits as a hint about how much effort is expected. It depends on the subagent following its prompt, and the limit must hold without that."
+    }
+   ],
+   "takeaway": "A goal prompt does not mean giving up control. Limit the tools and the turns, and judge the report by your criteria."
+  }
+ ]
+}

@@ -1,0 +1,152 @@
+{
+ "id": "complete-subagent-prompts",
+ "group": "planning",
+ "title": "What a subagent knows when it starts",
+ "ts": [
+  "1.3",
+  "1.2"
+ ],
+ "depth": "standard",
+ "minutes": 8,
+ "why": "Two subagents spend ten minutes on research. Then a third is asked to \"write the report from the findings above\". It has no findings and no \"above\". It either says so or writes something general from memory, and the research is lost between two steps that both worked.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "A subagent starts with an empty conversation",
+   "body": "A **subagent** is a separate Claude with its own context, which is everything it can see. The Claude that starts it is the **coordinator**. It uses a tool called **Agent**. That tool used to be called **Task**, and the exam may use either name.\n\nWhat a new subagent gets:\n\n- its own system prompt, which describes its role\n- the prompt the coordinator writes for this piece of work\n- its tools\n- usually the CLAUDE.md files and a snapshot of the git status, though the built-in Explore and Plan subagents start without both\n\nWhat it does **not** get:\n\n- the coordinator's conversation\n- the contents of files the coordinator has read, or results of its earlier tool calls\n- the coordinator's own system prompt\n- what other subagents found\n\nSo whatever the coordinator has learned about the task has to go in the prompt. If it is not written there, the subagent must find it again, if it can, or work without it.\n\nIn the Agent SDK you set up each type of subagent with an **AgentDefinition**. Its `description` says when to use this subagent, its `prompt` is the system prompt, and `tools` can limit what it may use. That part stays the same from run to run. The data for one task goes in the prompt of the Agent call.\n\nA small test shows it. We told Claude that the code word was heron, then had it start a subagent with only the question \"What is the code word the user gave?\" The subagent answered `UNKNOWN`. When Claude was told to put everything needed into the prompt, it wrote the word there, and the subagent answered `heron`."
+  },
+  {
+   "id": "t2",
+   "h": "Put the complete findings in the prompt",
+   "body": "Phrases like \"the findings above\" or \"the file we discussed\" point at nothing in a new subagent. Before the coordinator starts one, it should write down:\n\n- the goal, and what a good answer contains\n- the **complete findings** from earlier steps that this step depends on\n- exact file paths, error messages and decisions already made\n- the form the result should come back in\n\nWhy complete findings, when a short summary would cost fewer tokens? Because the next subagent works from what it is given. If the summary says \"costs are falling\" and drops the numbers, the dates and the sources, the report writer cannot bring them back. It leaves them out, or it fills the gap.\n\nComplete does not mean everything. The log of every search is noise. The findings that came out of those searches, with their evidence, are what the next step needs.\n\nThis also tells you where to look when a report has no numbers or sources although the research had them. The details were lost in the handover, so check what the coordinator passed on before you change the search tools or the writer."
+  },
+  {
+   "id": "t3",
+   "h": "Keep the source next to the claim, in its own field",
+   "body": "A finding has two parts. The **content** is what was found. The **metadata** is information about it: the web address, document name, page number and date.\n\nIf both are mixed into one paragraph, the source is easily lost when the next subagent rewrites that paragraph, or it ends up next to the wrong claim. The exam guide asks for a structured format that keeps the two apart when one agent passes findings to another. Give each its own labelled place:\n\n```\n<documents>\n  <document index=\"1\">\n    <source>grid-report.pdf, page 12</source>\n    <date>2026-03-04</date>\n    <document_content>\n      Battery prices fell 18 percent in 2025.\n    </document_content>\n  </document>\n</documents>\n\nWrite two sentences on battery prices.\nName the source and date for each claim.\n```\n\nNow each claim travels together with its source. JSON with the same fields does the same job. What matters is that the parts are separate and labelled.\n\nWe sent two findings to Claude, once as a short summary that left the sources out and once in labelled fields, and asked for a source after each sentence, or `[NO SOURCE]` if none was given. With the summary it could only write `[NO SOURCE]`. With the labelled fields it gave the right document, page and date for each one.\n\nFor long inputs, the docs also advise putting the documents **first** and the question at the end, as here."
+  },
+  {
+   "id": "t4",
+   "h": "Each start is new, with one exception",
+   "body": "Starting the same kind of subagent twice gives you two separate ones. The second does not remember the first. \"Continue with what you found last time\" fails for the same reason as \"the findings above\". You can ask Claude to **resume** an earlier subagent, which keeps its history. Otherwise, put what it needs in the new prompt.\n\nThe exception to the empty start is a **fork**. A fork is a subagent that copies the whole conversation so far. Use one when a side task needs so much background that writing it all down makes no sense. The exam guide also has `fork_session`, which copies the history into a separate session. Use that to try different approaches from the same shared analysis.\n\nA new subagent with a complete prompt is still the better choice when the background would get in the way. A reviewer who has not seen the author's reasoning judges the work with fresh eyes.\n\nAsk yourself: **\"If a new colleague received only this prompt, could they do the job?\"** If they would have to ask \"which file?\" or \"which findings?\", so would the subagent."
+  }
+ ],
+ "example": {
+  "situation": "A coordinator runs three subagents to prepare a market report. The first searches the web, the second reads PDF reports, and the third writes the text. The first two return good results with links and page numbers. The final report reads well, but it cites nothing, and one figure has the wrong year. The coordinator's prompt to the writer was: \"Write a market report based on the research so far. Main points: demand is growing, prices are falling.\"",
+  "thinking": [
+   "What did the writer receive? One sentence of instructions and two short points. \"The research so far\" is in the coordinator's conversation, which the writer cannot see.",
+   "Where were the links and page numbers lost? In the handover. The first two subagents did return them.",
+   "So the writer's prompt needs the complete findings from both, not two points.",
+   "How should they look? Each claim with its source, page and date in separate labelled fields, so the writer can cite it and cannot mix up the years.",
+   "Tempting: tell the writer to always cite its sources. It has none to cite, so it would leave them out or invent them.",
+   "Tempting: give the writer web search. It would repeat the research and might find different sources."
+  ],
+  "answer": "Have the coordinator put the complete findings from both subagents into the writer's prompt, each with its source, page and date in separate fields, followed by the instruction to cite every claim. The writer was not careless. It never received what it needed."
+ },
+ "contrast": {
+  "intro": "Four ways to get knowledge to the next subagent. Ask what it will be able to see.",
+  "cols": [
+   "",
+   "Complete findings in the prompt",
+   "Short summary in the prompt",
+   "Relying on it to know",
+   "A fork"
+  ],
+  "rows": [
+   [
+    "What the subagent sees",
+    "The findings, with their sources",
+    "Only what the summary kept",
+    "Nothing about the earlier work",
+    "The whole conversation so far"
+   ],
+   [
+    "What it costs you",
+    "More tokens in the prompt",
+    "Numbers, dates and sources that were left out",
+    "The earlier work",
+    "The fresh view of a new start"
+   ],
+   [
+    "Reach for it when",
+    "The next step must combine or cite findings",
+    "The next step only needs the conclusion",
+    "Never",
+    "The background is too large to write down"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "The writing subagent does not mention what the search subagent found",
+   "pick": "Put the complete findings in its prompt",
+   "because": "Subagents do not see each other's work or the coordinator's conversation."
+  },
+  {
+   "say": "The final report has claims without sources, although the research had them",
+   "pick": "Pass findings with the source, page and date in separate fields",
+   "because": "Attribution was lost in the handover, and labelled fields keep it attached."
+  },
+  {
+   "say": "A subagent asks which file or which error is meant",
+   "pick": "Add paths, messages and decisions to the prompt",
+   "because": "The coordinator knows them, but the subagent starts without them."
+  },
+  {
+   "say": "The second call to the same subagent has forgotten the first",
+   "pick": "Repeat what it needs in the prompt, or resume it",
+   "because": "Each start creates a new subagent with no memory of earlier ones."
+  },
+  {
+   "say": "A review should not be influenced by the author's reasoning",
+   "pick": "A new subagent, not a fork",
+   "because": "A fork copies the conversation, and the reasoning with it."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Subagents are started with the Task tool, and `allowedTools` must include \"Task\" for a coordinator to use it.",
+   "docs": "The tool is now called Agent, and Task still works as another name for it in settings. `allowedTools` is a list of tools that run without asking. Agent does not ask before running, so leaving it off that list does not by itself stop a coordinator.",
+   "exam": "If a coordinator never starts subagents and its `allowedTools` lacks Task (or Agent), choose the answer that adds it. In a real project, look for a rule that blocks Agent, or a `tools` list that leaves it out."
+  },
+  {
+   "guide": "Subagents do not automatically inherit the parent's context.",
+   "docs": "True for every subagent except a fork, which copies the whole conversation. Other subagents still get their tools and usually the CLAUDE.md files.",
+   "exam": "Assume a subagent sees none of the conversation unless the question says it is a fork."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Subagents: what loads at startup",
+   "url": "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+  },
+  {
+   "label": "Agent SDK: what subagents inherit",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit"
+  },
+  {
+   "label": "Subagents: fork the current conversation",
+   "url": "https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation"
+  },
+  {
+   "label": "Subagents: resume subagents",
+   "url": "https://code.claude.com/docs/en/sub-agents#resume-subagents"
+  },
+  {
+   "label": "Prompting best practices: long context prompting",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting"
+  },
+  {
+   "label": "Agent SDK: allow and deny rules",
+   "url": "https://code.claude.com/docs/en/agent-sdk/permissions#allow-and-deny-rules"
+  },
+  {
+   "label": "Agent SDK: AgentDefinition configuration",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents#agentdefinition-configuration"
+  },
+  {
+   "label": "How Claude Code works: resume or fork sessions",
+   "url": "https://code.claude.com/docs/en/how-claude-code-works#resume-or-fork-sessions"
+  }
+ ]
+}

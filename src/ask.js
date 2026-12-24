@@ -1,4 +1,4 @@
-// "Ask Claude" tutor for Practitioner questions.
+// "Ask Claude" tutor for Practitioner and Deep practice questions.
 // GET  /api/ask/status?email=...  -> { enabled, left } so the page knows whether to show the button.
 // POST /api/ask                    -> streams Claude's reply as plain text.
 //
@@ -23,6 +23,7 @@ const TRAP_NAMES = {
   "over-engineering": "Over-engineering", "sentiment-escalation": "Sentiment-based escalation",
   "tool-bloat": "Tool bloat", "batch-for-blocking": "Batch API for blocking work", "self-review": "Self-review",
   "text-signal-loops": "Text-signal loops", "symptom-fix": "Fixing the symptom", "wrong-scope": "Wrong scope",
+  "lookalike-detail": "Lookalike detail", "wrong-fit": "Right idea, wrong situation",
 };
 
 const json = (data, status = 200) =>
@@ -37,6 +38,15 @@ async function usage(env, email) {
   return { mine: +mine || 0, all: +all || 0, d };
 }
 
+// Take one message from today's allowance. False when it is used up.
+// Counts are best-effort (KV is eventually consistent), which is fine for a soft daily cap.
+async function spend(env, email) {
+  const u = await usage(env, email), L = limits(env), ttl = { expirationTtl: 3 * 86400 };
+  if (u.mine >= L.perEmail || u.all >= L.global) return false;
+  await Promise.all([env.PROGRESS.put(`ask:${email}:${u.d}`, String(u.mine + 1), ttl), env.PROGRESS.put(`ask:all:${u.d}`, String(u.all + 1), ttl)]);
+  return true;
+}
+
 // The guide's section 6 lines, uploaded to KV under "guide-lines" from the gitignored local copy.
 // Optional: without them the tutor still has the question, every option's explanation and the takeaway.
 let guideLines;
@@ -45,7 +55,23 @@ async function loadGuideLines(env) {
   return guideLines;
 }
 
-function systemPrompt({ s, q }, order, picked, answered, conf, lines) {
+// Deep practice content is served as a static file, so the Worker reads it from there instead of bundling it twice.
+let track;
+async function loadTrack(env, url) {
+  if (!track) { const r = await env.ASSETS.fetch(new Request(new URL("/track.json", url))); track = r.ok ? await r.json() : null; }
+  return track;
+}
+// Mock exam questions are left out on purpose: they are meant to be answered without help.
+async function trackQuestion(env, url, qid) {
+  const t = await loadTrack(env, url); if (!t) return null;
+  for (const [id, qs] of Object.entries(t.questions)) {
+    const q = qs.find(x => x.id === qid), l = t.lessons[id];
+    if (q && l) return { s: { title: l.title, setup: "The situation is described in the question itself." }, q, section: l.theory.find(x => x.id === q.t) };
+  }
+  return null;
+}
+
+function systemPrompt({ s, q, section }, order, picked, answered, conf, lines) {
   const shown = order.map((i, k) => `${LETTERS[k]}. ${q.options[i].text}`).join("\n");
   const letterOf = i => LETTERS[order.indexOf(i)];
   const parts = [
@@ -73,6 +99,7 @@ function systemPrompt({ s, q }, order, picked, answered, conf, lines) {
       return `${LETTERS[k]} (${o.correct ? "correct" : `wrong; trap: ${TRAP_NAMES[o.trap] || o.trap}`}): ${o.rationale}`;
     }).join("\n") + `\n</option_explanations>\n<takeaway>${q.takeaway}</takeaway>`);
   }
+  if (section && answered) parts.push(`<lesson_section title="${section.h}">\n${section.body}\n</lesson_section>`);
   const g = (q.lines || []).map(l => lines && lines[l] ? `- ${l}: ${lines[l]}` : null).filter(Boolean);
   if (g.length) parts.push(`<exam_guide_lines task_statement="${q.ts}">\n${g.join("\n")}\n</exam_guide_lines>`);
   return parts.join("\n\n");
@@ -105,18 +132,14 @@ export async function handleAsk(request, env, url) {
   const email = String(body.email || "").trim().toLowerCase();
   if (!allowed(env, email)) return json({ error: "Ask Claude isn't enabled for this email." }, 403);
   if (!env.ANTHROPIC_API_KEY && env.ASK_MOCK !== "1") return json({ error: "Ask Claude isn't set up yet." }, 503);
-  const item = QUESTIONS[body.qid];
+  const item = QUESTIONS[body.qid] || await trackQuestion(env, url, body.qid);
   if (!item) return json({ error: "unknown question" }, 400);
   const n = item.q.options.length;
   const order = Array.isArray(body.order) && body.order.length === n && new Set(body.order).size === n && body.order.every(i => Number.isInteger(i) && i >= 0 && i < n) ? body.order : [...Array(n).keys()];
   const picked = Array.isArray(body.picked) ? body.picked.filter(i => Number.isInteger(i) && i >= 0 && i < n) : [];
   if (!validMessages(body.messages)) return json({ error: "invalid messages" }, 400);
 
-  const u = await usage(env, email), L = limits(env);
-  if (u.mine >= L.perEmail || u.all >= L.global) return json({ error: "You've reached today's Ask Claude limit. It resets at midnight UTC." }, 429);
-  // Counts are best-effort (KV is eventually consistent), which is fine for a soft daily cap.
-  const ttl = { expirationTtl: 3 * 86400 };
-  await Promise.all([env.PROGRESS.put(`ask:${email}:${u.d}`, String(u.mine + 1), ttl), env.PROGRESS.put(`ask:all:${u.d}`, String(u.all + 1), ttl)]);
+  if (!await spend(env, email)) return json({ error: "You've reached today's Ask Claude limit. It resets at midnight UTC." }, 429);
 
   const system = systemPrompt(item, order, picked, !!body.answered, body.conf, await loadGuideLines(env));
   const headers = { "content-type": "text/plain; charset=utf-8", "cache-control": "no-store" };

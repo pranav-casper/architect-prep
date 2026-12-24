@@ -1,0 +1,440 @@
+{
+ "obj": "context-fork",
+ "questions": [
+  {
+   "id": "dp-context-fork-01",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t2",
+   "lines": [
+    "3.2-s2",
+    "3.2-k3"
+   ],
+   "type": "single",
+   "prompt": "An escape room company's `/puzzle-ideas` skill invents about 40 puzzles for the room typed after it, argues against most of them and ends with the best three. A developer runs it while she programs a room with Claude. Afterwards Claude keeps building rejected puzzles into her code. She wants only the best three to arrive in the conversation she is working in. How should the skill run?",
+   "options": [
+    {
+     "text": "Run it in a new, separate session",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits work that has nothing to do with the current conversation. Here the best three have to arrive in it."
+    },
+    {
+     "text": "Run it in the current conversation",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a short skill, or one that builds on the discussion. Here all 40 ideas and the arguments against them would stay in the conversation, as they do now."
+    },
+    {
+     "text": "Run it as a skill with `context: fork`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The skill needs only the name of the room. A subagent does the inventing and rejecting in its own context, and only the result comes back."
+    },
+    {
+     "text": "Continue in a session from `fork_session`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a second direction should carry on by itself from the same history. Here one short result has to come back."
+    }
+   ],
+   "takeaway": "If a skill explores many ideas and you want only the outcome, run it with `context: fork`.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+   ]
+  },
+  {
+   "id": "dp-context-fork-02",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t2",
+   "lines": [
+    "3.2-k3",
+    "3.2-s2"
+   ],
+   "type": "single",
+   "prompt": "A legal software team has a `/cite-check` skill. It opens every court document that a brief refers to, often 50 of them, and ends with a short list of wrong citations. Developers type the path of the brief after the command. They run it in the middle of other work, and afterwards Claude mixes up what they had agreed on before. What should the team change?",
+   "options": [
+    {
+     "text": "Run the skill with a path argument",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the skill does not know what to work on. Here developers already give it the path of the brief."
+    },
+    {
+     "text": "Run the skill without `context: fork`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a skill that needs the discussion. This one needs only a path, and without a fork all 50 documents stay in the conversation."
+    },
+    {
+     "text": "Run the skill with `agent: Explore`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a forked skill that should only read. The `agent` field picks the type of subagent for a fork. It does not move the work out of the conversation by itself."
+    },
+    {
+     "text": "Run the skill with `context: fork`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The skill reads a lot, concludes a little and needs nothing from the chat. In a subagent, the 50 documents stay out and only the list comes back."
+    }
+   ],
+   "takeaway": "A skill that reads a lot and returns a little should run in its own context.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+   ]
+  },
+  {
+   "id": "dp-context-fork-03",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t4",
+   "lines": [
+    "3.2-k2",
+    "3.2-k3"
+   ],
+   "type": "single",
+   "prompt": "A museum's `/alt-text-audit` skill lists images that have no description. Its frontmatter has `context: fork` and `agent: Explore`. The folder to check is typed after the command, and the skill's text describes the steps in full. The project's `CLAUDE.md` says that decorative images in `themes/` are exempt. The audits left those images out until someone added the `agent` line last month, and since then they list them. What explains this?",
+   "options": [
+    {
+     "text": "The subagent started without `CLAUDE.md`",
+     "correct": true,
+     "trap": null,
+     "rationale": "Explore subagents start without the `CLAUDE.md` files, so this one never saw the exemption. The team should write it into the skill."
+    },
+    {
+     "text": "The subagent was given no clear task",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a skill that holds only conventions. Here the steps are complete and the audit does run."
+    },
+    {
+     "text": "The subagent sent back only a summary",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a detail from the work is missing in the main conversation. Here the result itself is wrong."
+    },
+    {
+     "text": "The subagent started without the discussion",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This matters when a skill relies on something said earlier. It was just as true before the `agent` line was added, and the exemption is in a file, not in the chat."
+    }
+   ],
+   "takeaway": "An Explore fork does not get `CLAUDE.md`. Put the project rules it needs into the skill.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent",
+    "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+   ]
+  },
+  {
+   "id": "dp-context-fork-04",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t1",
+   "lines": [
+    "3.2-k2",
+    "3.2-k3"
+   ],
+   "type": "single",
+   "prompt": "A team's `/pick-name` skill is 15 lines long and opens no files. It suggests names for whatever has just been built in the conversation. People usually reject a few, give a hint and ask for more. All the team's other skills run isolated, and a colleague wants to treat this one the same way. How should it run?",
+   "options": [
+    {
+     "text": "Run it in a new, separate session",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits work that has nothing to do with the conversation. Here the names are for what was just built, and a new session would not know what that is."
+    },
+    {
+     "text": "Run it in the current conversation",
+     "correct": true,
+     "trap": null,
+     "rationale": "The skill builds on what was just said, people steer it, and it adds only a few lines. That is what a normal skill run is good at."
+    },
+    {
+     "text": "Continue in a session from `fork_session`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when two directions should each go on separately. Here the names are needed in the work that is already going on."
+    },
+    {
+     "text": "Run it as a skill with `context: fork`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits the team's skills that read a lot. This one would start empty and would not know what it should name."
+    }
+   ],
+   "takeaway": "A short skill that builds on the discussion should stay in the conversation.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+   ]
+  },
+  {
+   "id": "dp-context-fork-05",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t3",
+   "lines": [
+    "3.2-k2",
+    "3.2-s2"
+   ],
+   "type": "single",
+   "prompt": "A `/slow-calls` skill has `context: fork`. Its text says: \"Read the load test reports of the service we are working on and list the three slowest calls.\" The reports are in `reports/<service>/`, there are 14 services, and the reports run to thousands of lines that nobody wants in the conversation. A developer who has been working on `checkout` starts the skill and gets the slowest calls of `search`. What should the team change?",
+   "options": [
+    {
+     "text": "Run the skill with `context: fork`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a skill whose reading fills the conversation. Here it already runs that way, and the reports do stay out."
+    },
+    {
+     "text": "Run the skill without `context: fork`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a skill that needs much of the discussion. Here one name is missing, and thousands of report lines would land in the conversation."
+    },
+    {
+     "text": "Run the skill with a path argument",
+     "correct": true,
+     "trap": null,
+     "rationale": "The subagent cannot see which service \"we\" are working on. With `reports/checkout/` passed in and used in the text, the task is complete."
+    },
+    {
+     "text": "Run the skill with `agent: Explore`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the skill should only be able to read. Here it read the wrong folder, and an Explore subagent would not know the service either."
+    }
+   ],
+   "takeaway": "A forked skill knows only what its text and its arguments say. Pass in what it needs.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+   ]
+  },
+  {
+   "id": "dp-context-fork-06",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t5",
+   "lines": [
+    "3.2-s2",
+    "3.2-k3"
+   ],
+   "type": "multi",
+   "prompt": "A school software team has five skills. `/tone-rules` lists how to word messages to parents. `/schema-map` reads about 80 table definitions of the database you name and returns one page. `/next-steps` suggests what to do after the current discussion. `/term-check` opens every page of the site you name and lists outdated terms. `/fix-titles` changes titles one by one and asks you to approve each. Which two should get `context: fork`? Select TWO.",
+   "options": [
+    {
+     "text": "The `/next-steps` skill",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "It would fit if it worked from a file. It depends on the current discussion, which a forked skill cannot see."
+    },
+    {
+     "text": "The `/schema-map` skill",
+     "correct": true,
+     "trap": null,
+     "rationale": "It reads about 80 definitions, returns one page and needs only the name of the database."
+    },
+    {
+     "text": "The `/tone-rules` skill",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "It would fit if it also said what to write. It holds rules and no task, so a fresh subagent would have nothing to do."
+    },
+    {
+     "text": "The `/fix-titles` skill",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "It would fit if it could run without questions. You steer it title by title, so it belongs in the conversation."
+    },
+    {
+     "text": "The `/term-check` skill",
+     "correct": true,
+     "trap": null,
+     "rationale": "It opens a whole site, returns a list and needs only the name of the site."
+    }
+   ],
+   "takeaway": "Fork a skill that is a complete task, reads a lot and needs nothing from the chat.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+   ]
+  },
+  {
+   "id": "dp-context-fork-07",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t5",
+   "lines": [
+    "3.2-s5",
+    "3.2-s2"
+   ],
+   "type": "single",
+   "prompt": "About once a month, a bike rental team finishes a feature and asks Claude for the announcement to customers. Claude writes it at the end of the same conversation, from what was discussed while the feature was built, and it checks two points with the developer on the way. The team wants to write down its seven steps for this, so that everyone works the same way. Where should the steps go?",
+   "options": [
+    {
+     "text": "In a skill without `context: fork`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The steps belong to an occasional task, so they load only when it comes up. Without the fork, Claude can use the discussion and ask its two questions."
+    },
+    {
+     "text": "In a skill with `context: fork`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits an occasional task that can be described in full without the chat. Here the subagent would not know what was discussed about the feature."
+    },
+    {
+     "text": "In the project's `CLAUDE.md` file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits what every session needs. The announcement comes once a month, so the seven steps would sit unused in nearly all sessions."
+    },
+    {
+     "text": "In a subagent in `.claude/agents/`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a specialist that takes on complete tasks. It starts without the conversation too, and the announcement is written from it."
+    }
+   ],
+   "takeaway": "Steps for an occasional task go in a skill. Fork it only if it can do without the conversation.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent",
+    "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+   ]
+  },
+  {
+   "id": "dp-context-fork-08",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t3",
+   "lines": [
+    "3.2-k2",
+    "3.2-k3"
+   ],
+   "type": "single",
+   "prompt": "A travel company's `api-names` skill lists how endpoints and fields have to be named, and nothing else. Claude used it while writing endpoints, and the names were right. Last week a colleague added `context: fork`, so that the skill would stay out of the way. Now Claude still calls the skill, a short reply comes back, and the new endpoints have wrong names. What should the team change?",
+   "options": [
+    {
+     "text": "Run the skill without `context: fork`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The naming rules are needed where Claude writes the endpoints. In a fork they reach a subagent that has no task, and the main conversation never gets them."
+    },
+    {
+     "text": "Run the skill with `agent: Explore`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a forked skill that has a task and should only read. This skill has no task, whichever subagent gets it."
+    },
+    {
+     "text": "Run the skill with a path argument",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a task that lacks its target. A path would not turn a list of names into a task, and the rules would still be in the wrong place."
+    },
+    {
+     "text": "Run the skill with `context: fork`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a task that reads a lot. It is the setting that caused the problem here."
+    }
+   ],
+   "takeaway": "Conventions belong in the conversation where the work happens, not in a fork.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+   ]
+  },
+  {
+   "id": "dp-context-fork-09",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t2",
+   "lines": [
+    "3.2-k3",
+    "3.2-s2"
+   ],
+   "type": "single",
+   "prompt": "A ferry company's `/log-digest` skill has `context: fork`. It reads 70 log files from the booking system and answers with five likely causes, and developers find them accurate. One of them then asks in the main conversation for the exact log line behind the second cause. Claude says it has to open the logs again. What explains this?",
+   "options": [
+    {
+     "text": "The subagent started without the discussion",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This matters when the skill needs something that was said earlier. Here it found the right causes without the chat."
+    },
+    {
+     "text": "The subagent was given no clear task",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when nothing useful comes back. Here the five causes are accurate."
+    },
+    {
+     "text": "The subagent sent back only a summary",
+     "correct": true,
+     "trap": null,
+     "rationale": "The 70 files were read in the subagent's own context. The five causes came back, and the log lines did not."
+    },
+    {
+     "text": "The subagent started without `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a result ignores a project rule. Here the result is right, and only a detail behind it is missing."
+    }
+   ],
+   "takeaway": "What a forked skill read stays with the subagent. If you need a detail later, ask for it in the result.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent"
+   ]
+  },
+  {
+   "id": "dp-context-fork-10",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t3",
+   "lines": [
+    "3.2-k3",
+    "3.2-k2"
+   ],
+   "type": "multi",
+   "prompt": "A developer has discussed refunds with Claude for an hour. In that time Claude has read 20 files, and she has run two other skills. She then types `/trace src/refunds`. This skill has `context: fork`, and its text uses `$ARGUMENTS`. What does the subagent have when it starts? Select TWO.",
+   "options": [
+    {
+     "text": "The files that Claude had read",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "A conversation fork would have these, because it copies the history. A skill with `context: fork` starts fresh and has to open files itself."
+    },
+    {
+     "text": "The other skills she had run",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "A conversation fork would have what those skills added to the chat. This subagent starts fresh and gets only the text of `/trace`."
+    },
+    {
+     "text": "The folder name that she typed",
+     "correct": true,
+     "trap": null,
+     "rationale": "`$ARGUMENTS` in the skill's text is replaced by what she typed, so the folder is part of the prompt."
+    },
+    {
+     "text": "The messages from the last hour",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "A conversation fork would have these. `context: fork` copies no history, despite its name."
+    },
+    {
+     "text": "The instructions in the skill",
+     "correct": true,
+     "trap": null,
+     "rationale": "The text of `SKILL.md` becomes the subagent's prompt."
+    }
+   ],
+   "takeaway": "A skill with `context: fork` starts with its own text and its arguments, and with nothing from your conversation.",
+   "src": [
+    "https://code.claude.com/docs/en/skills#run-skills-in-a-subagent",
+    "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,450 @@
+{
+ "obj": "config-mechanism",
+ "questions": [
+  {
+   "id": "dp-config-mechanism-01",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t4",
+   "lines": [
+    "3.2-s5",
+    "3.3-k2"
+   ],
+   "type": "single",
+   "prompt": "When a supplier sends a new price list, someone at a furniture retailer asks Claude to load it. That happens about once a month and takes nine steps in a fixed order. The steps change files in `pricing/`. People edit the same files every day for discounts and bug fixes, and that work does not involve the nine steps. Until now the steps have been pasted into the chat from a wiki page. Where should they go?",
+   "options": [
+    {
+     "text": "A rule file with `paths`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits conventions that hold whenever certain files are touched. Here people edit the same files every day for other work, so the nine steps would load far too often."
+    },
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits facts that every session needs. The price list comes once a month, so the steps would sit unused in nearly all sessions."
+    },
+    {
+     "text": "A skill in the project",
+     "correct": true,
+     "trap": null,
+     "rationale": "The nine steps belong to one occasional task. As a skill they load when someone runs it or asks for that task, and otherwise only the description takes up space."
+    },
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a tool call has to be checked before it runs. Nothing here has to be blocked. Claude needs to know the steps."
+    }
+   ],
+   "takeaway": "A procedure for an occasional task goes in a skill, even if it always touches the same folder.",
+   "src": [
+    "https://code.claude.com/docs/en/skills",
+    "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-02",
+   "domain": 1,
+   "ts": "1.5",
+   "t": "t6",
+   "lines": [
+    "1.5-k2",
+    "1.5-s3"
+   ],
+   "type": "single",
+   "prompt": "A rental platform's agent calls the `publish_listing` tool about 200 times a day. By law, a flat may go online only after `check_energy_label` has returned a pass for the same address. The agent's instructions say so clearly, and an audit still found three flats that went online without the check. Where should this requirement go?",
+   "options": [
+    {
+     "text": "A deny rule in settings",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the tool should never be used. Here it is used 200 times a day and is only wrong when the check is missing, which a fixed pattern cannot see."
+    },
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": true,
+     "trap": null,
+     "rationale": "Whether the call is allowed depends on what happened earlier. A script can look for the passed check and stop the call when there is none."
+    },
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits conventions where a slip can be corrected. The agent already has clear instructions, and three flats still went online."
+    },
+    {
+     "text": "A rule file with `paths`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits guidance about certain files. The requirement is about a tool call, and it would still be text that Claude may miss."
+    }
+   ],
+   "takeaway": "A condition that depends on an earlier step needs logic, so it needs a hook.",
+   "src": [
+    "https://code.claude.com/docs/en/hooks-guide#how-hooks-work",
+    "https://code.claude.com/docs/en/permissions#manage-permissions"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-03",
+   "domain": 1,
+   "ts": "1.5",
+   "t": "t5",
+   "lines": [
+    "1.5-k2",
+    "1.5-s2"
+   ],
+   "type": "single",
+   "prompt": "A wind farm operator added a hook to keep Claude from editing `limits.yaml`. It is set to run before each edit, and its log shows that it does: each time, the script writes \"limits.yaml is locked, edit refused\". A second later the file is changed anyway. What is the most likely cause?",
+   "options": [
+    {
+     "text": "The hook points to a wrong path",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the script never starts. Here it wrote a line to its log every time."
+    },
+    {
+     "text": "The hook runs on `PostToolUse`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the script runs only after the change. Here it ran before each edit."
+    },
+    {
+     "text": "The hook watches a different tool",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when an edit leaves no trace in the log. Here the log has a line for every edit, with the right file name."
+    },
+    {
+     "text": "The script ends with exit code 1",
+     "correct": true,
+     "trap": null,
+     "rationale": "The script ran in time and made the right decision, but Claude Code treats exit code 1 as a failed hook and lets the call go ahead. Exit code 2 blocks it."
+    }
+   ],
+   "takeaway": "A hook that should block has to end with exit code 2. With exit code 1 the call goes ahead.",
+   "src": [
+    "https://code.claude.com/docs/en/hooks#other-exit-codes",
+    "https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-04",
+   "domain": 3,
+   "ts": "3.3",
+   "t": "t3",
+   "lines": [
+    "3.3-s2",
+    "3.3-k1",
+    "3.3-k3"
+   ],
+   "type": "single",
+   "prompt": "A game studio keeps its shader files (`*.shader`) next to the scenes that use them, in about 40 folders. Each one must declare its precision in the first line. The nightly build lists every file that doesn't, so a miss costs someone a quick fix the next morning. Most people work on game logic and go weeks without opening a shader. Where should this instruction go?",
+   "options": [
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a miss must never get through. Here the build finds it and the fix is quick, so a script to maintain is more than the problem needs."
+    },
+    {
+     "text": "A rule file with `paths`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The instruction matters for one kind of file in many folders. A pattern such as `**/*.shader` brings it in when Claude works with one and leaves it out of all other sessions."
+    },
+    {
+     "text": "A skill in the project",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a task that someone asks for. Here the instruction has to be there whenever a shader is opened, and nobody should have to call for it."
+    },
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits what every session needs. Most sessions here never touch a shader and would carry the text for nothing."
+    }
+   ],
+   "takeaway": "One kind of file in many folders points to a rule file with `paths`.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#path-specific-rules",
+    "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-05",
+   "domain": 3,
+   "ts": "3.1",
+   "t": "t2",
+   "lines": [
+    "3.1-k1",
+    "3.2-s5"
+   ],
+   "type": "single",
+   "prompt": "A payments start-up stores every amount as a whole number of cents, in the API, the mobile app, the reports and the scripts. This is not written down anywhere yet. Several times a week Claude writes a decimal amount, a unit test fails, and the fix takes a minute. The lead calls this the most important convention in the code. Where should it go?",
+   "options": [
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a slip does lasting damage. Here a test catches each one and the fix takes a minute, and a script would have to work out which numbers are amounts."
+    },
+    {
+     "text": "A deny rule in settings",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a tool, command or folder that is off limits. Here Claude may write to all of these files. It only has to know the format."
+    },
+    {
+     "text": "A rule file with `paths`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits one kind of file or one area. This convention holds in the API, the app, the reports and the scripts alike."
+    },
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": true,
+     "trap": null,
+     "rationale": "It applies to nearly all work in the repository, and a slip is caught and cheap. So Claude should know it from the start of every session."
+    }
+   ],
+   "takeaway": "A convention for all work, where a slip is cheap to fix, belongs in the project's `CLAUDE.md`.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#how-claude-md-files-load",
+    "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-06",
+   "domain": 3,
+   "ts": "3.1",
+   "t": "t3",
+   "lines": [
+    "3.1-k3",
+    "3.1-k4",
+    "3.3-k1"
+   ],
+   "type": "multi",
+   "prompt": "A developer starts Claude Code in the root of a repository and has not typed anything yet. The root `CLAUDE.md` contains the line `@docs/glossary.md`. In `.claude/rules/`, `naming.md` has the setting `paths: [\"src/**\"]` at the top, and `charts.md` starts directly with the heading \"Charts in the web app\". There is also an `audit` skill, and a `CLAUDE.md` in `billing/`. Which texts are already in context in full? Select TWO.",
+   "options": [
+    {
+     "text": "The rule file about naming",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would be true without its `paths` setting. With it, the file waits until Claude works with something in `src/`."
+    },
+    {
+     "text": "The glossary file in `docs/`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The root `CLAUDE.md` imports it with `@`, and imported text loads together with the file that imports it."
+    },
+    {
+     "text": "The steps of the audit skill",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This becomes true once the skill is used. Until then Claude normally sees only its name and description."
+    },
+    {
+     "text": "The rule file about charts",
+     "correct": true,
+     "trap": null,
+     "rationale": "It has no `paths` setting. Its heading mentions the web app, but without `paths` it loads at the start of every session."
+    },
+    {
+     "text": "The `CLAUDE.md` in `billing/`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would be true if the session had been started in `billing/`. From the root, it waits until Claude works with a file in that folder."
+    }
+   ],
+   "takeaway": "Imports and rule files without `paths` load at the start. Rules with `paths`, subfolder files and skills wait.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#how-claude-md-files-load",
+    "https://code.claude.com/docs/en/memory#path-specific-rules",
+    "https://code.claude.com/docs/en/skills"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-07",
+   "domain": 1,
+   "ts": "1.5",
+   "t": "t1",
+   "lines": [
+    "1.5-k3",
+    "1.5-s3"
+   ],
+   "type": "single",
+   "prompt": "A maker of infusion pumps stores settings in `*.limits.json` files in six product folders. `max_rate` must stay at or below the value in an approved table. Claude had this instruction in front of it each time it opened such a file, and in 90 edits it still wrote a higher value twice. One of them was found only on a finished pump. No such edit may get through again. Where should the check go?",
+   "options": [
+    {
+     "text": "A rule file with `paths`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits guidance for one kind of file. Claude already had the instruction at the right moment, and arriving on time does not make it binding."
+    },
+    {
+     "text": "A skill in the project",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits steps for a task that someone asks for. It would still be text for Claude to follow, and only when the skill is used."
+    },
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": true,
+     "trap": null,
+     "rationale": "The check has to hold every time and it compares a value with a table. A script can do that before the edit and stop it, whatever Claude has decided."
+    },
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits conventions for all work where a slip can be fixed. Here a slip reached a finished pump, and Claude had already read the instruction."
+    }
+   ],
+   "takeaway": "If the right text was in context and the rule still broke, move it from guidance to enforcement.",
+   "src": [
+    "https://code.claude.com/docs/en/hooks-guide#how-hooks-work",
+    "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-08",
+   "domain": 1,
+   "ts": "1.5",
+   "t": "t5",
+   "lines": [
+    "1.5-k1",
+    "1.5-s1"
+   ],
+   "type": "single",
+   "prompt": "A telecom company's support agent reads tickets through a vendor's `search_tickets` tool. The results contain customers' home addresses, and the privacy officer wants those kept from Claude entirely. The agent needs the rest of each ticket to do its job, and the vendor will not change the tool. What should the team set up?",
+   "options": [
+    {
+     "text": "A `PostToolUse` hook that edits the result",
+     "correct": true,
+     "trap": null,
+     "rationale": "The addresses first appear in the tool's result. A hook that fires after the tool can replace the result before Claude sees it, and the rest of the ticket gets through."
+    },
+    {
+     "text": "A `PreToolUse` hook that blocks the search",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when certain searches should not run at all. Here every search is needed, and before the call there is no result to clean."
+    },
+    {
+     "text": "A deny rule that names the search tool",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when nobody should use the tool. Here the agent cannot do its job without it."
+    },
+    {
+     "text": "A `CLAUDE.md` line about home addresses",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude may see the addresses and should leave them out of its replies. Here they must not reach Claude at all."
+    }
+   ],
+   "takeaway": "To change what Claude gets to see from a tool, use a `PostToolUse` hook.",
+   "src": [
+    "https://code.claude.com/docs/en/hooks#posttooluse-decision-control",
+    "https://code.claude.com/docs/en/hooks-guide#how-hooks-work"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-09",
+   "domain": 1,
+   "ts": "1.5",
+   "t": "t6",
+   "lines": [
+    "1.5-k3"
+   ],
+   "type": "single",
+   "prompt": "An accounting firm keeps finished months in `ledger/closed/` and the current month in `ledger/open/`. Claude works in `ledger/open/` all day, but it must never edit a file in `ledger/closed/`, whoever asks and whatever the reason. Last week it \"corrected\" a finished month, although its instructions forbid that. The restriction has to hold every time. If more than one setup can do that, the team wants the one with less to maintain. Where should it go?",
+   "options": [
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a slip is acceptable now and then. The instructions already forbid the edit, and it happened anyway."
+    },
+    {
+     "text": "A deny rule in settings",
+     "correct": true,
+     "trap": null,
+     "rationale": "The folder describes the whole restriction, so one fixed pattern such as `Edit(./ledger/closed/**)` covers it. Claude Code enforces it, and there is no script to look after."
+    },
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits if a date or a status decided which months are closed. Here the folder already says it, so a script would only be one more thing to maintain."
+    },
+    {
+     "text": "A rule file with `paths`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits advice on how to edit certain files. It would load for the closed folder, but Claude could still make the edit."
+    }
+   ],
+   "takeaway": "If a folder or a name describes the whole restriction, a deny rule is enough. No script is needed.",
+   "src": [
+    "https://code.claude.com/docs/en/permissions#manage-permissions",
+    "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+   ]
+  },
+  {
+   "id": "dp-config-mechanism-10",
+   "domain": 3,
+   "ts": "3.2",
+   "t": "t6",
+   "lines": [
+    "3.2-s5",
+    "1.5-k3"
+   ],
+   "type": "multi",
+   "prompt": "A biotech team has two requests. Its data catalogue offers Claude 12 tools, and nobody may ever use the one called `delete_dataset`, whatever the reason. And when a freezer alarm goes off, every few months, the person on call asks Claude for a loss report, which means collecting data from five places and filling in fixed headings. Which two places fit these requests? Select TWO.",
+   "options": [
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits if deleting were allowed under some condition that a script has to check. Here the tool is off limits without exceptions."
+    },
+    {
+     "text": "A rule file with `paths`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits conventions for one kind of file. Neither request starts with a file being opened."
+    },
+    {
+     "text": "A deny rule in settings",
+     "correct": true,
+     "trap": null,
+     "rationale": "The first request names one tool and allows no exceptions. That is a fixed pattern, and Claude Code enforces it."
+    },
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits what every session needs. The report comes up every few months, and a ban written here would only be advice."
+    },
+    {
+     "text": "A skill in the project",
+     "correct": true,
+     "trap": null,
+     "rationale": "The report is a procedure for a rare task. As a skill, its steps load when someone asks for the report."
+    }
+   ],
+   "takeaway": "Ask first whether it must hold every time, then when it is needed.",
+   "src": [
+    "https://code.claude.com/docs/en/permissions#manage-permissions",
+    "https://code.claude.com/docs/en/skills",
+    "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+   ]
+  }
+ ]
+}

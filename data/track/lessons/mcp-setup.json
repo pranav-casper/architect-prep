@@ -1,0 +1,165 @@
+{
+ "id": "mcp-setup",
+ "group": "mechanism",
+ "title": "Where an MCP server's setup lives, and who gets it",
+ "ts": [
+  "2.4"
+ ],
+ "depth": "standard",
+ "minutes": 9,
+ "why": "A developer connects Claude Code to the team's issue tracker, commits their work and says it is ready. Nobody else gets it. Another developer does share the setup file, with their access token inside it. Both mistakes come from the same gap: not knowing which file the setup is written to, and who reads that file.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "Two places, two audiences",
+   "body": "An **MCP server** gives Claude Code access to something outside your code, such as an issue tracker or a database. MCP (Model Context Protocol) is the open standard these servers follow. Claude Code has to be told which servers exist and how to reach them. That entry is written in a file, and the file decides who gets the server.\n\n- **Project scope** uses `.mcp.json` in the root folder of the project. You commit it with the code, so everyone who clones the repository gets the same servers.\n- **User scope** uses `~/.claude.json` in your own home folder. It loads in all your projects, for you only. It is not part of the project's repository.\n\n```\nclaude mcp add --transport http tracker --scope project https://tracker.example.com/mcp\nclaude mcp add --transport http my-notes --scope user https://notes.example.com/mcp\n```\n\nSo the first question is not \"what does this server do?\" It is **\"who should have it?\"** If the answer is the team in this repository, use project scope. If the answer is me, wherever I work, use user scope."
+  },
+  {
+   "id": "t2",
+   "h": "The third place: local, which is the default",
+   "body": "The current docs add one more scope, and it is the one you get when you do not choose. `claude mcp add` without `--scope` uses **local scope**: only you, and only in this project.\n\nThe surprising part is the file. Local servers are also stored in `~/.claude.json`, the same file as user scope. The difference is where in the file they sit:\n\n```\n{\n  \"mcpServers\": { \"my-notes\": { } },\n  \"projects\": {\n    \"/work/shop\": {\n      \"mcpServers\": { \"tracker-test\": { } }\n    }\n  }\n}\n```\n\nAn entry at the top level loads in all your projects. An entry under a project's path loads in that project only.\n\nSo \"it is in `~/.claude.json`\" does not tell you the scope. Look at the position, or ask **\"in this project only, or in all of them?\"**\n\nLocal scope fits an experiment in one repository, or a server with credentials you do not want in version control. It also explains how a server can work for the person who added it and for nobody else: they left out `--scope project`, so the entry went into their own file.\n\nA server can also be loaded without storing an entry. `claude --mcp-config ./servers.json` loads the servers in that file for the session you start with it. That suits a script that needs servers of its own."
+  },
+  {
+   "id": "t3",
+   "h": "When the same name is defined twice",
+   "body": "Suppose the team's `.mcp.json` defines a server called `tracker`, and you have your own local `tracker` that points at a test address. Claude Code connects to that name once. It takes the entry from the scope that ranks highest:\n\n1. Local\n2. Project\n3. User\n\nWhen we added one name three times, with a different address in each scope, `claude mcp get` answered with the local address.\n\nThe effect is that you can override the team's server for yourself, in one repository, without editing the file everyone shares.\n\nThe winning entry is used **whole**. Nothing is merged. If the project entry has a login header and your local entry has only an address, you connect without the header. When the addresses differ, `claude mcp list` warns you that the name is defined in more than one scope."
+  },
+  {
+   "id": "t4",
+   "h": "Keeping secrets out of the shared file",
+   "body": "`.mcp.json` is committed, so everyone who can read the repository can read it. An access token does not belong there. The server still needs one, so the file holds a **reference** to the token:\n\n```\n{\n  \"mcpServers\": {\n    \"tracker\": {\n      \"type\": \"http\",\n      \"url\": \"${TRACKER_URL:-https://tracker.example.com}/mcp\",\n      \"headers\": { \"Authorization\": \"Bearer ${TRACKER_TOKEN}\" }\n    }\n  }\n}\n```\n\nAn **environment variable** is a named value set on each person's own machine, outside the repository. When Claude Code loads the file, it replaces `${TRACKER_TOKEN}` with that person's value. The file is shared and the value stays private.\n\n- `${VAR}` uses the value. If the variable is not set, the file still loads. You get a warning that names the missing variable, and the text `${VAR}` is used as it is, so the login will not work until you set it.\n- `${VAR:-default}` uses the default when the variable is not set. That suits an address. It does not suit a secret, because the default is written in the shared file. A variable set to an empty text counts as set, so the default is not used.\n\nOne trap: in a remote server's `url` and `headers`, Claude Code reads some credential variables, such as `ANTHROPIC_API_KEY`, as empty. This stops a project's file from sending your Claude credentials to someone else's server. Give the server's token a variable name of its own. The exam guide's example is `${GITHUB_TOKEN}`, so treat that form as correct in a question."
+  },
+  {
+   "id": "t5",
+   "h": "\"Added\" does not mean connected",
+   "body": "`claude mcp add` prints `Added`. That tells you the entry was written. It says nothing about whether the server answers or accepts your login. When we added a server at an address that does not exist, the terminal still printed `Added`. Only the status check showed that it failed. So check separately:\n\n- `claude mcp list` in the terminal shows a status for each server, such as `✔ Connected`, `! Needs authentication` or `✘ Failed to connect`.\n- `/mcp` inside a session shows the status and how many tools each connected server offers.\n- In a script that uses `--output-format stream-json`, the `system/init` event lists each server with its status.\n\nYou may also see `⏸ Pending approval`. A repository you clone could name any server, so in an interactive session Claude Code asks before it uses servers from `.mcp.json`. A `claude -p` run cannot ask, so it loads them without asking.\n\nOnce servers are connected, the tools from all of them are available in the same session, next to the built-in tools. Their names look like `mcp__tracker__search`: the server, then the tool.\n\nThe exam guide adds three pieces of advice about the servers themselves:\n\n- **Use an existing community server** for a standard service such as Jira. Build your own only for a workflow that is special to your team.\n- **Write detailed tool descriptions.** If Claude keeps using Grep when the server has a better tool, say more clearly what that tool does and what it returns.\n- **Offer resources.** A resource is content that a server lets Claude read, such as a list of issues or a database schema. It shows Claude what exists, so it needs fewer calls to look around."
+  }
+ ],
+ "example": {
+  "situation": "A payments team wants Claude Code to use the company issue tracker. Each developer has their own access token. One developer also has a personal note-taking server they want in every repository they work in, without showing it to the team.",
+  "thinking": [
+   "These are two servers, so ask \"who should have it?\" twice.",
+   "The tracker is for everyone in this repository. That points to project scope, so its entry goes in `.mcp.json` and gets committed.",
+   "Each person has their own token, and the file is shared. So the file holds `${TRACKER_TOKEN}` and each developer sets the value on their own machine.",
+   "Could the token go straight in the file, because the repository is private? No. Everyone with access would see it, and all of them would act with one person's token.",
+   "Could the tracker go in each person's `~/.claude.json`? It would work, but every new developer would have to add it by hand and the copies would drift apart.",
+   "The note server is for one person, in all their projects. That is user scope. Leaving the scope out would give local scope, and the server would be missing in their other repositories."
+  ],
+  "answer": "Put the tracker in a committed `.mcp.json` with `${TRACKER_TOKEN}` in its login header. Add the note server with `--scope user`, which stores it in that developer's `~/.claude.json`. Then run `claude mcp list` or `/mcp` to confirm that both connect."
+ },
+ "contrast": {
+  "intro": "Three scopes. Ask two questions: who should have it, and in which projects?",
+  "cols": [
+   "",
+   "Project",
+   "User",
+   "Local (the default)"
+  ],
+  "rows": [
+   [
+    "Who gets it",
+    "Everyone with the repository",
+    "Only you",
+    "Only you"
+   ],
+   [
+    "Where it loads",
+    "This project",
+    "All your projects",
+    "This project"
+   ],
+   [
+    "Stored in",
+    "`.mcp.json` in the project root",
+    "`~/.claude.json`, top level",
+    "`~/.claude.json`, under this project's path"
+   ],
+   [
+    "If the name is used twice",
+    "Beats user, loses to local",
+    "Loses to both",
+    "Wins"
+   ],
+   [
+    "Reach for it when",
+    "The team shares the tool",
+    "It is your own tool and you want it everywhere",
+    "You are trying something in one repository"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Every developer who clones the repository should have the server",
+   "pick": "`.mcp.json`, project scope",
+   "because": "It is the only one of these files that travels with the code."
+  },
+  {
+   "say": "A personal server I want in all my projects, not shared",
+   "pick": "`~/.claude.json`, user scope",
+   "because": "It stays in your home folder and loads everywhere you work."
+  },
+  {
+   "say": "Only me, only in this repository, while I test it",
+   "pick": "Local scope",
+   "because": "It is private to you and filed under this one project."
+  },
+  {
+   "say": "Share the setup without committing the token",
+   "pick": "`${VAR}` in `.mcp.json`",
+   "because": "The file carries the name of the variable. Each person's machine holds the value."
+  },
+  {
+   "say": "It works for the person who added it and nobody else sees it",
+   "pick": "Add it again with `--scope project` and commit `.mcp.json`",
+   "because": "Without a scope, the entry went into that person's own file."
+  },
+  {
+   "say": "The add command succeeded but the tools are missing",
+   "pick": "Check the status with `claude mcp list` or `/mcp`",
+   "because": "Adding writes the entry. It does not prove the server connects."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Two levels: `.mcp.json` for shared team servers, and `~/.claude.json` for personal or experimental servers.",
+   "docs": "Three scopes: local, project and user. Local is the default. It also lives in `~/.claude.json` and is the one the docs suggest for experiments.",
+   "exam": "For a team server, choose `.mcp.json`. For a personal or experimental server, choose user level or `~/.claude.json`. If a question offers both local and user, let the wording decide: \"only this project\" is local, \"all my projects\" is user."
+  },
+  {
+   "guide": "Tools from all configured servers are discovered when they connect and are available at the same time.",
+   "docs": "Tools from all connected servers can be used together, but by default Claude looks up the full tool definitions when it needs them. A server that failed or is not approved gives no tools.",
+   "exam": "Choose the answer that says tools from several servers are available together in one session. You do not switch from one server to another."
+  }
+ ],
+ "sources": [
+  {
+   "label": "MCP: installation scopes",
+   "url": "https://code.claude.com/docs/en/mcp#mcp-installation-scopes"
+  },
+  {
+   "label": "MCP: scope hierarchy and precedence",
+   "url": "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence"
+  },
+  {
+   "label": "MCP: environment variable expansion in .mcp.json",
+   "url": "https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json"
+  },
+  {
+   "label": "MCP: server status",
+   "url": "https://code.claude.com/docs/en/mcp#server-status"
+  },
+  {
+   "label": "Headless mode: check that an MCP server loaded",
+   "url": "https://code.claude.com/docs/en/headless#stream-responses"
+  },
+  {
+   "label": "MCP: use MCP resources",
+   "url": "https://code.claude.com/docs/en/mcp#use-mcp-resources"
+  },
+  {
+   "label": "CLI reference: --mcp-config",
+   "url": "https://code.claude.com/docs/en/cli-reference#cli-flags"
+  }
+ ]
+}

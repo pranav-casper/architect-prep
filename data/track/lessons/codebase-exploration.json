@@ -1,0 +1,138 @@
+{
+ "id": "codebase-exploration",
+ "group": "exploring",
+ "title": "Finding your way through unfamiliar code",
+ "ts": [
+  "2.5"
+ ],
+ "depth": "standard",
+ "minutes": 7,
+ "why": "You join a project with hundreds of files and need to know how a refund is processed. If Claude reads everything first, the few files that matter are buried among all the others. If it searches for one name and stops, it misses the code that uses the same function under another name. Both give you an answer that sounds complete and is not.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "Why not read everything first",
+   "body": "It sounds thorough to read the whole project and then answer. The problem is where the reading goes.\n\nEvery file Claude reads is added to its **context window**, the space that holds the conversation and everything Claude has looked at. It stays there until the conversation is summarized or cleared. That costs you in two ways:\n\n- **Cost.** Each new request sends the whole conversation again, including the files that had nothing to do with your question.\n- **Focus.** A context that holds mostly relevant material gets you better answers than one where the useful part is a small fraction.\n\nThis is true even when the window is big enough to hold the project. Fitting is not the same as helping.\n\nThe exception is a very small project where every file matters to the question. To explain all of a five-file script, Claude has to open all five files, and none of them is noise.\n\nA search is much cheaper. It returns a short list of places, and you choose what to open. We measured this on a small test project with 204 files, where four of them mattered. Reading every file came to about 332,000 characters. Searching for one function name and reading the files that matched came to 371."
+  },
+  {
+   "id": "t2",
+   "h": "Search, read, follow",
+   "body": "Work in small steps, and let each step choose the next one.\n\n1. **Search for an entry point.** An entry point is the place where the behaviour starts, such as a web address the app handles, a function name or an error message. These are text inside files, so search contents (Grep). If your clue is a naming habit, such as `*_migration.sql`, search names (Glob).\n2. **Read that file**, or the part of it that matters.\n3. **Follow the imports.** The import lines at the top of a file say where its other pieces come from. Open the ones that are on the path you are tracing and leave the rest.\n4. **Repeat** until you can describe the path from start to finish.\n\nFor example, a search for \"refund\" leads to `routes.js`. Its refund handler calls `RefundService`, and the file imports 11 other modules too. Open the file that `RefundService` comes from. The other 11 serve other parts of the app until something shows that they matter.\n\nIf you have no clue at all, ask one broad question about the project first, then narrow down.\n\nYou cannot write the full reading list at the beginning, because you learn it on the way. After each file, ask: **what did I learn, and which file does it point to next?**"
+  },
+  {
+   "id": "t3",
+   "h": "When one function has several names",
+   "body": "A text search finds text. It does not know that two names mean the same function. That matters when a project uses a **wrapper module**: a file that takes functions from other files and exports them again, often called `index.js`, or `__init__.py` in Python. It can pass a function on under a new name:\n\n```\n// billing.js\nexport function chargeCard(amount) { ... }\n\n// index.js\nexport { chargeCard as pay } from \"./billing.js\";\n\n// checkout.js\nimport { pay } from \"./index.js\";\npay(10);\n```\n\n`checkout.js` runs `chargeCard`, but the word `chargeCard` is nowhere in it. A search for `chargeCard` finds the wrapper and misses the caller behind it.\n\nSo list the names before you look for the callers:\n\n1. Find where the function is defined and which files export it again.\n2. Write down **every name it is exported under**.\n3. Search the whole project for **each** of those names.\n4. Check the hits. A short name like `pay` may also appear for other reasons, and the import line tells you whether it is the one you want.\n\nIf one of the hits exports it again under yet another name, add that name to the list.\n\nWe gave Claude this same small project. Asked \"which files call `chargeCard`?\", it left out `checkout.js` both times we ran it. Told to list the exported names first and then search for each one, it found `checkout.js` both times. Four runs on a tiny project are not a rule, and Claude may follow the new name without being told. Listing the names first means you do not depend on that."
+  },
+  {
+   "id": "t4",
+   "h": "Matches are leads, and there are other tools",
+   "body": "A match tells you **where** to look. It does not tell you what the code does. Before Claude says how something works, it should have opened that file. An answer built on file names and search results alone is a guess.\n\nTwo other tools help in particular cases:\n\n- **A subagent**, when the search is wide and you only need the conclusion. A subagent is a separate Claude with its own context window. It does the reading there and sends back a summary. For one or two targeted searches you do not need it.\n- **A code intelligence plugin**, when many unrelated things share a name. It lets Claude jump to a definition or find references by symbol, not by matching text. It has to be installed first. Without it, listing the exported names and searching for each one is how you find callers that a single search misses."
+  }
+ ],
+ "example": {
+  "situation": "A team wants to change what `sendInvoice` returns. The repository has about 900 files. Before they touch it, they need every place that will be affected. The function is defined in `mail/invoice.js`, and `mail/index.js` exports several mail functions for the rest of the project.",
+  "thinking": [
+   "The question is \"who uses this function?\" That is text inside files, so it starts with a content search.",
+   "Reading all 900 files would include the answer somewhere, along with hundreds of files that have nothing to do with invoices. That is a lot of context for one list.",
+   "Searching for `sendInvoice` straight away and stopping there is tempting. But there is a wrapper, `mail/index.js`, and it may export the function under another name. Then the list would look complete and be wrong.",
+   "So read the wrapper first. It exports `sendInvoice` under its own name and also as `mailBill`. Now there are two names.",
+   "Search for both. Then read the files that match, and check that each `mailBill` really comes from `mail/index.js`.",
+   "Searching for files with \"invoice\" in the name would not work either, because a caller can have any name."
+  ],
+  "answer": "List the exported names first by reading `mail/index.js`, then search the project for `sendInvoice` and for `mailBill`, and read only the files that match."
+ },
+ "contrast": {
+  "intro": "Four ways to start. Ask: what does it cost, and what can it miss?",
+  "cols": [
+   "",
+   "Read everything first",
+   "Search for one name",
+   "Search, read, follow",
+   "List the exports, then search each name"
+  ],
+  "rows": [
+   [
+    "What fills the context",
+    "The whole project",
+    "A short list",
+    "The files on the path",
+    "A few short lists and the wrapper"
+   ],
+   [
+    "What it can miss",
+    "Little, but the useful part is buried",
+    "Callers that use another name",
+    "Branches you did not follow",
+    "Little, if the list of names is complete"
+   ],
+   [
+    "It fits when",
+    "The project is a handful of files",
+    "The function has one name everywhere",
+    "You want to know how something works",
+    "You need every use, and a wrapper is involved"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "A large, unfamiliar codebase, and you want to know how a feature works",
+   "pick": "Search for an entry point, then read and follow imports",
+   "because": "You open only the files on the path."
+  },
+  {
+   "say": "Read all the files first to build full understanding",
+   "pick": "Usually the wrong option",
+   "because": "It fills the context with files that do not matter to the question."
+  },
+  {
+   "say": "The function is re-exported through a wrapper or index file",
+   "pick": "List every exported name, then search for each",
+   "because": "A search for the original name misses callers that use the new one."
+  },
+  {
+   "say": "A user quotes an error message",
+   "pick": "Search file contents for the message",
+   "because": "The text leads straight to the code that produces it."
+  },
+  {
+   "say": "A wide investigation where only the conclusion is needed",
+   "pick": "A subagent",
+   "because": "The reading stays in its context and a summary comes back."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Start with Grep to find entry points, then use Read to follow imports, instead of reading all files up front.",
+   "docs": "Most current models have a very large context window, so running out is rare. Unneeded files still cost money on every request. On macOS and Linux, Claude searches with `grep` through Bash by default.",
+   "exam": "Choose the step-by-step answer: search first, then read what matters. A large window does not make \"read everything first\" the right option."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Common workflows: understand new codebases",
+   "url": "https://code.claude.com/docs/en/common-workflows#understand-new-codebases"
+  },
+  {
+   "label": "Context window: what the timeline shows",
+   "url": "https://code.claude.com/docs/en/context-window#what-the-timeline-shows"
+  },
+  {
+   "label": "Best practices: keep cost and context down",
+   "url": "https://code.claude.com/docs/en/best-practices#keep-cost-and-context-down"
+  },
+  {
+   "label": "Costs: code intelligence plugins",
+   "url": "https://code.claude.com/docs/en/costs#install-code-intelligence-plugins-for-typed-languages"
+  },
+  {
+   "label": "Tools reference: Grep",
+   "url": "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior"
+  },
+  {
+   "label": "Common workflows: delegate research to subagents",
+   "url": "https://code.claude.com/docs/en/common-workflows#delegate-research-to-subagents"
+  }
+ ]
+}

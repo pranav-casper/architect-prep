@@ -1,0 +1,303 @@
+{
+ "obj": "builtin-tool-choice",
+ "questions": [
+  {
+   "id": "dp-builtin-tool-choice-01",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t1",
+   "lines": [
+    "2.5-s2",
+    "2.5-k2"
+   ],
+   "type": "single",
+   "prompt": "Before a security audit, a platform engineer needs a list of all the `.tfvars` files in an infrastructure repository. They sit at different depths under 40 module folders. Each one has a line that starts with `region =`, and so do several hundred `.tf` files that the audit does not cover. Which built-in tool should Claude use to make the list?",
+   "options": [
+    {
+     "text": "Grep",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the clue is something the files say. Here the `region =` line is also in hundreds of files that do not belong on the list."
+    },
+    {
+     "text": "Read",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits once you know which file you want to understand. Here the task is to find the files."
+    },
+    {
+     "text": "Glob",
+     "correct": true,
+     "trap": null,
+     "rationale": "What sets these files apart is their extension. Glob matches names, and `**/*.tfvars` reaches every depth."
+    },
+    {
+     "text": "Bash",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when something has to be run, such as a plan or a build. Here a dedicated tool already answers the question."
+    }
+   ],
+   "takeaway": "If the clue is in the file's name, use Glob, even when the files also share some text.",
+   "src": [
+    "https://code.claude.com/docs/en/tools-reference#glob-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior"
+   ]
+  },
+  {
+   "id": "dp-builtin-tool-choice-02",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t1",
+   "lines": [
+    "2.5-s1",
+    "2.5-k1"
+   ],
+   "type": "single",
+   "prompt": "A travel company is about to retire the setting `LEGACY_FARES`, and someone has to find every source file that still uses it. The repository has a `legacy-fares/` folder and a page called `legacy-fares.md`. The code that uses the setting could be in any of 30 services. Which built-in tool should Claude use first?",
+   "options": [
+    {
+     "text": "Glob",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the files you want share a name or a folder. Here the folder and the page have the right name, but the files that use the setting can be called anything."
+    },
+    {
+     "text": "Bash",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a program has to be run, such as the test suite. Here the job is a plain search, and a dedicated tool does that."
+    },
+    {
+     "text": "Read",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you already know which file to open. Here nobody knows which services use the setting."
+    },
+    {
+     "text": "Grep",
+     "correct": true,
+     "trap": null,
+     "rationale": "The setting's name is written inside the files that use it. Grep searches contents, whatever the files are called."
+    }
+   ],
+   "takeaway": "If the clue is written inside the files, use Grep, even when some file names look related.",
+   "src": [
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#glob-tool-behavior"
+   ]
+  },
+  {
+   "id": "dp-builtin-tool-choice-03",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t4",
+   "lines": [
+    "2.5-k1",
+    "2.5-k2"
+   ],
+   "type": "single",
+   "prompt": "A developer renamed a field in the `Invoice` model and updated the five files that mention it. The tests that cover it are all in files named `test_invoice_*.py`. The developer asks Claude whether those tests still pass. Which built-in tool gives the answer?",
+   "options": [
+    {
+     "text": "Glob",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the question is which test files exist. Here their names are known, and the question is what happens when they run."
+    },
+    {
+     "text": "Bash",
+     "correct": true,
+     "trap": null,
+     "rationale": "Whether tests pass is only known by running them, and Bash is the tool that runs commands."
+    },
+    {
+     "text": "Grep",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want to find leftover mentions of the old field name. Here the question is about the result of the tests."
+    },
+    {
+     "text": "Read",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want to understand what a test checks. Reading a test does not show whether it passes."
+    }
+   ],
+   "takeaway": "If the answer comes from running something, use Bash.",
+   "src": [
+    "https://code.claude.com/docs/en/tools-reference#bash-tool-behavior"
+   ]
+  },
+  {
+   "id": "dp-builtin-tool-choice-04",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t3",
+   "lines": [
+    "2.5-k3"
+   ],
+   "type": "single",
+   "prompt": "In `validators.py`, the line `errors.append(\"bad input\")` appears in four functions. A developer wants a clearer message for postcodes only. In that function, the next line is `suggest_postcode(value)`, which is found nowhere else in the file. How should Claude make the change?",
+   "options": [
+    {
+     "text": "Edit, with a nearby line included in the old text",
+     "correct": true,
+     "trap": null,
+     "rationale": "The next line is unique, so the two lines together match in one place only. Edit changes that message and leaves the other three."
+    },
+    {
+     "text": "Edit, with only the text to change as the old text",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the text appears once in the file. Here it matches four times, so the edit would be refused."
+    },
+    {
+     "text": "Grep, for the text to change in every other file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the same message must also change elsewhere in the project. Here the file and the place are known."
+    },
+    {
+     "text": "Edit, with `replace_all` set for the text to change",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when every match should change. Here it would also rewrite the messages in the three other functions."
+    }
+   ],
+   "takeaway": "To change one of several matches, include nearby text that appears only once.",
+   "src": [
+    "https://code.claude.com/docs/en/tools-reference#edit-tool-behavior"
+   ]
+  },
+  {
+   "id": "dp-builtin-tool-choice-05",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t3",
+   "lines": [
+    "2.5-k3"
+   ],
+   "type": "single",
+   "prompt": "A 700-line report query, `monthly_sales.sql`, reads from a table called `tmp_orders`, which it mentions 31 times. The table has been renamed `stg_orders`. The developer has checked that no other file uses it, and every mention in this one has to follow the new name. How should Claude make the change?",
+   "options": [
+    {
+     "text": "Grep, for the text to change in every other file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when other files may use the old name too. Here the developer has already checked that none do."
+    },
+    {
+     "text": "Edit, with only the text to change as the old text",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the text appears once in the file. Here it matches 31 times, so the edit would be refused."
+    },
+    {
+     "text": "Edit, with `replace_all` set for the text to change",
+     "correct": true,
+     "trap": null,
+     "rationale": "Every match should change, so there is no need for a unique one. One Edit call updates all 31."
+    },
+    {
+     "text": "Edit, with a nearby line included in the old text",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when only one of several matches should change. Here it would fix one mention and leave 30."
+    }
+   ],
+   "takeaway": "When every match in the file should change, set `replace_all`.",
+   "src": [
+    "https://code.claude.com/docs/en/tools-reference#edit-tool-behavior"
+   ]
+  },
+  {
+   "id": "dp-builtin-tool-choice-06",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t3",
+   "lines": [
+    "2.5-k4",
+    "2.5-s3"
+   ],
+   "type": "single",
+   "prompt": "A test fixture, `shifts.json`, holds 48 records that are all the same: `{ \"start\": null, \"end\": null }`, one per line. The 31st record needs real times. Claude has tried Edit twice, and both calls were refused because the old text matched in more than one place. Nothing near the 31st record sets it apart from the others. What should Claude do next?",
+   "options": [
+    {
+     "text": "Read the whole file, then send the same Edit again",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when an edit was refused because Claude had not read the file yet. Here the file would still have the same matches."
+    },
+    {
+     "text": "Grep for the record, then Read each file it finds",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you do not know which file holds the text. Here the file is known, and finding the record again does not change it."
+    },
+    {
+     "text": "Write a new file that holds only the 31st record",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the record should live in a file of its own. Here the fixture must keep its 48 records in one file."
+    },
+    {
+     "text": "Read the whole file, then Write it with the change",
+     "correct": true,
+     "trap": null,
+     "rationale": "Write does not depend on finding a match. With the full contents in hand, Claude can put the times in the 31st record and write everything back."
+    }
+   ],
+   "takeaway": "When no unique text exists, Read the file and Write the complete new version.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-builtin-tool-choice-07",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t2",
+   "lines": [
+    "2.5-k3"
+   ],
+   "type": "multi",
+   "prompt": "A ferry operator's developer gives Claude two jobs. In `licence.txt`, which has 380 lines, only the company's postal address must change, and it appears once. The other file, `fees-table.ts`, has 40 lines. Claude and the developer have just agreed on a new layout for it, and no line of the old file stays. Which two tool uses fit these jobs? Select TWO.",
+   "options": [
+    {
+     "text": "Use Write on `licence.txt`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when most of the file changes. Here it would send 380 lines again to change one address."
+    },
+    {
+     "text": "Use Edit on `licence.txt`",
+     "correct": true,
+     "trap": null,
+     "rationale": "One piece of text changes and it appears once. Edit swaps it and leaves the other lines alone."
+    },
+    {
+     "text": "Use Edit on `fees-table.ts`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when part of the file stays. Here none of it does, so Edit would have to match all 40 old lines only to remove them."
+    },
+    {
+     "text": "Use Grep on the repository",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you still have to find which files to change. Here both files are named."
+    },
+    {
+     "text": "Use Write on `fees-table.ts`",
+     "correct": true,
+     "trap": null,
+     "rationale": "No line of the old file stays, so there is nothing to keep. Write replaces the whole file with the new version."
+    }
+   ],
+   "takeaway": "Edit when part of the file changes, Write when all of it does.",
+   "src": [
+    "https://code.claude.com/docs/en/tools-reference#edit-tool-behavior",
+    "https://code.claude.com/docs/en/tools-reference#write-tool-behavior"
+   ]
+  }
+ ]
+}

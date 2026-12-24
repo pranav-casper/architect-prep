@@ -1,0 +1,296 @@
+{
+ "obj": "review-false-positives",
+ "questions": [
+  {
+   "id": "dp-review-false-positives-01",
+   "domain": 4,
+   "ts": "4.1",
+   "t": "t2",
+   "lines": [
+    "4.1-s1",
+    "4.1-k2"
+   ],
+   "type": "single",
+   "prompt": "A reviewer's comments on data handling are useful, with one exception. In every service it objects that the delivery time is stored twice. The team does this on purpose, because an old scanner reads the second copy. Asking Claude to be more careful made no difference. What should the team do?",
+   "options": [
+    {
+     "text": "Switch the category off and rework its criteria",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when most comments of a category are wrong. Here the others are useful and would be lost."
+    },
+    {
+     "text": "Ask for a confidence score per finding",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when people want to decide which findings to check first. Claude is sure that the time is stored twice, so this comment would score high."
+    },
+    {
+     "text": "Name the pattern as an exception, and say why",
+     "correct": true,
+     "trap": null,
+     "rationale": "Claude is right about what it sees and lacks one fact: it is deliberate. Written down with the reason, the pattern can be skipped and the rest stays."
+    },
+    {
+     "text": "Define the levels, each with a code example",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the same finding gets different labels. This comment should not appear at all, whatever its label."
+    }
+   ],
+   "takeaway": "If one deliberate pattern keeps coming up, name it and give the reason.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#when-to-add-to-claude-md",
+    "https://code.claude.com/docs/en/memory#write-effective-instructions"
+   ]
+  },
+  {
+   "id": "dp-review-false-positives-02",
+   "domain": 4,
+   "ts": "4.1",
+   "t": "t1",
+   "lines": [
+    "4.1-k3",
+    "4.1-s2"
+   ],
+   "type": "multi",
+   "prompt": "A pharmacy chain counted last month's review comments and how many of them led to a change. Access checks: 64 comments, 5 changes. Naming: 15 comments, 13 changes. Rounding: 22 comments, 19 changes. Null values: 48 comments, 6 changes. Slow queries: 9 comments, 7 changes. Developers have started to skip the reviews. Which two kinds should be switched off while they are repaired? Select TWO.",
+   "options": [
+    {
+     "text": "Comments on naming style",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "In many teams this is the noisy kind. Here 13 of 15 comments led to a change, so people act on them."
+    },
+    {
+     "text": "Comments on access checks",
+     "correct": true,
+     "trap": null,
+     "rationale": "Only 5 of 64 comments led to a change. The topic is important, but in this form the comments mostly teach people to stop reading."
+    },
+    {
+     "text": "Comments on slow queries",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would fit if most were dismissed. There are few of them, and 7 of 9 led to a change."
+    },
+    {
+     "text": "Comments on null values",
+     "correct": true,
+     "trap": null,
+     "rationale": "Only 6 of 48 comments led to a change, so they bury the useful ones."
+    },
+    {
+     "text": "Comments on money rounding",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would fit if most were dismissed. Here 19 of 22 led to a change."
+    }
+   ],
+   "takeaway": "Judge each kind of comment by what people do with it, not by how important its topic sounds.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-review-false-positives-03",
+   "domain": 4,
+   "ts": "4.1",
+   "t": "t5",
+   "lines": [
+    "4.1-s1"
+   ],
+   "type": "single",
+   "prompt": "A reviewer complains about long functions in parser files (`*.grammar.ts`), where they are normal. There are about 50 of these files in many packages. Everywhere else the complaint is welcome. Developers' own reviews and the pipeline's review, which opens each changed file, should both know about this. Most people never open a parser file, and the exception should not load in their sessions. Where does it belong?",
+   "options": [
+    {
+     "text": "The review job's prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits something that only one job has to know. Developers' own reviews would not see it."
+    },
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits criteria for the whole code base. Here the text would load in every session, also for the many people who never open a parser file."
+    },
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits an action that has to be blocked. An unwanted comment is not a tool call that a script could stop."
+    },
+    {
+     "text": "A rule file with `paths`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The exception is about one kind of file in many packages. With a pattern for `*.grammar.ts` it loads when Claude reads such a file, on a laptop and in the pipeline."
+    }
+   ],
+   "takeaway": "Criteria for one kind of file go in a rule file with `paths`.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#path-specific-rules"
+   ]
+  },
+  {
+   "id": "dp-review-false-positives-04",
+   "domain": 4,
+   "ts": "4.1",
+   "t": "t4",
+   "lines": [
+    "4.1-s2",
+    "4.1-k3"
+   ],
+   "type": "single",
+   "prompt": "At a bus company, developers act on nearly all of the reviewer's findings about wrong results. Of its 90 comments on slow code last month they used 8, and the other 82 were wrong for many different reasons. People have begun to close the whole review unread. What should the team do first?",
+   "options": [
+    {
+     "text": "Switch the category off and rework its criteria",
+     "correct": true,
+     "trap": null,
+     "rationale": "One category is mostly wrong and costs the good one its readers. Without it, most of what people see is right, and its criteria can be improved in the meantime."
+    },
+    {
+     "text": "Define the levels, each with a code example",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when labels change from one review to the next. The 82 comments would still be wrong with a clear label."
+    },
+    {
+     "text": "Name the pattern as an exception, and say why",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the wrong comments share one cause. Here there are many different reasons, so one exception would remove only a few."
+    },
+    {
+     "text": "Ask for a confidence score per finding",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when people want help with the order in which they check findings. The 82 wrong comments would still be there."
+    }
+   ],
+   "takeaway": "Take a noisy category out for now, so that people read the good ones again.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-review-false-positives-05",
+   "domain": 4,
+   "ts": "4.1",
+   "t": "t2",
+   "lines": [
+    "4.1-k1",
+    "4.1-s1"
+   ],
+   "type": "single",
+   "prompt": "A food delivery team's review prompt says \"check the database code\". The comments cover anything from column names to missing indexes. The team looks back over a year and finds that nearly every incident in this area had the same form: an order was saved, the next step failed, and the payment record was missing. Which instruction should replace the old line?",
+   "options": [
+    {
+     "text": "Flag a query that runs once per item in a loop",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a team whose incidents come from slow pages. Here the data was incomplete, not slow to load."
+    },
+    {
+     "text": "Flag a query built by joining strings with input",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a team that worries about attacks through input fields. None of these incidents came from input."
+    },
+    {
+     "text": "Flag related writes that share no transaction",
+     "correct": true,
+     "trap": null,
+     "rationale": "It names the cause of these incidents: two writes that belong together, where the second can fail alone. Claude can check that in the code."
+    },
+    {
+     "text": "Flag a column that is read but never used later",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a team that wants to clean up its queries. An unused column does not lose a payment record."
+    }
+   ],
+   "takeaway": "Replace a vague check with one that names the problem your team has and can be tested in the code.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-review-false-positives-06",
+   "domain": 4,
+   "ts": "4.1",
+   "t": "t5",
+   "lines": [
+    "4.1-s1"
+   ],
+   "type": "single",
+   "prompt": "Developers of a brewery's web shop review their branches with Claude before they push, and a pipeline job reviews them again. The two often disagree about what is worth reporting. The team has now agreed on one list that holds for every file in the code base: wrong stock counts, crashes and leaked customer data, and nothing about style. Both kinds of review should follow it, and nobody wants to keep two copies. Where does the list belong?",
+   "options": [
+    {
+     "text": "The project's `CLAUDE.md`",
+     "correct": true,
+     "trap": null,
+     "rationale": "They apply to all of the code and to both kinds of review. Claude Code reads this file in every session, on a laptop and in the pipeline."
+    },
+    {
+     "text": "A `PreToolUse` hook script",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits an action that must be blocked every time. What is worth reporting is a judgment, not a tool call."
+    },
+    {
+     "text": "A rule file with `paths`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits criteria for certain files. These apply to the whole code base."
+    },
+    {
+     "text": "The review job's prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits criteria for the pipeline alone. The developers' reviews would still go by something else."
+    }
+   ],
+   "takeaway": "Criteria for every review of the whole code base belong in the project's `CLAUDE.md`.",
+   "src": [
+    "https://code.claude.com/docs/en/memory#how-claude-md-files-load",
+    "https://code.claude.com/docs/en/github-actions#define-project-standards-in-claude-md"
+   ]
+  },
+  {
+   "id": "dp-review-false-positives-07",
+   "domain": 4,
+   "ts": "4.1",
+   "t": "t3",
+   "lines": [
+    "4.1-s3"
+   ],
+   "type": "single",
+   "prompt": "At a hotel group, a finding marked \"blocker\" stops the merge. Last month a date without a time zone was a blocker in three reviews and \"low\" in four others. Developers agree that the finding was right all seven times, and they want to keep it. What should the team do?",
+   "options": [
+    {
+     "text": "Ask for a confidence score per finding",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when people want to check doubtful findings last. All seven were right, so confidence is not what differs."
+    },
+    {
+     "text": "Name the pattern as an exception, and say why",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits something the team does on purpose. Here the finding is right and developers want it."
+    },
+    {
+     "text": "Switch the category off and rework its criteria",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a category that is mostly wrong. This one was right seven times out of seven."
+    },
+    {
+     "text": "Define the levels, each with a code example",
+     "correct": true,
+     "trap": null,
+     "rationale": "The finding is right and only its label changes. With a definition and an example for each level, Claude can compare the code with them and decide the same way each time."
+    }
+   ],
+   "takeaway": "If the finding is right but its label changes, define the levels and show an example of each.",
+   "src": "guide"
+  }
+ ]
+}

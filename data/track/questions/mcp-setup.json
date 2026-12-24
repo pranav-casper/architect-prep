@@ -1,0 +1,307 @@
+{
+ "obj": "mcp-setup",
+ "questions": [
+  {
+   "id": "dp-mcp-setup-01",
+   "domain": 2,
+   "ts": "2.4",
+   "t": "t2",
+   "lines": [
+    "2.4-s2",
+    "2.4-k1"
+   ],
+   "type": "single",
+   "prompt": "A freelance engineer has written a small MCP server that searches their own design notes. They work in six repositories, two of them owned by clients who commit their own `.mcp.json`, and they start a new one most months. They tried the server in one repository last week. Now they want it in all their projects, with no trace of it in the clients' code. How should they set it up?",
+   "options": [
+    {
+     "text": "Add it with `--scope local` in each folder that needs it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one person wants a server in one repository only. Here it would have to be repeated in six folders and in every new one."
+    },
+    {
+     "text": "Add it with `--scope project` and commit the changed file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when everyone who clones the repository should have the server. Here it would put a private tool into the clients' code."
+    },
+    {
+     "text": "Pass it with `--mcp-config` in each run that needs it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a single run, such as a script that needs its own servers. Here the engineer wants the server in every session without asking for it."
+    },
+    {
+     "text": "Add it with `--scope user` on each machine that needs it",
+     "correct": true,
+     "trap": null,
+     "rationale": "User scope sits at the top level of `~/.claude.json`. It loads in all of this person's projects, including new ones, and never enters a repository."
+    }
+   ],
+   "takeaway": "One person, all their projects: user scope.",
+   "src": [
+    "https://code.claude.com/docs/en/mcp#mcp-installation-scopes"
+   ]
+  },
+  {
+   "id": "dp-mcp-setup-02",
+   "domain": 2,
+   "ts": "2.4",
+   "t": "t3",
+   "lines": [
+    "2.4-k1",
+    "2.4-s2"
+   ],
+   "type": "single",
+   "prompt": "A logistics company commits an `.mcp.json` whose `shipments` server points at production. For two weeks, one developer needs that same name to reach a test copy on their laptop, only in this project, each time they open Claude Code there. The shared file is frozen until a release ships, and everyone else must stay on production. How should the developer set up the test copy?",
+   "options": [
+    {
+     "text": "Add it with `--scope user` on each machine that needs it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a personal server that is wanted in all projects. Here the committed entry has the same name and ranks above user scope, so production would still be used."
+    },
+    {
+     "text": "Add it with `--scope local` in each folder that needs it",
+     "correct": true,
+     "trap": null,
+     "rationale": "Local scope ranks above project scope, so this developer gets the test address in this one project. The shared file and everyone else stay as they are."
+    },
+    {
+     "text": "Add it with `--scope project` and commit the changed file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the whole team should move to the new address. Here the others must stay on production, and the file is frozen."
+    },
+    {
+     "text": "Pass it with `--mcp-config` in each run that needs it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a single run that needs its own servers. Here the developer would have to add the flag every time they start Claude Code for two weeks."
+    }
+   ],
+   "takeaway": "A local entry overrides the team's entry of the same name, for one person in one project.",
+   "src": [
+    "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence",
+    "https://code.claude.com/docs/en/mcp#mcp-installation-scopes"
+   ]
+  },
+  {
+   "id": "dp-mcp-setup-03",
+   "domain": 2,
+   "ts": "2.4",
+   "t": "t1",
+   "lines": [
+    "2.4-k1",
+    "2.4-s1"
+   ],
+   "type": "single",
+   "prompt": "Nine developers share one repository of clinic software. Each of them typed in the `terminology` server at user scope, following a setup page. The server needs no login and is only useful in this repository. Last month its address changed, and four people still reach the old one. Two contractors start on Monday. How should the server be set up from now on?",
+   "options": [
+    {
+     "text": "Add it with `--scope project` and commit the changed file",
+     "correct": true,
+     "trap": null,
+     "rationale": "One committed `.mcp.json` gives everyone the same address when they clone or pull. It also ranks above the old user-scope entries, so those stop counting."
+    },
+    {
+     "text": "Pass it with `--mcp-config` in each run that needs it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits one scripted run that needs servers of its own. Here eleven people need the server in their everyday sessions."
+    },
+    {
+     "text": "Add it with `--scope user` on each machine that needs it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a tool that belongs to one person and follows them everywhere. Here it is what the team does now, and it left four people on an old address."
+    },
+    {
+     "text": "Add it with `--scope local` in each folder that needs it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits one person who is trying a server in one repository. Here it would again leave a separate copy on every machine."
+    }
+   ],
+   "takeaway": "When everyone in the repository should have a server, its entry belongs in the committed `.mcp.json`.",
+   "src": [
+    "https://code.claude.com/docs/en/mcp#mcp-installation-scopes",
+    "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence"
+   ]
+  },
+  {
+   "id": "dp-mcp-setup-04",
+   "domain": 2,
+   "ts": "2.4",
+   "t": "t3",
+   "lines": [
+    "2.4-k1"
+   ],
+   "type": "single",
+   "prompt": "A retailer moved its `inventory` server last week and put the new address in the committed `.mcp.json`. Eleven developers pulled the change and now see live stock counts. The twelfth pulled it too, has a valid token, and still gets counts from the old server. This developer was the first to try the server in this repository, before the team adopted it. What should they do?",
+   "options": [
+    {
+     "text": "Correct the server's entry in the committed file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when everyone who pulled reaches the wrong address. Here the same file works for eleven other people."
+    },
+    {
+     "text": "Set the variable that the server's entry refers to",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a warning names a missing variable and the login fails. Here the login works, but at the old address."
+    },
+    {
+     "text": "Remove their own entry for the same server name",
+     "correct": true,
+     "trap": null,
+     "rationale": "A local entry from their early trial still sits in their own `~/.claude.json` and ranks above the project file. Without it, the shared entry is used."
+    },
+    {
+     "text": "Approve the server in an interactive session",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the project's server is waiting for a yes and gives no tools. Here a server answers, only it is the wrong one."
+    }
+   ],
+   "takeaway": "When one person gets a different server under a shared name, look for their own entry with that name.",
+   "src": [
+    "https://code.claude.com/docs/en/mcp#scope-hierarchy-and-precedence",
+    "https://code.claude.com/docs/en/mcp#mcp-installation-scopes"
+   ]
+  },
+  {
+   "id": "dp-mcp-setup-05",
+   "domain": 2,
+   "ts": "2.4",
+   "t": "t5",
+   "lines": [
+    "2.4-s1",
+    "2.4-k3"
+   ],
+   "type": "single",
+   "prompt": "A new hire sets up a fresh laptop, clones the team's repository and sets the token variable that the README asks for. The repository's `.mcp.json` names a `glossary` server. A `claude -p` script gets answers from it. But when the new hire starts a chat with `claude` in the same folder and the same terminal, the server offers no tools. Nobody else on the team has this problem. What should they do?",
+   "options": [
+    {
+     "text": "Remove their own entry for the same server name",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when an older personal entry hides the team's entry. Here the laptop is new and has no entries of its own."
+    },
+    {
+     "text": "Approve the server in an interactive session",
+     "correct": true,
+     "trap": null,
+     "rationale": "In an interactive session Claude Code asks before it uses servers from `.mcp.json`. A `claude -p` run cannot ask and loads them, which is why only the script works."
+    },
+    {
+     "text": "Correct the server's entry in the committed file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the server fails for everyone. Here the file works for the rest of the team and for the script."
+    },
+    {
+     "text": "Set the variable that the server's entry refers to",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the server's login fails because the value is missing. Here the script logs in from the same terminal, so the value is there."
+    }
+   ],
+   "takeaway": "A server from `.mcp.json` waits for approval in an interactive session, while `claude -p` loads it without asking.",
+   "src": [
+    "https://code.claude.com/docs/en/mcp#server-status",
+    "https://code.claude.com/docs/en/mcp#project-scope"
+   ]
+  },
+  {
+   "id": "dp-mcp-setup-06",
+   "domain": 2,
+   "ts": "2.4",
+   "t": "t5",
+   "lines": [
+    "2.4-s4",
+    "2.4-s3",
+    "2.4-s5"
+   ],
+   "type": "single",
+   "prompt": "A coach company wants Claude to answer one question in chat: can this driver take an extra trip? The answer comes from rules that only this company has, about rest days, garages and an agreement with its union. They run in a program that one of its engineers wrote, and Claude Code cannot reach it yet. For its bug tracker and its wiki, the company already uses MCP servers that others have published. What should the team do about the driver question?",
+   "options": [
+    {
+     "text": "Find a community MCP server and connect Claude Code to it",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a standard service that many companies use, such as the bug tracker or the wiki. Here the rules and the program exist only in this company, so nobody else has a server for them."
+    },
+    {
+     "text": "Describe in more detail what the server's tool returns",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a server is connected and Claude keeps choosing another tool, such as Grep. Here no server reaches the program yet."
+    },
+    {
+     "text": "Offer a list of the content as an MCP resource",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude makes many calls only to learn what a connected server holds. Here no server reaches the program yet."
+    },
+    {
+     "text": "Write a custom MCP server and connect Claude Code to it",
+     "correct": true,
+     "trap": null,
+     "rationale": "A server of your own is for a workflow that is special to your team. These rules run in an in-house program, so the company has to build the connection itself."
+    }
+   ],
+   "takeaway": "Use a community server for a standard service such as Jira, and build your own only for a workflow that is special to your team.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-mcp-setup-07",
+   "domain": 2,
+   "ts": "2.4",
+   "t": "t4",
+   "lines": [
+    "2.4-k2",
+    "2.4-s1"
+   ],
+   "type": "multi",
+   "prompt": "A research lab commits an `.mcp.json` for its `samples` server. Each of 20 researchers runs a private copy at a different address, so no shared address would work. Anyone who forgets to set theirs should get a warning that names what is missing. The server also reads a dataset name from a header. Nearly everyone uses `core` and should not have to set anything, while two people switch to `archive`. How should the file hold the two values? Select TWO.",
+   "options": [
+    {
+     "text": "Put `${DATASET}` in the header, with no default",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each person must choose a dataset. Here nearly everyone wants `core` and should not have to set anything."
+    },
+    {
+     "text": "Put `${SAMPLES_URL}` in the address, with no default",
+     "correct": true,
+     "trap": null,
+     "rationale": "Everyone has their own address. If someone has not set it, Claude Code warns and names the missing variable."
+    },
+    {
+     "text": "Put `${SAMPLES_URL}` in the address, with a default",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one address works for most people. Here none does, and a default would hide that someone forgot to set theirs."
+    },
+    {
+     "text": "Put `${DATASET}` in the header, with a default",
+     "correct": true,
+     "trap": null,
+     "rationale": "`${DATASET:-core}` gives nearly everyone `core` with no setup, and the two others can set `archive` on their machines."
+    },
+    {
+     "text": "Put one fixed address for the server in the file",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the whole team uses the same server. Here every researcher runs a separate copy."
+    }
+   ],
+   "takeaway": "Use `${VAR:-default}` when one value suits most people, and plain `${VAR}` when each person must supply their own.",
+   "src": [
+    "https://code.claude.com/docs/en/mcp#environment-variable-expansion-in-mcp-json"
+   ]
+  }
+ ]
+}

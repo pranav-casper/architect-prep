@@ -1,0 +1,167 @@
+{
+ "id": "sync-vs-batch",
+ "group": "extraction",
+ "title": "Waiting for an answer or sending a batch",
+ "ts": [
+  "4.5"
+ ],
+ "depth": "standard",
+ "minutes": 11,
+ "why": "The Message Batches API does the same work for half the price, so a team moves everything to it. The monthly clean-up of 40,000 product descriptions works beautifully. The tool that suggests a reply while a customer is on the phone now answers at some point in the next 24 hours. The price was never the question. Someone was waiting.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "Two ways to send work",
+   "body": "**Synchronous** means you send one request and wait for its answer. That is the ordinary Messages API. The connection stays open, and the answer comes back on it.\n\n**Batch** means you hand over a package and come back later. With the **Message Batches API**, it goes like this:\n\n1. You send up to 100,000 requests, or 256 MB, in one package. Each one is an ordinary Messages request with a label.\n2. The API works through them in its own time. Your program checks the status now and then (this is called polling).\n3. When the whole batch has ended, you download one file with all the results.\n\nTo choose, do not start with the number of requests or the price. Ask: **what stands still until this comes back?**\n\n- **Something stands still.** A person is looking at a spinner, a release cannot go out, the next step of a program has nothing to work on. This work is **blocking**. Send it synchronously.\n- **Nothing stands still.** The report is read in the morning, the audit is weekly. This work is **latency-tolerant**, which means that a delay does no harm. Send it as a batch and pay half.\n\nSize does not decide it. Twelve files that someone is waiting for are still blocking work. You can send twelve synchronous requests side by side."
+  },
+  {
+   "id": "t2",
+   "h": "What a batch promises, and what it does not",
+   "body": "**You get:** a 50% lower price on all usage, and room for very large jobs.\n\n**You do not get a promised finishing time.** Two numbers are easy to mix up:\n\n- Most batches finish **within 1 hour**. That is what usually happens. It is not a promise.\n- A batch has **up to 24 hours**. After that it expires, and requests that were not processed come back as `expired`. When demand is high, more requests can end this way.\n\nSo plan with 24 hours. \"It usually takes less than an hour\" is a pleasant surprise for a nightly job and a broken promise for a person who is waiting. Checking the status more often does not help either. Polling tells you when the batch has ended. It does not make it end sooner.\n\nTwo more limits follow from how a batch works:\n\n- **You get the results when the whole batch has ended**, not one at a time as they finish. They can be downloaded for 29 days after the batch was created.\n- **Your own tools cannot run in the middle of a request.** If Claude asks for your `lookup_order` tool, the batch request ends there and hands you that tool call. Your code can run the tool, but the answer has to go into a new request. An agent that calls your systems again and again does not fit into one batch request. If each item needs only one such call and nothing is waiting, you can run all the calls after the first batch and send the results in a second batch."
+  },
+  {
+   "id": "t3",
+   "h": "Labels, failures and sending again",
+   "body": "Results can come back **in any order**. The first line of the results file may belong to the last request you sent. Match by position, and you attach the wrong answer to the wrong document without any error to warn you.\n\nThat is what the **`custom_id`** is for. You give every request its own label, and the same label comes back with its result. Use a label that means something to you, such as `invoice-2291`. It must be unique in the batch, 1 to 64 characters long, and made of letters, digits, hyphens and underscores.\n\nEach result has one of four types:\n\n- **`succeeded`**: the answer is there. If you asked for data in a schema, still check the stop reason before you use it.\n- **`errored`**: no answer was created. Read the error. If the request itself was invalid, fix it before you send it again. If it was a server error, you can send it again as it is.\n- **`expired`**: the 24 hours ran out before this request reached the model. It was never tried, so you can send it again as it is.\n- **`canceled`**: you stopped the batch before this request was sent.\n\nOne failed request does not affect the others, and you pay nothing for the last three types. So the repair is small: collect the `custom_id`s that did not succeed, fix what needs fixing, and send **only those** in a new batch. If a document was too long for the model, split it into parts first. Sending the whole batch again would pay a second time for answers you already have."
+  },
+  {
+   "id": "t4",
+   "h": "How often to submit when there is a deadline",
+   "body": "Documents arrive all day, and each one needs its result within a certain time. How often should you submit a batch?\n\nThink about the unluckiest document. It arrives one minute after a batch has left. It waits for the next one, which is almost the full interval between batches. Then that batch may take the full 24 hours. So:\n\n**time between batches + 24 hours + spare time must fit inside the deadline.**\n\nTurn it around to get the answer:\n\n**longest interval = deadline - 24 - spare time**\n\nSay the deadline is 36 hours and you want 4 hours to spare. 36 - 24 - 4 = 8, so submit every 8 hours. The unluckiest document is done after 8 + 24 = 32 hours.\n\nThree wrong answers show where people slip:\n\n- **Once a day.** It sounds reasonable, but 24 + 24 = 48 hours. The unluckiest document is 12 hours late.\n- **Every 12 hours.** 12 + 24 = 36, exactly on the deadline, with no time to download the results or deal with a failure.\n- **Counting on 1 hour of processing.** Then once a day seems to fit, at 25 hours. It works until the first slow day.\n\nIf the deadline is 24 hours or less, no interval works, because one batch may use all of it. Send that work synchronously.\n\nEven a good schedule is not an absolute guarantee. A request can expire and need to be sent again, and a second batch could take another 24 hours. The spare time is there so you can notice. If too little time is left for another batch, send the leftovers synchronously."
+  },
+  {
+   "id": "t5",
+   "h": "Try a few before you send thousands",
+   "body": "A mistake in a prompt costs you one bad answer when you work synchronously. In a batch it can cost you 40,000 bad answers and up to a day.\n\nBatches also tell you about problems late. The API checks the details of each request while it processes the batch, and you see those errors only after the whole batch has ended. Once a batch is submitted, you cannot change it.\n\nSo before a large batch:\n\n1. Send one request through the ordinary Messages API, to check that it is built correctly.\n2. Run the prompt on a small, varied set of real documents. Read the answers and improve the prompt.\n3. Send the full batch only when the sample looks right.\n\nThe more requests that succeed the first time, the fewer you have to pay for and wait for again."
+  }
+ ],
+ "example": {
+  "situation": "An online shop has three jobs for Claude. (a) Answer product questions that shoppers type on the product page. (b) Rewrite 40,000 product descriptions before a season launch in five days. (c) Write a condition report for every returned item. Returns arrive all day, and the warehouse needs each report within 34 hours. Someone suggests using batches for all three, because they cost half as much and \"usually finish within an hour\".",
+  "thinking": [
+   "Job (a): what stands still? The shopper. \"Usually within an hour\" is no use to someone looking at the page. Synchronous.",
+   "Job (b): what stands still? Nothing for five days. It is a large job, the delay does no harm, and half the price matters. Batch. Test the prompt on a small sample first, because 40,000 bad descriptions would cost a lot of time.",
+   "Job (c): nobody waits at a screen, but there is a deadline. So the question becomes how often to submit.",
+   "34 hours, minus 24 for processing, minus 2 to spare, leaves 8. Submit every 8 hours. The unluckiest return is done after 32 hours.",
+   "What about one batch every night? A return that just misses it waits almost 24 hours, then up to 24 more. That is 48 hours, far past 34.",
+   "And if 60 reports out of 5,000 fail? Find them by `custom_id`, fix what needs fixing, and send only those 60 again."
+  ],
+  "answer": "Synchronous for (a), one or more batches for (b), and a batch every 8 hours for (c). \"Batches for everything, and check the status often\" fails on (a), because checking does not make a batch faster. Avoiding batches for (b) because results come back in a different order is no reason either, since `custom_id` solves that. A nightly batch for (c) fits a normal day and misses the deadline on a bad one."
+ },
+ "contrast": {
+  "intro": "The same models and the same kind of request. What differs is who waits, and what you are promised.",
+  "cols": [
+   "",
+   "Synchronous (Messages API)",
+   "Batch (Message Batches API)"
+  ],
+  "rows": [
+   [
+    "Fits when",
+    "Someone or something stands still until it is done",
+    "Nothing stands still"
+   ],
+   [
+    "When the answer comes",
+    "On the open connection, as soon as it is ready",
+    "When the whole batch has ended: often within 1 hour, up to 24"
+   ],
+   [
+    "Price",
+    "Standard",
+    "Half"
+   ],
+   [
+    "Your own tools",
+    "Your code runs the tool and continues straight away",
+    "A tool call ends the request. Continuing takes a new request"
+   ],
+   [
+    "Matching answers",
+    "Each answer comes back to its own request",
+    "By `custom_id`, because the order can change"
+   ],
+   [
+    "When something fails",
+    "You see the error at once",
+    "You see it when the batch has ended, then send only the failures again"
+   ],
+   [
+    "Typical work",
+    "Live chat, a check that must pass before code is merged, an agent using your tools",
+    "Overnight reports, weekly audits, nightly test generation"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "A developer, customer or release is waiting for the result",
+   "pick": "Synchronous",
+   "because": "A batch has no promised finishing time, and half the price does not change that."
+  },
+  {
+   "say": "Overnight, weekly, \"by next Monday\", nobody is waiting",
+   "pick": "Batch",
+   "because": "The delay does no harm, so you can take the lower price."
+  },
+  {
+   "say": "\"Most batches finish within an hour, so it will be fast enough\"",
+   "pick": "Plan with 24 hours",
+   "because": "One hour is what usually happens. Twenty-four is the limit you have to be able to live with."
+  },
+  {
+   "say": "Claude has to call our own tools several times to finish the job",
+   "pick": "Synchronous",
+   "because": "Your code cannot run a tool in the middle of a batch request."
+  },
+  {
+   "say": "The results don't line up with the documents we sent",
+   "pick": "Match by `custom_id`",
+   "because": "Results can come back in any order."
+  },
+  {
+   "say": "200 of 10,000 requests failed",
+   "pick": "Send only those 200 again, corrected where needed",
+   "because": "The others succeeded and are paid for. One failure does not affect the rest."
+  },
+  {
+   "say": "Results are due within N hours of a document arriving",
+   "pick": "Submit at least every N - 24 - spare hours",
+   "because": "The unluckiest document waits one full interval and then up to 24 hours."
+  },
+  {
+   "say": "A prompt that has not been tested is about to run on 50,000 documents",
+   "pick": "Try it on a small sample first",
+   "because": "A batch cannot be changed once it is submitted, and its errors show up only at the end."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "The batch API does not support multi-turn tool calling within a single request.",
+   "docs": "Batch requests can include tools and earlier conversation turns, and tools that run on Anthropic's side, such as web search, work inside a batch. What your code cannot do is run your own tool in the middle of a request and hand back the result.",
+   "exam": "If a workflow needs your own tools again and again before it has an answer, batch is the wrong choice. Do not pick an option only because it says that batches cannot use tools at all."
+  },
+  {
+   "guide": "Submitting every 4 hours can \"guarantee\" a 30-hour deadline with 24-hour batch processing.",
+   "docs": "A batch that is not finished after 24 hours expires, and its unprocessed requests have to be sent again. So the sum covers the 24-hour window, but it is not an absolute guarantee.",
+   "exam": "Do the sum with 24 hours and choose the interval that fits: 4 + 24 = 28, which is inside 30. Do not reject the right interval because a request might expire."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Batch processing: overview and limits",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing#batch-limitations"
+  },
+  {
+   "label": "Batch processing: what can be batched",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing#what-can-be-batched"
+  },
+  {
+   "label": "Batch processing: results and custom_id",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing#retrieving-batch-results"
+  },
+  {
+   "label": "Batch processing: best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/batch-processing#best-practices-for-effective-batching"
+  }
+ ]
+}

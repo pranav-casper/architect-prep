@@ -1,0 +1,169 @@
+{
+ "id": "parallel-calls",
+ "group": "planning",
+ "title": "Several calls at once, or one after another?",
+ "ts": [
+  "1.3"
+ ],
+ "depth": "deep",
+ "minutes": 9,
+ "why": "A research assistant looks up three companies for every report. It asks for one, waits, asks for the next, waits again. No lookup needs another's answer, yet every report pays for three waits in a row. In another project the opposite happens: two calls go out together, and the second one uses a customer number that Claude had to guess.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "What one response can hold",
+   "body": "Claude does not run your tools itself. When it wants one, its response contains a **tool call** (a `tool_use` block) with an id, a tool name and the inputs. Your code, or Claude Code, runs the tool and sends back a `tool_result`. Then Claude responds again. That is one **round trip**.\n\nOne response can hold **several** tool calls:\n\n```\nClaude:  tool_use A (weather in Oslo)\n         tool_use B (weather in Lima)\nYou:     tool_result A\n         tool_result B\nClaude:  \"Oslo is colder than Lima.\"\n```\n\nBoth lookups took one round trip. If Claude asks for Oslo, waits for the answer, then asks for Lima, that is two round trips, and Claude has to respond one more time.\n\nYou do not have to switch this on. Parallel tool use is on by default, and current models use it when a request benefits from several tools."
+  },
+  {
+   "id": "t2",
+   "h": "The deciding question: does one call need another's result?",
+   "body": "Calls are **independent** when each one can be written completely right now. They are **dependent** when one needs something that another has not returned yet.\n\n- \"Get the weather in Oslo\" and \"get the weather in Lima\" are independent.\n- \"Find the customer with this email\" and \"list the orders for that customer number\" are dependent. The number does not exist for Claude until the first call returns.\n\nSo ask: **\"Does this call need the last call's result?\"** If not, the calls can go in one response. If so, they must be in separate responses. Putting dependent calls together does not save a round trip. It forces Claude to fill in a value it does not have, and a guessed customer number can be a real customer.\n\nWe set up both cases with two small files. Told to summarize each file with its own subagent, in a single response, Claude made both calls together. Told to find the animal in the first file and then pass its name to a second subagent, it started one, waited for the answer \"bees\", and only then wrote a prompt that named bees.\n\nThere is a second kind of dependence: **order**. \"Make a backup\" and \"delete the old records\" pass no value between them, but the backup has to finish first. Calls that change things often depend on order, even when their inputs do not. Creating a folder and then writing a file into it is another example. The safe choice is to ask for them in separate responses. If they do arrive together, your code should run them one by one in order, and skip the second if the first fails.\n\nReal tasks are usually a mix. Send everything that is ready in the first response, then send what depends on those results in the next."
+  },
+  {
+   "id": "t3",
+   "h": "Sending the results back together",
+   "body": "When a response has several calls, your code owes Claude one result for each. The rules are strict:\n\n- One `tool_result` for every `tool_use`, matched by its id.\n- **All of them in the next user message**, before any text in that message.\n- A call that failed, or that you decided not to run, still gets a `tool_result`, with `is_error: true` and a short reason.\n\nThe common mistake is a loop that sends each result as its own message. It looks harmless. But Claude reads the conversation as an example of how things work here, and the docs say that this format teaches it to avoid parallel calls. So if an app used to get several calls in a response and now gets one at a time, check how the results are sent back before you change the prompt.\n\nA different mistake gives an error straight away: putting text before the results in that message is rejected with a 400 error."
+  },
+  {
+   "id": "t4",
+   "h": "Asking together is not the same as running together",
+   "body": "Two separate decisions are easy to blur:\n\n- **Claude decides what to ask for together.** That is several calls in one response.\n- **Your code decides how to run them.** At the same time, one after another, or a mix. The API sets no order.\n\nLookups that only read are usually safe to run at the same time. Calls that change something, or share something, may be safer one by one, for example two calls that write to the same file. You still send both results back in one message. The Agent SDK, which is Claude Code as a library for your own programs, works this way: read-only tools such as Read and Grep can run at the same time, while Edit, Write and Bash run in sequence. Custom tools you add also run in sequence, unless you mark them as read-only with `readOnlyHint`.\n\nYou can influence the first decision too:\n\n- To get **more** calls together, say so in the system prompt: make all independent calls in the same response. This raises the chance. It is not a guarantee.\n- To get **at most one** call per response from the Messages API, set `disable_parallel_tool_use: true` inside `tool_choice`, with the type left on `auto`. This is a setting and not a request in a prompt, so it holds every time."
+  },
+  {
+   "id": "t5",
+   "h": "Subagents follow the same rule",
+   "body": "A **subagent** is a separate Claude that does part of the work in its own context. The Claude that hands out the work is the **coordinator**. It starts a subagent with a tool call, so everything above applies.\n\nThe tool is now called **Agent**. It used to be called **Task**, and the exam may use either name.\n\nTo start several subagents together, the coordinator puts **several Agent calls in one response**. They can then run at the same time, so the work takes about as long as the slowest one, not the sum of all of them. Three jobs of 1, 2 and 3 seconds take 6 seconds in order and 3 seconds together. The gain is time. It is not tokens, because each subagent makes its own requests.\n\nTwo conditions make this work:\n\n- **Each part stands alone.** Give each subagent a different area, so that two of them do not do the same search.\n- **No part needs another part's findings.** A subagent that writes the summary needs what the researchers found. It is started in a later response, with those findings in its prompt."
+  }
+ ],
+ "example": {
+  "situation": "A support assistant prepares a case summary. It needs the customer record (looked up by email), the customer's last five orders (looked up by customer number), the current returns policy and the list of known outages. Today it makes four calls in four responses, and agents complain about the wait.",
+  "thinking": [
+   "For each call, what does it need? The record needs the email, which we have. The policy needs nothing. The outage list needs nothing.",
+   "The orders need the customer number, and that comes from the record. So that one call depends on another.",
+   "First response: record, policy and outages together. They only read, so the code can run them at the same time.",
+   "All three results go back in one message. If the outage list fails, it still gets a result, marked as an error.",
+   "Second response: the orders, with the real customer number.",
+   "Tempting: send all four together to save one more round trip. Claude would have to make up the customer number.",
+   "Tempting: run the four calls faster in code. They still arrive one at a time, so there is nothing to run together."
+  ],
+  "answer": "Two responses in place of four: three independent calls first, then the one that depends on them. A line in the system prompt asking for independent calls to be made together makes this more likely, but does not guarantee it."
+ },
+ "contrast": {
+  "intro": "One question decides it: can every call be written completely right now?",
+  "cols": [
+   "",
+   "Several calls in one response",
+   "One call per response"
+  ],
+  "rows": [
+   [
+    "The calls are",
+    "Independent of each other",
+    "Dependent: a later one needs an earlier result"
+   ],
+   [
+    "Round trips",
+    "One for the whole group",
+    "One for each call"
+   ],
+   [
+    "How results go back",
+    "All in one user message",
+    "One result in each user message"
+   ],
+   [
+    "What goes wrong if misused",
+    "Claude guesses a missing value, or steps happen in the wrong order",
+    "Waiting that nobody needed"
+   ],
+   [
+    "For subagents",
+    "Several Agent calls in one response, for separate areas",
+    "The next Agent call includes what the last subagent found"
+   ],
+   [
+    "Reach for it when",
+    "\"Look up these three companies\"",
+    "\"Use the number from the first lookup\""
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Three lookups that do not affect each other, and the wait is too long",
+   "pick": "Several calls in one response",
+   "because": "Nothing has to wait for anything else, so they share one round trip."
+  },
+  {
+   "say": "\"Using the ID returned by the first call\"",
+   "pick": "Separate responses, in order",
+   "because": "The value does not exist yet, and Claude must not guess it."
+  },
+  {
+   "say": "Claude used to make several calls together and now makes one at a time",
+   "pick": "Check that all results go back in one user message",
+   "because": "Sending each result as its own message teaches Claude to avoid parallel calls."
+  },
+  {
+   "say": "The coordinator starts its research subagents one per turn",
+   "pick": "Put several Agent (Task) calls in one response",
+   "because": "Independent subagents can then run at the same time."
+  },
+  {
+   "say": "The app must never receive more than one call in a response",
+   "pick": "`disable_parallel_tool_use: true` inside `tool_choice`",
+   "because": "It is an API setting that caps the calls. A prompt only makes one call at a time more likely."
+  },
+  {
+   "say": "A summary subagent runs together with the researchers and has nothing to summarize",
+   "pick": "Start it after their reports, with the reports in its prompt",
+   "because": "It depends on their results."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Parallel subagents come from several Task tool calls in a single response.",
+   "docs": "The tool was renamed from Task to Agent in Claude Code 2.1.63. The old name still works in settings.",
+   "exam": "Treat Task and Agent as the same tool. Do not reject an answer because of the name."
+  },
+  {
+   "guide": "Start parallel subagents in a single response rather than across separate turns.",
+   "docs": "By default a subagent started from the main conversation runs in the background, so subagents started in different turns can overlap too.",
+   "exam": "Choose several calls in one response. It is still the way to start them together. Do not reason from \"separate turns can never overlap\"."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Parallel tool use: execution semantics",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics"
+  },
+  {
+   "label": "Parallel tool use: troubleshooting",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#troubleshooting"
+  },
+  {
+   "label": "Handle tool calls",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+  },
+  {
+   "label": "Agent SDK: parallel tool execution",
+   "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop#parallel-tool-execution"
+  },
+  {
+   "label": "Agent SDK: benefits of using subagents",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents#benefits-of-using-subagents"
+  },
+  {
+   "label": "Prompting best practices: optimize parallel tool calling",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#optimize-parallel-tool-calling"
+  },
+  {
+   "label": "Parallel tool use: disable parallel tool use",
+   "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#disable-parallel-tool-use"
+  },
+  {
+   "label": "Agent SDK: choose whether Claude waits for subagents",
+   "url": "https://code.claude.com/docs/en/agent-sdk/subagents#choose-whether-claude-waits-for-subagents"
+  }
+ ]
+}

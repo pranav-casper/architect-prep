@@ -1,0 +1,167 @@
+{
+ "id": "builtin-tool-choice",
+ "group": "exploring",
+ "title": "Picking the right built-in tool",
+ "ts": [
+  "2.5"
+ ],
+ "depth": "standard",
+ "minutes": 8,
+ "why": "Someone asks for every file that calls a function and gets a list of files with that word in the name. Someone else asks to change one setting and the edit fails, because the same line appears three times in the file. Each built-in tool answers one kind of question. When you know which question each one answers, the choice stops being a guess.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "Grep looks inside files, Glob looks at their names",
+   "body": "Both tools give you a list of files, which is why they get mixed up. The difference is what they look at.\n\n- **Grep** searches the **contents** of files. You give it some text or a text pattern, and it returns the files that contain it. Unless you ask for the matching lines, you get file paths only.\n- **Glob** matches file **names and folders**. You give it a pattern such as `**/*.test.tsx`. The `**` means any depth of folders, and `*` means any characters in a name. Glob never looks at what a file says.\n\nAsk yourself: **is my clue written inside the files, or is it in their names?**\n\n- A function name, an error message or an import line is written inside files. Use Grep.\n- \"All test files\" or \"every `.sql` file\" describes names. Use Glob.\n\nWe tried both on a small project with a function called `issueRefund`. Glob with `**/*refund*` returned `refund-banner.js`, which never uses the function, and missed `orders.js`, which calls it. Grep for `issueRefund` got both right. A file can call a function without having its name, and have the name without calling it.\n\nOne smaller difference: Grep skips files that Git is told to ignore (listed in `.gitignore`), and Glob includes them by default."
+  },
+  {
+   "id": "t2",
+   "h": "Read, Edit and Write: understand it, change part of it, replace all of it",
+   "body": "Once you know which file matters, three tools work on it.\n\n- **Read** loads the contents so Claude can understand them. A large file can be read in ranges of lines.\n- **Edit** swaps one exact piece of text for another. The rest of the file stays as it was.\n- **Write** creates a file, or replaces an existing one **completely** with the text it is given. Anything missing from that text is gone.\n\nThis gives a clear default. For a small change to an existing file, use Edit. To change one number in a 900-line file, Edit needs only the text around that number. Write needs all 900 lines again, and a slip in any of them changes something you did not mean to touch.\n\nUse Write for a new file, or when most of the file really should change.\n\nThe question to ask: **am I changing part of this file, or all of it?**"
+  },
+  {
+   "id": "t3",
+   "h": "Why an edit is refused, and what to do next",
+   "body": "Edit works by matching text. You give it the old text and the new text, and it looks for the old text in the file. Two things must be true about the old text:\n\n- It matches **exactly**, including spaces and indentation.\n- It appears **exactly once**, unless you tell Edit to replace every match.\n\nThere is also a read check. Older models must Read a file before they edit it. Newer ones can often skip that.\n\nImagine this file:\n\n```\nexport const search = { retries: 3, cache: true };\nexport const refunds = { retries: 3, cache: false };\nexport const email = { retries: 3, cache: true };\n```\n\nIf you ask Edit to change `retries: 3`, it cannot know which one you mean. It does not guess, and it does not take the first one. When we ran this, it reported that it had found 3 matches, and the file was unchanged.\n\nWhat to do next depends on what you want:\n\n1. **One of them, and the text around it is different.** Give a longer piece of text that appears only once, such as `refunds = { retries: 3`.\n2. **All of them.** Set `replace_all`, and every match changes.\n3. **One of them, and nothing nearby makes it unique.** Read the whole file, then Write the complete new version. This does not depend on finding a match, so it is reliable. The price is that every line has to be written again.\n\nThe third way is the fallback the exam guide names. Remember the reason: when there is no unique text to hold on to, stop matching and replace the file. Running the same edit again does not help, because the file still has the same matches."
+  },
+  {
+   "id": "t4",
+   "h": "Bash runs things",
+   "body": "**Bash** runs commands in the shell: the test suite, a build, Git, or several commands chained together. If the job is to **run** something, this is the tool.\n\nBash can also search and edit, because the shell has its own `grep`, `find` and `sed`. When a dedicated tool is available, prefer it for plain searching and editing. A Grep call is visibly a search, so permission rules can treat it differently from a command that could do anything. Edit checks that its match is unique before it changes a file.\n\nYou may notice something different on your own machine. On macOS and Linux, current versions of Claude Code leave Grep and Glob out of the default set of tools. Claude runs `grep` and `find` through Bash instead. You get the two tools back by naming them when you start:\n\n```\nclaude --allowedTools \"Grep,Glob\"\n```\n\nThat keeps the other tools and lets these two run without asking you. The `--tools` flag can bring them back too, but then Claude has only the built-in tools you list.\n\nThe thinking is the same either way. Contents or names is still the first question."
+  }
+ ],
+ "example": {
+  "situation": "A developer wants a longer time limit for refunds. They know the setting is called `timeoutMs`, but not which file it is in. The file turns out to have three blocks, for search, refunds and email, and each one contains the line `timeoutMs: 3000`. Only the refunds block should change.",
+  "thinking": [
+   "The clue is the text `timeoutMs`, which is written inside a file. That means Grep. Glob needs a clue about the file's name, and there is none.",
+   "Grep returns two files. Read the one that mentions refunds, to see how the blocks are laid out.",
+   "The change is one number, so Edit is the default. Write would send the whole file again for one number.",
+   "Editing `timeoutMs: 3000` on its own would be refused, because it appears three times. `replace_all` would go through, and would also change search and email.",
+   "The line above the setting is `refunds: {`, and that appears once. Including it in the old text makes the match unique.",
+   "If nothing around the right block were different from the others, the way out would be to Read the file and Write the full new version."
+  ],
+  "answer": "Grep for `timeoutMs`, Read the file it finds, then Edit with old text that includes the `refunds: {` line. Keep Read followed by Write as the fallback for a file where no unique text exists."
+ },
+ "contrast": {
+  "intro": "Match the job to the question each tool answers.",
+  "cols": [
+   "Tool",
+   "The question it answers",
+   "Use it for",
+   "Do not confuse it with"
+  ],
+  "rows": [
+   [
+    "Grep",
+    "Which files contain this text?",
+    "Callers of a function, error messages, imports",
+    "Glob, which never looks inside"
+   ],
+   [
+    "Glob",
+    "Which files have a name like this?",
+    "`**/*.test.tsx`, every `.sql` file",
+    "Grep, which searches what files say"
+   ],
+   [
+    "Read",
+    "What does this file say?",
+    "A file you have already located",
+    "Grep, which finds the file first"
+   ],
+   [
+    "Edit",
+    "Can I swap this exact piece?",
+    "A small change where the old text is unique",
+    "Write, which replaces everything"
+   ],
+   [
+    "Write",
+    "What should the whole file be?",
+    "New files, full rewrites, the fallback when Edit has no unique text",
+    "Edit, which keeps the rest"
+   ],
+   [
+    "Bash",
+    "What happens when I run this?",
+    "Tests, builds, Git, chained commands",
+    "Grep or Edit, for plain searching and editing"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Find all callers of a function",
+   "pick": "Grep",
+   "because": "A call is text inside a file, whatever the file is named."
+  },
+  {
+   "say": "Find all files that follow a naming pattern, in any folder",
+   "pick": "Glob, with `**`",
+   "because": "The clue is in the name, and `**` reaches every folder."
+  },
+  {
+   "say": "Find where an error message comes from",
+   "pick": "Grep",
+   "because": "The message is written somewhere in the code."
+  },
+  {
+   "say": "Change one value in a long file",
+   "pick": "Edit",
+   "because": "It replaces one exact piece and leaves the rest alone."
+  },
+  {
+   "say": "The edit fails because the text is not unique, and no unique text can be found",
+   "pick": "Read, then Write",
+   "because": "Writing the full file does not depend on a match."
+  },
+  {
+   "say": "Change every occurrence in this file",
+   "pick": "Edit with `replace_all`",
+   "because": "You want all the matches, so uniqueness no longer matters."
+  },
+  {
+   "say": "Run the tests, or chain several commands",
+   "pick": "Bash",
+   "because": "The other tools find, read or change files. They do not run programs."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "When Edit fails because the text is not unique, use Read and then Write as the fallback.",
+   "docs": "Give Edit a longer piece of text that is unique, or set `replace_all`. The docs do not mention Read and Write as the fallback.",
+   "exam": "If the question says no unique text can be found, choose Read then Write. If it asks for the fallback after a failed edit and Read then Write is an option, that is the guide's answer. In daily work, try a longer piece of text first."
+  },
+  {
+   "guide": "Grep and Glob are ordinary built-in tools.",
+   "docs": "On macOS and Linux they are left out of the default set, and Claude searches with `grep` and `find` through Bash.",
+   "exam": "Answer as if both tools are available. For contents choose Grep, for names choose Glob. Do not choose Bash for a plain search because of what you see on your own machine."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Tools reference: Grep",
+   "url": "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior"
+  },
+  {
+   "label": "Tools reference: Glob",
+   "url": "https://code.claude.com/docs/en/tools-reference#glob-tool-behavior"
+  },
+  {
+   "label": "Tools reference: Edit",
+   "url": "https://code.claude.com/docs/en/tools-reference#edit-tool-behavior"
+  },
+  {
+   "label": "Tools reference: Write",
+   "url": "https://code.claude.com/docs/en/tools-reference#write-tool-behavior"
+  },
+  {
+   "label": "Tools reference: Read",
+   "url": "https://code.claude.com/docs/en/tools-reference#read-tool-behavior"
+  },
+  {
+   "label": "CLI reference: --tools and --allowedTools",
+   "url": "https://code.claude.com/docs/en/cli-reference#cli-flags"
+  }
+ ]
+}

@@ -1,0 +1,294 @@
+{
+ "obj": "codebase-exploration",
+ "questions": [
+  {
+   "id": "dp-codebase-exploration-01",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t3",
+   "lines": [
+    "2.5-s5",
+    "2.5-s4"
+   ],
+   "type": "single",
+   "prompt": "A bank's app has about 900 files. `roundRate` rounds interest rates, and `shared/index.ts` passes it on to older screens under two more names. Before the rounding changes, a developer wants to open each screen that uses it and go through them one by one with Claude in this session. How should Claude go about it?",
+   "options": [
+    {
+     "text": "Read the wrapper's exports, then Grep for each name",
+     "correct": true,
+     "trap": null,
+     "rationale": "The screens may use any of three names. The index file lists them, so read it first and then search for each one."
+    },
+    {
+     "text": "Read every file in the project before answering",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a project of a handful of files. Here most of the 900 files never touch the rounding."
+    },
+    {
+     "text": "Grep for where it starts, then Read and follow imports",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you follow one behaviour from start to finish. Here the goal is every place that uses one function."
+    },
+    {
+     "text": "Send a subagent to do the reading and report back",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when only the conclusion is needed. Here the developer will go through the screens in this session, so the files belong here."
+    }
+   ],
+   "takeaway": "If a function is passed on under other names, get the full list of names before you search.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-codebase-exploration-02",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t2",
+   "lines": [
+    "2.5-s4",
+    "2.5-k1"
+   ],
+   "type": "single",
+   "prompt": "A hospital booking system has about 1,400 files. A new developer wants to go through the code that frees a time slot when an appointment is cancelled, one file at a time with Claude, and then change it in the same session. They know that the app calls the address `/appointments/cancel`. How should Claude go about it?",
+   "options": [
+    {
+     "text": "Grep for where it starts, then Read and follow imports",
+     "correct": true,
+     "trap": null,
+     "rationale": "The address is written in the code, so a content search finds where the behaviour begins. Reading from there along the imports brings in only the files on the path."
+    },
+    {
+     "text": "Send a subagent to do the reading and report back",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when only the conclusion is needed. Here the developer will change the code next, so the session needs the files on the path."
+    },
+    {
+     "text": "Read every file in the project before answering",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a project of a handful of files. Here nearly all of the 1,400 files have nothing to do with cancelling."
+    },
+    {
+     "text": "Read the wrapper's exports, then Grep for each name",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you need every caller of a function that a wrapper renames. Here the goal is to follow one behaviour from start to finish."
+    }
+   ],
+   "takeaway": "To learn how one feature works in a large project, search for where it starts and follow the imports from there.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-codebase-exploration-03",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t4",
+   "lines": [
+    "2.5-s4",
+    "5.4-s1",
+    "5.4-k3"
+   ],
+   "type": "single",
+   "prompt": "A payroll team is halfway through a long design talk with Claude about how dates should be stored. To decide, they want to know which of four date formats each of the repository's 70 packages uses today. Finding out means opening several hundred files. The team needs only the finished table, and then the talk goes on. How should Claude go about it?",
+   "options": [
+    {
+     "text": "Read every file in the project before answering",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a project of a handful of files. Here several hundred files would end up in the middle of the design talk."
+    },
+    {
+     "text": "Grep for where it starts, then Read and follow imports",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you follow one behaviour along its path. Here there are 70 separate packages to check, with no single starting point."
+    },
+    {
+     "text": "Read the wrapper's exports, then Grep for each name",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you need every use of a function that a wrapper passes on. Here the question is about formats, not about one function."
+    },
+    {
+     "text": "Send a subagent to do the reading and report back",
+     "correct": true,
+     "trap": null,
+     "rationale": "The search is wide and only its conclusion is needed. The subagent reads in its own context window, and the table comes back to the talk."
+    }
+   ],
+   "takeaway": "Hand a wide search to a subagent when you need only the conclusion.",
+   "src": [
+    "https://code.claude.com/docs/en/common-workflows#delegate-research-to-subagents"
+   ]
+  },
+  {
+   "id": "dp-codebase-exploration-04",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t3",
+   "lines": [
+    "2.5-s1",
+    "2.5-s5"
+   ],
+   "type": "single",
+   "prompt": "In a travel app, each function is exported straight from the file that defines it. There are no index files, and a lint rule blocks renaming a function on import or export. A developer is about to change the order of the arguments of `splitFare` and needs a list of the files that call it. What should Claude do first?",
+   "options": [
+    {
+     "text": "Read the file that defines the function in full",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the question is how the function works. Here the question is who calls it, and that is not written in its own file."
+    },
+    {
+     "text": "Check the import line in each file that matched",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits after a search, when an ordinary name brings in unrelated files. Here no search has been done yet."
+    },
+    {
+     "text": "Grep the project for the function's own name",
+     "correct": true,
+     "trap": null,
+     "rationale": "The function has one name everywhere, so every file that calls it contains that name. One content search finds them all."
+    },
+    {
+     "text": "Read the wrapper's exports, then Grep for each name",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a wrapper passes the function on, perhaps under another name. Here there is no such file, and renaming is blocked."
+    }
+   ],
+   "takeaway": "One content search is enough when a function has the same name everywhere.",
+   "src": [
+    "https://code.claude.com/docs/en/tools-reference#grep-tool-behavior"
+   ]
+  },
+  {
+   "id": "dp-codebase-exploration-05",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t3",
+   "lines": [
+    "2.5-s5"
+   ],
+   "type": "single",
+   "prompt": "An insurer wants to delete the Python function `compute_quote`. A Grep for that name finds three places: the definition, its unit test, and a line in `rating/__init__.py`. But the web shop and the call-centre tool both show prices that this function works out, and neither of them is in the results. What should Claude do next?",
+   "options": [
+    {
+     "text": "Grep the project for the function's own name",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the function has one name everywhere. Here that search has been done, and it missed two programs that are known to use the function."
+    },
+    {
+     "text": "Read the wrapper's exports, then Grep for each name",
+     "correct": true,
+     "trap": null,
+     "rationale": "`rating/__init__.py` passes the function on, so the two programs can be using it under another name. List the names it exports, then search for each."
+    },
+    {
+     "text": "Read the file that defines the function in full",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want to know how the price is worked out. The definition does not say who calls it or under which name."
+    },
+    {
+     "text": "Check the import line in each file that matched",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a search returns too many files and some are unrelated. Here the problem is the files that are missing."
+    }
+   ],
+   "takeaway": "If known callers are missing from a search, look for a wrapper that exports the function under another name.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-codebase-exploration-06",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t3",
+   "lines": [
+    "2.5-s5",
+    "2.5-k1"
+   ],
+   "type": "single",
+   "prompt": "A tax app exports one function under three names: `format_amount`, `amount` and `fmt`. Claude got the names from the module's index file and has searched the project for each. The search for `fmt` returned 212 files, and several of them turn out to use a logging library that has an `fmt` of its own. The developer needs an exact list of the files that use the tax app's function. What should Claude do next?",
+   "options": [
+    {
+     "text": "Check the import line in each file that matched",
+     "correct": true,
+     "trap": null,
+     "rationale": "The import line shows where each `fmt` comes from. That separates the files that use this function from those that use the logging library."
+    },
+    {
+     "text": "Read the file that defines the function in full",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the question is what the function does. Here the question is which files use it."
+    },
+    {
+     "text": "Read the wrapper's exports, then Grep for each name",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits before the search, when the other names are not known yet. Here the three names are listed and searched already."
+    },
+    {
+     "text": "Grep the project for the function's own name",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a function has a single name. Here it would find only the files that use `format_amount`, and that search is done."
+    }
+   ],
+   "takeaway": "A match is a lead. Check the import line before you count it as a use.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-codebase-exploration-07",
+   "domain": 2,
+   "ts": "2.5",
+   "t": "t2",
+   "lines": [
+    "2.5-s4"
+   ],
+   "type": "multi",
+   "prompt": "A developer asks Claude how a library's system works out the new due date when a member renews a loan. A Grep for the renew address leads to `routes/loans.ts`, which imports many modules. Its renew handler asks `LoanRules` how many days to add and gives that number to `OpenDays`, which returns a date. The handler saves the date, then calls `MailQueue` and `AuditLog`. Another handler in the file uses `FineTable`. Which two files should Claude open next? Select TWO.",
+   "options": [
+    {
+     "text": "The file that `MailQueue` comes from",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the question is what the member is told. It is called after the date has been saved."
+    },
+    {
+     "text": "The file that `OpenDays` comes from",
+     "correct": true,
+     "trap": null,
+     "rationale": "It turns the number of days into the date, so it is on the path from the request to the answer."
+    },
+    {
+     "text": "The file that `AuditLog` comes from",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the question is what is recorded about a renewal. It has no part in working out the date."
+    },
+    {
+     "text": "The file that `FineTable` comes from",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a question about late fees. A different handler uses it."
+    },
+    {
+     "text": "The file that `LoanRules` comes from",
+     "correct": true,
+     "trap": null,
+     "rationale": "It decides how many days are added, so the first half of the answer is there."
+    }
+   ],
+   "takeaway": "Follow only the imports that are on the path you are tracing.",
+   "src": "guide"
+  }
+ ]
+}

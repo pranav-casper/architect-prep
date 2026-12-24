@@ -1,0 +1,304 @@
+{
+ "obj": "complete-subagent-prompts",
+ "questions": [
+  {
+   "id": "dp-complete-subagent-prompts-01",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s1",
+    "1.3-k2"
+   ],
+   "t": "t2",
+   "src": "guide",
+   "type": "single",
+   "prompt": "Three subagents looked at flood records, insurance claims and soil maps for a river town. Each returned figures with the document and the page, about four pages in all. A fourth subagent will now write the chapter that weighs all three, and every figure in it needs its page number. The coordinator's conversation also holds a long discussion about the layout of the report. A developer suggests a half-page digest to save tokens. How should the fourth subagent be started?",
+   "options": [
+    {
+     "text": "Start a new subagent with only the final conclusion in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next step needs only the outcome. A digest drops figures and page numbers, and the writer cannot bring them back."
+    },
+    {
+     "text": "Start a fork that copies the whole conversation so far",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the background is too large to write down. The four pages are ready to pass on, and a fork would bring the layout discussion too."
+    },
+    {
+     "text": "Resume the earlier subagent and give it the new question",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a follow-up question to one of the three. Each of them knows only its own part, and the chapter needs all three."
+    },
+    {
+     "text": "Start a new subagent with the complete material in its prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "The chapter has to combine and cite the figures, so the writer needs all of them with their pages. Four pages are easy to pass on."
+    }
+   ],
+   "takeaway": "When a subagent has to combine or cite earlier work, put the complete results in its prompt."
+  },
+  {
+   "id": "dp-complete-subagent-prompts-02",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-k2"
+   ],
+   "t": "t4",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#resume-subagents"
+   ],
+   "type": "single",
+   "prompt": "Earlier in the session, the team's own `fault-tracer` subagent followed a fault in an elevator controller through some sixty files and named the cause in one short paragraph. The engineer accepts the cause, but now asks which other causes the subagent looked at and why it ruled each of them out. The paragraph does not say, and the coordinator has nothing else from that work. What is the best way to get the answer?",
+   "options": [
+    {
+     "text": "Start a fork that copies the whole conversation so far",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the needed background is in the conversation. A fork would copy the paragraph too, and the reasoning was never in the conversation."
+    },
+    {
+     "text": "Resume the earlier subagent and give it the new question",
+     "correct": true,
+     "trap": null,
+     "rationale": "Only that subagent saw the files and weighed the causes. Resuming it keeps that history, so it can answer from its own work."
+    },
+    {
+     "text": "Start a new subagent with only the final conclusion in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next task needs only the outcome. The question is about what lies behind the outcome."
+    },
+    {
+     "text": "Start a new subagent with the complete material in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the coordinator holds what is needed. It has only the paragraph, so a new subagent would have to read the sixty files again."
+    }
+   ],
+   "takeaway": "A new start remembers nothing. If the answer is in a subagent's own history, resume that subagent."
+  },
+  {
+   "id": "dp-complete-subagent-prompts-03",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-k2"
+   ],
+   "t": "t4",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation"
+   ],
+   "type": "single",
+   "prompt": "You and Claude have spent an afternoon on a museum's new audio guide. Along the way you settled dozens of small points about tone, names, order and length, each in a different part of the conversation. Now you want a subagent to draft the handbook for volunteers while you carry on, and nearly every one of those points affects it. Nobody has written them down, and listing them would take longer than the draft. How should the subagent be started?",
+   "options": [
+    {
+     "text": "Start a new subagent with the complete material in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is the usual choice when the material can be passed on. Here it is scattered over an afternoon of talk, and collecting it would take longer than the task."
+    },
+    {
+     "text": "Start a fork that copies the whole conversation so far",
+     "correct": true,
+     "trap": null,
+     "rationale": "A fork starts with everything that was said, so all the small points reach it without anyone listing them."
+    },
+    {
+     "text": "Start a new subagent with only the final conclusion in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next step needs one result. There is no single conclusion here, only dozens of small points."
+    },
+    {
+     "text": "Resume the earlier subagent and give it the new question",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a subagent has already worked on the subject. All the work so far was done in the main conversation."
+    }
+   ],
+   "takeaway": "Use a fork when a side task needs so much of the conversation that writing it all down makes no sense."
+  },
+  {
+   "id": "dp-complete-subagent-prompts-04",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-k2",
+    "1.3-s1"
+   ],
+   "t": "t2",
+   "src": [
+    "https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit"
+   ],
+   "type": "single",
+   "prompt": "A coordinator has compared nine caterers for a company party, using eleven pages of menus, prices and reviews. It settled on Nilsen Catering, for 80 guests on 14 June, and the client agreed. A subagent will now write a three-line booking request to that caterer. The request must not mention other companies or their prices. How should this subagent be started?",
+   "options": [
+    {
+     "text": "Resume the earlier subagent and give it the new question",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a follow-up to a subagent's own work. The coordinator made this comparison, so there is no earlier subagent to return to."
+    },
+    {
+     "text": "Start a new subagent with only the final conclusion in its prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "The request needs the caterer, the date and the number of guests. The comparison behind them is finished, and the writer has no use for it."
+    },
+    {
+     "text": "Start a new subagent with the complete material in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next step must combine or cite the material. Here the eleven pages are noise, and they hold what the request must not mention."
+    },
+    {
+     "text": "Start a fork that copies the whole conversation so far",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a task needs most of what was said. Three facts are easy to write down, and a copy would bring the other caterers with it."
+    }
+   ],
+   "takeaway": "Pass on what the next step depends on. If it needs only the outcome, the outcome is enough."
+  },
+  {
+   "id": "dp-complete-subagent-prompts-05",
+   "domain": 1,
+   "ts": "1.2",
+   "lines": [
+    "1.2-k2"
+   ],
+   "t": "t4",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation",
+    "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+   ],
+   "type": "single",
+   "prompt": "In one long conversation, a lawyer and Claude wrote a data-sharing agreement and argued over almost every clause. Before it goes out, the lawyer wants a subagent to judge the text against the firm's 20-point checklist, the way an outsider would, without knowing how any clause came about. The agreement and the checklist are two short documents. How should the subagent be started?",
+   "options": [
+    {
+     "text": "Start a new subagent with the complete material in its prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "The reviewer gets the agreement and the checklist, which is all that an outsider would have. The arguments stay in the conversation."
+    },
+    {
+     "text": "Start a new subagent with only the final conclusion in its prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next step builds on a result. A reviewer who gets only the outcome of the talks has no text to judge."
+    },
+    {
+     "text": "Resume the earlier subagent and give it the new question",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a subagent should go on with its own work. The agreement was written in the main conversation, and the lawyer wants a fresh reader."
+    },
+    {
+     "text": "Start a fork that copies the whole conversation so far",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a task needs the background. Here the background would influence the reviewer, and a fork copies all of it."
+    }
+   ],
+   "takeaway": "For an unbiased review, start a new subagent with the work and the criteria. A fork would bring the author's reasoning along."
+  },
+  {
+   "id": "dp-complete-subagent-prompts-06",
+   "domain": 1,
+   "ts": "1.2",
+   "lines": [
+    "1.2-k2",
+    "1.3-k2"
+   ],
+   "t": "t1",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup",
+    "https://code.claude.com/docs/en/agent-sdk/subagents#what-subagents-inherit"
+   ],
+   "type": "single",
+   "prompt": "A developer pastes a crash report into the chat and asks Claude to have the project's own `crash-reader` subagent look for the cause. The definition of `crash-reader` describes its role and gives it three tools: Read, Grep and Glob. Which of these will the subagent be missing unless Claude writes it into the prompt?",
+   "options": [
+    {
+     "text": "The access to the three tools named in the definition",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "Tools come from the definition and not from the prompt. They would be missing only if the definition left them out."
+    },
+    {
+     "text": "The description of its role that is in the definition",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "The definition is the subagent's own system prompt, so it is there at the start. It would have to be written out if there were no such definition."
+    },
+    {
+     "text": "The ability to open the source files of the project",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "Read is one of its tools, so it can open the files by itself. This would be missing if the definition gave it no tool that reads files."
+    },
+    {
+     "text": "The crash report that the developer pasted into the chat",
+     "correct": true,
+     "trap": null,
+     "rationale": "The report is part of the conversation, and a new subagent does not see the conversation. The prompt is the only way in."
+    }
+   ],
+   "takeaway": "A new subagent has its role and its tools. Whatever was said or pasted in the conversation must be in its prompt."
+  },
+  {
+   "id": "dp-complete-subagent-prompts-07",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s2",
+    "1.3-s1",
+    "1.3-k2"
+   ],
+   "t": "t3",
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#long-context-prompting",
+    "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+   ],
+   "type": "multi",
+   "prompt": "A coordinator is about to start a new subagent that writes a leaflet about a river. The leaflet needs a footnote with the lab report and the page for every number. An hour ago, the client told the coordinator that the readers are ten years old. The planned prompt holds all forty findings as one flowing text, with the reports and pages mentioned here and there. It ends with \"Write it for the readers that the client described.\" What should the coordinator change before it starts the subagent? Select TWO.",
+   "options": [
+    {
+     "text": "Give the writer a search tool and all of the lab reports",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the research is missing or incomplete. The forty findings are complete, and the writer would only repeat the work."
+    },
+    {
+     "text": "Write the age of the readers into the writer's prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "The client said it in the coordinator's conversation, which the writer cannot see. It has to be spelled out."
+    },
+    {
+     "text": "Give each finding its own fields for text, report and page",
+     "correct": true,
+     "trap": null,
+     "rationale": "In flowing text, nothing ties a report and page to one number. Separate labelled fields keep the three together, so each footnote can be right."
+    },
+    {
+     "text": "Cut the findings to their main points before passing them on",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next step needs only the conclusion. A footnote for every number needs the full set, with the sources."
+    },
+    {
+     "text": "Resume the writer after each draft and ask for corrections",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a small follow-up to a good draft. Here the gaps in the prompt are known now, so they can be closed before the first draft."
+    }
+   ],
+   "takeaway": "Keep each fact and its source in separate labelled fields, and write out any decision that was made in the conversation."
+  }
+ ]
+}

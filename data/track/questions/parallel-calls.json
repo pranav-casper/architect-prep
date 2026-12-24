@@ -1,0 +1,423 @@
+{
+ "obj": "parallel-calls",
+ "questions": [
+  {
+   "id": "dp-parallel-calls-01",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t2",
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#optimize-parallel-tool-calling"
+   ],
+   "type": "single",
+   "prompt": "A traveler writes to an airline's assistant: \"I booked with ana@example.com. What are my seat, my meal and my baggage allowance?\" The assistant has four tools: `find_booking`, which takes an e-mail address and returns a booking number, then `get_seat`, `get_meal` and `get_baggage`, which each take a booking number. All four only read data, and the traveler is waiting. How should Claude make the calls?",
+   "options": [
+    {
+     "text": "Make all four of the calls together in a single response",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the message already contains the booking number. Here three of the calls need a number that does not exist for Claude yet, so it would have to guess."
+    },
+    {
+     "text": "Make the first call alone, then the other three together",
+     "correct": true,
+     "trap": null,
+     "rationale": "The booking number has to come back first. After that, the other three calls can all be written in full, so they share one response."
+    },
+    {
+     "text": "Make the first three together, then the fourth call alone",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the last call needs what the first three return. Here it is the first call that the others need."
+    },
+    {
+     "text": "Make the four calls one at a time, in the order listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each call needs the one before it. Seat, meal and baggage need only the booking number, so the last two would wait for nothing."
+    }
+   ],
+   "takeaway": "Find the call that the others need. Make it first, then group everything that its result makes possible."
+  },
+  {
+   "id": "dp-parallel-calls-02",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3",
+    "1.3-s1"
+   ],
+   "t": "t5",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A coordinator prepares a briefing on a planned wind farm with four subagents. The first reads the planning rules, the second reads the bird surveys and the third looks at the capacity of the power grid. Each works on its own material. The fourth writes two pages that weigh what the other three report. How should the coordinator make its four Agent (Task) calls?",
+   "options": [
+    {
+     "text": "Make the first three together, then the fourth call alone",
+     "correct": true,
+     "trap": null,
+     "rationale": "The three readers do not need each other, so they can be started together. The writer needs all three reports in its prompt, so it comes later."
+    },
+    {
+     "text": "Make the four calls one at a time, in the order listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each subagent builds on the one before it. The bird surveys do not need the planning rules, so two of the waits serve no purpose."
+    },
+    {
+     "text": "Make all four of the calls together in a single response",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when all four work on separate material. The writer would be started with no reports to weigh."
+    },
+    {
+     "text": "Make the first call alone, then the other three together",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the other three need what the first one finds. Here nobody but the writer needs the planning rules."
+    }
+   ],
+   "takeaway": "Start subagents with separate material in one response. Start the one that combines their reports after the reports are back."
+  },
+  {
+   "id": "dp-parallel-calls-03",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t1",
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#optimize-parallel-tool-calling"
+   ],
+   "type": "single",
+   "prompt": "A customer asks a garden center chain: \"How many of item 4471 do you have in Leeds, York, Hull and Derby? I want to compare them.\" The stock tool takes an item number and a branch name, and it only reads. When staff do this by phone, they go through the branches in that order, nearest first. How should Claude make the four calls?",
+   "options": [
+    {
+     "text": "Make the four calls one at a time, in the order listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a later call depends on an earlier one. The staff's order is a habit of phoning, and the customer wants all four numbers anyway."
+    },
+    {
+     "text": "Make the first call alone, then the other three together",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the first result is needed to write the others. The Leeds number is not needed to ask about York."
+    },
+    {
+     "text": "Make the first three together, then the fourth call alone",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the last call uses the first three results. Asking about Derby needs only the item number and the name."
+    },
+    {
+     "text": "Make all four of the calls together in a single response",
+     "correct": true,
+     "trap": null,
+     "rationale": "The item number and all four branch names are in the message, and no branch's stock affects another lookup. One response can hold all four calls."
+    }
+   ],
+   "takeaway": "If every call can be written in full right now, put them all in one response. A familiar order is not a dependency."
+  },
+  {
+   "id": "dp-parallel-calls-04",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t2",
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics"
+   ],
+   "type": "single",
+   "prompt": "A player support assistant is asked to restart the game server \"north-2\" without losing progress. It has four calls to make, in this list: pause new logins, save the player data, restart the server, open logins again. Each tool takes only the server name, and none of them returns a value that another one uses. The assistant's code starts all the calls of a response at the same moment. How should Claude make the calls?",
+   "options": [
+    {
+     "text": "Make the first call alone, then the other three together",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the first call unlocks three that can run in any order. Saving, restarting and opening logins cannot."
+    },
+    {
+     "text": "Make the first three together, then the fourth call alone",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when only the last call has to wait. Here the save must also wait for the pause, and the restart for the save."
+    },
+    {
+     "text": "Make the four calls one at a time, in the order listed",
+     "correct": true,
+     "trap": null,
+     "rationale": "No value passes between the calls, but each one has to finish before the next is safe. The order itself is the dependency."
+    },
+    {
+     "text": "Make all four of the calls together in a single response",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the calls do not affect each other. The inputs are all known, but the code would start all four at once, and a restart before the save has finished loses progress."
+    }
+   ],
+   "takeaway": "Calls that change things can depend on order even when no value passes between them. Make those one at a time."
+  },
+  {
+   "id": "dp-parallel-calls-05",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t5",
+   "src": "guide",
+   "type": "single",
+   "prompt": "A cookbook publisher has a coordinator that starts four subagents to look for missing allergy warnings, one chapter each. Every chapter is in its own file with its own ingredient list. When the reports are in, the coordinator itself joins them into one table. The first chapter is three times as long as the others, so its report will come in last. An editor is waiting for the table. How should it make the four Agent (Task) calls?",
+   "options": [
+    {
+     "text": "Make all four of the calls together in a single response",
+     "correct": true,
+     "trap": null,
+     "rationale": "Each subagent has its own chapter and needs nothing from the others. The joining is done by the coordinator, so no subagent has to come last."
+    },
+    {
+     "text": "Make the four calls one at a time, in the order listed",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each report shapes the next task. No chapter depends on another one, so the editor would wait for nothing."
+    },
+    {
+     "text": "Make the first three together, then the fourth call alone",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the fourth subagent does the joining. Here it checks a chapter like the others, and the coordinator makes the table."
+    },
+    {
+     "text": "Make the first call alone, then the other three together",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the first report sets the rules for the other three. The first chapter takes longer, but the others need nothing from it."
+    }
+   ],
+   "takeaway": "To start subagents together, put several Agent (Task) calls in one response, provided none of them needs another's report."
+  },
+  {
+   "id": "dp-parallel-calls-06",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3",
+    "1.1-s2"
+   ],
+   "t": "t3",
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#troubleshooting",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics"
+   ],
+   "type": "single",
+   "prompt": "A wine importer's agent used to ask for several stock lookups in one response. Two weeks ago the team rewrote its loop so that each result is stored the moment it arrives, as a user message of its own. The answers are still right, but in long conversations Claude now asks for one lookup at a time. The system prompt and the model are the same as before. What should the team change first?",
+   "options": [
+    {
+     "text": "Ask in the system prompt for unrelated calls to be grouped",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the results already go back correctly and Claude still groups too rarely. Here it grouped well with the same prompt until the loop changed."
+    },
+    {
+     "text": "Set `disable_parallel_tool_use` to true in `tool_choice`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when more than one call in a response is a problem. The team wants the grouped lookups back."
+    },
+    {
+     "text": "Send the results back together, in one user message",
+     "correct": true,
+     "trap": null,
+     "rationale": "The only thing that changed is how results go back. Separate messages teach Claude to stop grouping its calls, so the format should be put right first."
+    },
+    {
+     "text": "Have the code run the calls in turn, then return them all",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when two calls must not run at the same time. Stock lookups only read, and the way they run is not what changed."
+    }
+   ],
+   "takeaway": "If Claude stops grouping calls, check first that all results of a response go back in one user message."
+  },
+  {
+   "id": "dp-parallel-calls-07",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t4",
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#disable-parallel-tool-use",
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#at-most-one-tool-call"
+   ],
+   "type": "single",
+   "prompt": "A warehouse robot's controller reads only the first tool call in each response from Claude and drops any others without a warning. The supplier will not change it. The team wrote in the system prompt that Claude should ask for one move at a time, and this has worked in most responses. Twice this week, though, a second move was lost. What should the team do?",
+   "options": [
+    {
+     "text": "Set `disable_parallel_tool_use` to true in `tool_choice`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The controller can never handle a second call, so the limit has to hold every time. The API enforces this setting, and a prompt only makes it likely."
+    },
+    {
+     "text": "Send the results back together, in one user message",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when results of several calls go back in separate messages. The second move is dropped before there is any result to send."
+    },
+    {
+     "text": "Have the code run the calls in turn, then return them all",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when your own code receives all the calls and can space them out. This controller throws the second one away, and it cannot be changed."
+    },
+    {
+     "text": "Ask in the system prompt for unrelated calls to be grouped",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want more calls in each response. Here even two are one too many."
+    }
+   ],
+   "takeaway": "If a response must never hold more than one call, set `disable_parallel_tool_use`. A prompt can only make it more likely."
+  },
+  {
+   "id": "dp-parallel-calls-08",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t4",
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics"
+   ],
+   "type": "single",
+   "prompt": "A teacher tells a school's assistant: \"Mark Ana and Tom as present.\" Claude answers with two `mark_present` calls in one response, each complete. The school's code starts both at once and sends both results back in one message. Both calls write to the same register file, and now and then one of the two marks is lost. The school pays for every model response and has ruled out any change that adds more of them. What should change?",
+   "options": [
+    {
+     "text": "Have the code run the calls in turn, then return them all",
+     "correct": true,
+     "trap": null,
+     "rationale": "Claude's request is fine. The clash comes from two writes to one file at the same time, and the code decides how the calls are run."
+    },
+    {
+     "text": "Ask in the system prompt for unrelated calls to be grouped",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude asks for one thing at a time without need. It already groups these two calls."
+    },
+    {
+     "text": "Set `disable_parallel_tool_use` to true in `tool_choice`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a second call in a response can never be handled. It would also stop the clash, but every extra student would add a model response, which the school has ruled out."
+    },
+    {
+     "text": "Send the results back together, in one user message",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when each result goes back in its own message. The school already returns both in one, and the mark is lost earlier, during the writing."
+    }
+   ],
+   "takeaway": "Claude decides what to ask for together, and your code decides how to run it. Writes to the same file can run in turn."
+  },
+  {
+   "id": "dp-parallel-calls-09",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t2",
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#optimize-parallel-tool-calling"
+   ],
+   "type": "single",
+   "prompt": "A hotel assistant wants to offer a guest a better room for tonight. It needs five calls. `find_guest` takes the e-mail address from the request. `get_stay` takes the guest number that `find_guest` returns. `get_free_rooms` and `get_weather` take tonight's date. `price_upgrade` takes the details of the stay and one of the free rooms. Claude must not fill in a value that it does not have yet. The guest is at the desk, so the team wants as few responses as possible. How many does Claude need to make all five calls?",
+   "options": [
+    {
+     "text": "Five responses",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would be right if every call needed the one before it. Three of the five can be written in full at the start."
+    },
+    {
+     "text": "Four responses",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would be right if the free rooms could only be looked up once the stay is known. They need only the date, so they go in the first response."
+    },
+    {
+     "text": "Three responses",
+     "correct": true,
+     "trap": null,
+     "rationale": "First go the guest, the free rooms and the weather. Then comes the stay, with the guest number. The price comes last, with the stay and a room."
+    },
+    {
+     "text": "Two responses",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This would be right if the price did not need the stay. It does, and the stay needs the guest number, so there are three levels."
+    }
+   ],
+   "takeaway": "Send every call that is ready, then the calls that those results make ready. The longest chain of needs sets the number of responses."
+  },
+  {
+   "id": "dp-parallel-calls-10",
+   "domain": 1,
+   "ts": "1.3",
+   "lines": [
+    "1.3-s3"
+   ],
+   "t": "t2",
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/parallel-tool-use#execution-semantics",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#optimize-parallel-tool-calling"
+   ],
+   "type": "multi",
+   "prompt": "A theater's assistant can make several tool calls in one response, and its code starts all of them at the same moment. A request from the box office has already named the show, the hall and the date. The options below are pairs of calls that could come up while Claude works on it. Which pairs have to be split over two responses? Select TWO.",
+   "options": [
+    {
+     "text": "Get the ticket count for Friday, then get it for Saturday",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "Both days are named, and neither count affects the other. This pair would need two responses only if Friday's count decided whether to ask about Saturday."
+    },
+    {
+     "text": "Find the patron by phone, then list orders by patron number",
+     "correct": true,
+     "trap": null,
+     "rationale": "The patron number comes from the first call. Together, Claude would have to make one up."
+    },
+    {
+     "text": "Get the seat map of the hall, then get the hall's bar menu",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "Both need only the name of the hall, which the request gives. This would need two responses only if the menu were looked up by a number from the seat map."
+    },
+    {
+     "text": "Get the cast list of the show, then get the day's weather",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "The show and the date are both given. This would need two responses only if the cast list were the source of the date."
+    },
+    {
+     "text": "Save a copy of the seat map, then clear the seat map",
+     "correct": true,
+     "trap": null,
+     "rationale": "No value passes between them, but the copy has to be finished before the map is cleared. In one response, this code would start both at once, and the copy could be empty."
+    }
+   ],
+   "takeaway": "Split two calls when the second needs a value from the first, or when the first has to finish before the second is safe."
+  }
+ ]
+}

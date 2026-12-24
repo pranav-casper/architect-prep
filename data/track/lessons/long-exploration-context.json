@@ -1,0 +1,155 @@
+{
+ "id": "long-exploration-context",
+ "group": "exploring",
+ "title": "Keeping a long investigation accurate",
+ "ts": [
+  "5.4"
+ ],
+ "depth": "standard",
+ "minutes": 9,
+ "why": "Claude has been mapping a large system for two hours. Early on it named exact classes and files. Now it says the code \"probably follows a typical pattern\", and two of its answers disagree. Then the machine restarts, and nobody can say which parts were finished. None of this needs a smarter model. It needs findings that are stored somewhere safer than the conversation.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "What goes wrong in a long session",
+   "body": "Claude works inside a **context window**. It holds the conversation, every file Claude has read and every command's output. In a long investigation most of that is raw material: search results, dead ends, files that turned out not to matter. The facts you care about are a small part of it.\n\nAs the window fills, Claude Code **compacts** the conversation. It replaces the history with a summary. The docs say that the summary keeps your requests and key pieces of code, and that detailed instructions from early on may be lost. Exact findings can drop out in the same way.\n\nThe exam guide describes the sign to watch for. Claude starts to give inconsistent answers, and it refers to \"typical patterns\" when earlier it named the specific class it had found. That tells you what is missing. Claude can still reason, but the exact facts are no longer in clear view, so it fills the gap with what is usual.\n\nSo there are two jobs: **keep the exact facts somewhere that does not fade, and keep the noise from crowding them out.** The rest of this page is about tools for those two jobs, and about what to do when the whole session is lost."
+  },
+  {
+   "id": "t2",
+   "h": "Write findings to a file, and read it again",
+   "body": "A file on disk is not part of the context window. It survives compaction, a cleared conversation and a new session. So have Claude keep a **notes file** as it works. The exam guide calls this a **scratchpad file**.\n\n```\nRefundGate, src/gate.js: rejects refunds over 500\nRefundQueue, src/queue.js: waits up to 45 minutes\nOpen: what clears the queue after a failure?\n```\n\nTwo habits make it work:\n\n- **Write after each finding**, not at the end. By the end, the detail may already be gone.\n- **Read it before the next question.** Writing the file only stores the facts. They help again when Claude reads them back. Tell it to check the notes before it answers.\n\nGood notes are exact: the name, the path, the value, and what is still open. \"Refunds have a limit\" will not help you later. \"`RefundGate` in `src/gate.js`, limit 500\" will.\n\nWe tested this with a small project. One session found the class and wrote it to `notes.md`. A new session, asked about the refund limit without opening any file, answered `UNKNOWN`. Another new session, allowed to read only `notes.md`, named the class, the file and the number."
+  },
+  {
+   "id": "t3",
+   "h": "Keep the noise out, or shrink what is already in",
+   "body": "Two tools deal with noise, and they work at different moments.\n\n**A subagent keeps noise out.** It is a separate Claude with its own context window. You give it one clear question, such as which tests cover refunds. It reads forty files in its own window and returns a summary. The main conversation keeps the big picture. Use it **before** the noise arrives.\n\n**`/compact` shrinks noise that is already in.** It replaces the conversation so far with a summary, and the same task carries on. You can say what to keep: `/compact focus on the refund flow`. Use it **after** the window has filled with search output. A subagent cannot help with that part, because it does not remove anything from the main conversation.\n\nEach has a price:\n\n- A subagent sends its own requests, so total use goes up. If many subagents return long reports, those reports fill the main window again.\n- `/compact` can lose detail, and on a long conversation it is a large request itself. Save exact findings to your notes file first. Files on disk are not changed, and the CLAUDE.md in your project's root folder is loaded again afterwards.\n\nIf the next task has nothing to do with this one, you want neither. `/clear` starts an empty conversation.\n\nThe question to ask: **is the noise still to come, or is it already here?**"
+  },
+  {
+   "id": "t4",
+   "h": "Hand findings from one phase to the next",
+   "body": "Long investigations often have phases. In phase one you map the main parts. In phase two you send subagents to look at each part closely.\n\nHere is the catch: a new subagent **starts fresh**. It does not see your conversation or the files Claude has already read. (A **fork** is the exception. It is a subagent that gets the whole conversation, noise included.) If its prompt says \"look deeper into what we found\", it has nothing to look into. It has to search for everything again, or guess.\n\nSo do this between phases:\n\n1. **Summarize** what phase one found: names, paths, decisions, and what you have ruled out.\n2. **Put that summary in the prompt** of each phase two subagent.\n3. Give each one a single question of its own.\n\nA useful prompt looks like this:\n\n```\nKnown so far: refunds pass through RefundGate (src/gate.js, limit 500)\nand then RefundQueue (src/queue.js). Ruled out: the invoice module.\nYour question: what happens to a refund when the queue fails?\n```\n\nThe summary is short and exact, so each subagent starts from what is known. Pasting in the full history would bring back the noise you wanted to avoid."
+  },
+  {
+   "id": "t5",
+   "h": "Save state so that a crash is not a restart",
+   "body": "When several agents share a long job, a crash raises a new question: **what was finished, and what was not?** Notes hold findings. They do not reliably answer that. So save the state of the work as well:\n\n1. **Each agent writes its state to a known place** as it goes: its status, its findings and what is left.\n2. **A manifest** ties these together. It is one small file that lists each piece of work, its status and where its results are.\n3. **On restart, the coordinator reads the manifest first.** The coordinator is the main agent that hands out the work. It skips what is done, and puts the saved findings into the prompts of the agents it starts for the rest.\n\n```\n{\n  \"goal\": \"Map how refunds are processed\",\n  \"areas\": [\n    { \"name\": \"gate\", \"status\": \"done\", \"findings\": \"state/gate.md\" },\n    { \"name\": \"queue\", \"status\": \"in_progress\", \"findings\": null },\n    { \"name\": \"email\", \"status\": \"not_started\", \"findings\": null }\n  ]\n}\n```\n\nWhen we gave a file like this to a new, empty session, it reported the finished area with its finding, and listed the interrupted one and then the unstarted one as the work to do next.\n\nUse a structured format such as JSON for status, because \"done\" must not be open to interpretation. Plain text is fine for the findings themselves. Update the file during the work, because a crash gives no warning.\n\nThis is different from `claude --continue`, which reopens the most recent conversation in that folder with its history. That history is saved on the machine where the conversation ran. A manifest works in an empty session, and it covers the work of every agent."
+  }
+ ],
+ "example": {
+  "situation": "An agent is mapping a large payment system over several hours. The first phase found the main classes. In the second phase its answers have turned vague, and the window is full of search output. It is about to study six modules in detail. Last week a similar run was cut off by a restart, and the team had to begin again.",
+  "thinking": [
+   "The vague answers mean the exact facts are not in clear view. Asking again, more firmly, does not bring them back. Writing them to a notes file and reading that file does.",
+   "The window is full now, and the same task continues. That is the case for `/compact`, after the findings are saved.",
+   "The six modules mean a lot more reading. That noise is still to come, so it can stay out: one subagent for each module, and only summaries come back.",
+   "Each subagent starts fresh. So each prompt gets the phase one summary and its own question.",
+   "The restart is a separate problem. Notes would not show which of the six modules were finished. Each agent should record its status, with a manifest that lists them all.",
+   "Would a bigger context window fix this? It would delay the crowding. It would not survive a restart, and the noise would still be there."
+  ],
+  "answer": "Save the phase one findings to a notes file, then run `/compact` with a focus. Start one subagent for each module with the phase one summary in its prompt. Have each write its findings and status to a known file, and keep a manifest that the coordinator loads after a restart."
+ },
+ "contrast": {
+  "intro": "Four tools for four different problems. Ask what you are protecting against.",
+  "cols": [
+   "",
+   "Notes file",
+   "Subagent",
+   "`/compact`",
+   "Manifest"
+  ],
+  "rows": [
+   [
+    "The problem it solves",
+    "Exact facts fade",
+    "Noise that is still to come",
+    "Noise that is already in",
+    "Nobody knows what was finished"
+   ],
+   [
+    "When you use it",
+    "All the way through",
+    "Before a wide search",
+    "In the middle of a task, when the window is full",
+    "While agents work, and again on restart"
+   ],
+   [
+    "What it keeps",
+    "Names, paths, values, open questions",
+    "A summary of the answer",
+    "A summary of the conversation",
+    "The status of each piece and where its results are"
+   ],
+   [
+    "Its limit",
+    "Only helps if it is read again",
+    "Cannot see your conversation",
+    "Can lose early detail",
+    "Only as current as the last update"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Claude refers to \"typical patterns\" when it named specific classes earlier",
+   "pick": "A notes or scratchpad file, read again before each question",
+   "because": "The exact facts have faded and need to come back from somewhere that keeps them."
+  },
+  {
+   "say": "A specific question that takes a lot of reading, while the main agent coordinates",
+   "pick": "A subagent",
+   "because": "The reading stays in its window and only the answer returns."
+  },
+  {
+   "say": "The context is full of verbose output and the same task continues",
+   "pick": "`/compact`",
+   "because": "The noise is already in, so it has to be shrunk."
+  },
+  {
+   "say": "The next phase starts new subagents",
+   "pick": "Summarize the findings and put them in each prompt",
+   "because": "A new subagent starts fresh, without the findings from the earlier phase."
+  },
+  {
+   "say": "The work must resume after a crash without repeating what is done",
+   "pick": "State files and a manifest that the coordinator loads",
+   "because": "Only something on disk can tell an empty session what was finished."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Use subagents to keep verbose exploration out of the main agent's context.",
+   "docs": "Subagents still do this. But with today's large context windows, running out of context is rarely the problem, and every subagent uses extra tokens.",
+   "exam": "When a scenario describes noisy exploration crowding the main task, choose the subagent. If the job is one small lookup, a subagent is more than it needs."
+  },
+  {
+   "guide": "Subagents are started with the `Task` tool.",
+   "docs": "The tool is now called `Agent`. The old name still works.",
+   "exam": "Treat `Task` and `Agent` as the same tool."
+  }
+ ],
+ "sources": [
+  {
+   "label": "How Claude Code works: when context fills up",
+   "url": "https://code.claude.com/docs/en/how-claude-code-works#when-context-fills-up"
+  },
+  {
+   "label": "Subagents: what loads at startup",
+   "url": "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+  },
+  {
+   "label": "Context window: when your context fills up",
+   "url": "https://code.claude.com/docs/en/context-window#when-your-context-fills-up"
+  },
+  {
+   "label": "Prompting: workflows across multiple context windows",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#workflows-across-multiple-context-windows"
+  },
+  {
+   "label": "Prompting: state management best practices",
+   "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#state-management-best-practices"
+  },
+  {
+   "label": "How Claude Code works: work with sessions",
+   "url": "https://code.claude.com/docs/en/how-claude-code-works#work-with-sessions"
+  }
+ ]
+}

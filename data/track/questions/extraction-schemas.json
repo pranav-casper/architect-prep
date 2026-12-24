@@ -1,0 +1,422 @@
+{
+ "obj": "extraction-schemas",
+ "questions": [
+  {
+   "id": "dp-extraction-schemas-01",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t4",
+   "lines": [
+    "4.3-s5",
+    "4.3-k4"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "An insurer pulls property details out of surveyors' reports. The `roof_covering` field takes one of four values: tile, slate, metal or felt. A check of 60 homes filed under `tile` found that each report named the roof plainly as thatch, sedum or cedar shingle. Underwriters price these roofs differently, so they need to know which one it is. Which change should the team make?",
+   "options": [
+    {
+     "text": "Allow `null` as a value for this field",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the report does not mention the roof at all. Here every report names it, and `null` would throw that away."
+    },
+    {
+     "text": "Explain the listed values in the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the right value is on the list and Claude picks the wrong one. Here no listed value is right, so no explanation can lead to a correct choice."
+    },
+    {
+     "text": "Add `other` with a detail field",
+     "correct": true,
+     "trap": null,
+     "rationale": "The reports are clear, but the list has no such roof. `other` stops the forced choice, and the detail field keeps the name that underwriters need."
+    },
+    {
+     "text": "Add `unclear` to this field's list",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the report gives evidence that cannot be settled. Here the wording is plain, and `unclear` would send readable reports to a person and lose the roof type."
+    }
+   ],
+   "takeaway": "A clear value that is missing from the list needs `other` plus a detail field."
+  },
+  {
+   "id": "dp-extraction-schemas-02",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t4",
+   "lines": [
+    "4.3-s5"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A boarding kennel reads dogs' vaccination cards into a record. `rabies_current` is either `yes` or `no`, and every card has a rabies section. On 1 card in 12, the stamp at the top says the dog is covered while the expiry date printed below it has passed. The kennel's vet says nobody can tell from the card which of the two is right, and staff want to phone the owner in those cases. In the kennel's other fields, `null` means that the card says nothing. Today all of these conflicting cards are stored as a firm `yes` or `no`. Which change should the team make?",
+   "options": [
+    {
+     "text": "Add `unclear` to this field's list",
+     "correct": true,
+     "trap": null,
+     "rationale": "The card says something about rabies, but it cannot be pinned down. `unclear` records exactly that, and staff can phone the owners of those dogs."
+    },
+    {
+     "text": "Add `other` with a detail field",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the card states a definite answer that the list lacks. Here `yes` and `no` cover every possible answer, and the trouble is choosing between them."
+    },
+    {
+     "text": "Allow `null` as a value for this field",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a card has no rabies information. Here every card has some, and `null` would report a conflict as an absence."
+    },
+    {
+     "text": "Explain the listed values in the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a rule can settle which value applies. Here the vet says the card cannot settle it, so any rule would only make the guess more regular."
+    }
+   ],
+   "takeaway": "When the document gives evidence that cannot be settled, `unclear` is the honest value, and it tells a person where to look."
+  },
+  {
+   "id": "dp-extraction-schemas-03",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t3",
+   "lines": [
+    "4.3-s4",
+    "4.3-k4"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#a-value-is-made-up-or-missing",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+   ],
+   "type": "single",
+   "prompt": "A lift maintenance firm extracts four fields from engineers' reports. `unit_number` is on every report, because the form cannot be filed without it, although it appears in two different formats. In a count of 1,500 reports, `engineer_id` was on 1,490. `fault_code` was on every call-out and on no planned visit. `next_visit` was on every planned visit and on some call-outs. Exactly one of these fields should be required with no `null` allowed. Which one?",
+   "options": [
+    {
+     "text": "`fault_code`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the firm extracts call-outs only. Here planned visits go through the same schema and have no code, so Claude would have to write one anyway."
+    },
+    {
+     "text": "`engineer_id`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when every report carries the ID. Here 10 in 1,500 do not, and each of those would get a value that looks real and is not."
+    },
+    {
+     "text": "`next_visit`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the firm extracts planned visits only. Here some call-outs have no next visit, and the field would leave no way to say so."
+    },
+    {
+     "text": "`unit_number`",
+     "correct": true,
+     "trap": null,
+     "rationale": "It is the only field that every report is certain to have. The two formats are a matter for the prompt, not a reason to allow `null`."
+    }
+   ],
+   "takeaway": "Require a value, with no `null`, only when every document is certain to have it. Usually is not enough."
+  },
+  {
+   "id": "dp-extraction-schemas-04",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t2",
+   "lines": [
+    "4.3-k3"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A freight broker's extraction tool records `gross_kg` and `net_kg` from cargo papers. Strict mode is on, both weights are always printed with clear labels, and the prompt already explains what each label means. In about 4% of records the two numbers are still swapped, so the goods seem to weigh more than the goods and packaging together. What should the team do about the `net_kg` field to stop these records before they are booked?",
+   "options": [
+    {
+     "text": "Give the field a stricter schema type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the field holds something other than a number. Here both values are proper numbers in the wrong places, and any number type accepts them."
+    },
+    {
+     "text": "Compare the field with others in code",
+     "correct": true,
+     "trap": null,
+     "rationale": "Net weight can never be more than gross weight. Only a check that looks at both values can see the swap, and the schema looks at each value's type alone."
+    },
+    {
+     "text": "Require a tool call with `tool_choice`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude sometimes replies in ordinary text. Here a record arrives every time, and the values in it are wrong."
+    },
+    {
+     "text": "Add a rule for the field to the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the prompt has not yet said how to read the field. Here it already explains both labels, and a further rule would not stop the records that still come out wrong."
+    }
+   ],
+   "takeaway": "If a wrong answer still fits the form, look for it with a check on the values after extraction."
+  },
+  {
+   "id": "dp-extraction-schemas-05",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t6",
+   "lines": [
+    "4.3-s6"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A bakery chain extracts supplier order confirmations with a strict tool. The `quantity` field is an integer, and the stock system counts single pieces. Where a confirmation says \"3 dozen\", some records hold 3 and others hold 36. The confirmations print no second count, price or total that the number could be checked against. What should the team do?",
+   "options": [
+    {
+     "text": "Add a rule for the field to the prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "Both 3 and 36 are valid integers, so the schema has nothing to object to. Claude needs to be told to convert every quantity to single pieces."
+    },
+    {
+     "text": "Require a tool call with `tool_choice`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when some confirmations produce a text reply and no record. Here every confirmation produces a record."
+    },
+    {
+     "text": "Compare the field with others in code",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when another value on the document has to agree with this one, such as a total. Here there is nothing to compare it with."
+    },
+    {
+     "text": "Give the field a stricter schema type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the field accepts text that should be a number. Here it is already an integer, and both readings pass."
+    }
+   ],
+   "takeaway": "The schema fixes the type of a value. How to read and convert it belongs in the prompt."
+  },
+  {
+   "id": "dp-extraction-schemas-06",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t1",
+   "lines": [
+    "4.3-s1",
+    "4.3-k1"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/strict-tool-use",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/schema-rules"
+   ],
+   "type": "single",
+   "prompt": "A grain terminal extracts weighbridge tickets with a strict tool in which every field is declared as text. `weight_kg` comes back as \"24180\", \"24180 kg\" or \"24180 (gross)\". The prompt already asks for digits only, which made the extra words rarer but did not end them. The import job stops on anything that is not a number, so the team wants this ruled out. What should they do?",
+   "options": [
+    {
+     "text": "Compare the field with others in code",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a weight is a proper number but does not agree with another value, such as net above gross. Here the fault is visible in the field alone."
+    },
+    {
+     "text": "Add a rule for the field to the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when several correct ways of writing the value all pass the schema. Here a prompt rule is already in place, and only the schema can exclude text."
+    },
+    {
+     "text": "Give the field a stricter schema type",
+     "correct": true,
+     "trap": null,
+     "rationale": "The tool allows text, so text is a legal answer. Declare the field as a number, and strict mode no longer lets \"kg\" or \"(gross)\" through."
+    },
+    {
+     "text": "Require a tool call with `tool_choice`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when Claude answers without using the tool. Here the tool is used each time, and its own definition is too loose."
+    }
+   ],
+   "takeaway": "Strict mode enforces the types you declare, so declare the type that you need."
+  },
+  {
+   "id": "dp-extraction-schemas-07",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t5",
+   "lines": [
+    "4.3-s2",
+    "4.3-k2"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+   ],
+   "type": "single",
+   "prompt": "A port office receives scanned filings by email. Each one is a crew list, a cargo manifest or a waste declaration, each type has its own extraction tool, and nothing in the email says which type is attached. At first, some replies were paragraphs that the importer could not read. A developer then forced the manifest tool, because 70% of filings are manifests, and now crew lists are saved with nonsense in the cargo fields. The office's model supports every `tool_choice` setting. What should the office do?",
+   "options": [
+    {
+     "text": "Name one tool in `tool_choice`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you know before the call which tool is right. Here the type is unknown, and this is the setting that turns crew lists into manifests."
+    },
+    {
+     "text": "Set `tool_choice` to `any`",
+     "correct": true,
+     "trap": null,
+     "rationale": "Every filing needs a record, but nobody knows in advance which kind. This setting requires a tool call and leaves Claude to pick the tool that matches."
+    },
+    {
+     "text": "Send one parallel request per tool",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when every document has to go through every extraction. Here each filing is only one type, so two of its three records would be nonsense."
+    },
+    {
+     "text": "Leave `tool_choice` on `auto`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a text reply is sometimes the right one. Here the importer needs a record for each filing, and this default produced the paragraphs."
+    }
+   ],
+   "takeaway": "You need a tool call but cannot say which tool: `any`."
+  },
+  {
+   "id": "dp-extraction-schemas-08",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t5",
+   "lines": [
+    "4.3-k2"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+   ],
+   "type": "single",
+   "prompt": "A travel insurer's chat assistant has two tools, `open_claim` and `update_claim`. When a customer leaves out the policy number or the travel dates, the assistant is supposed to ask for them. Since last week's release it never asks. It opens a claim on the first message, with the gaps filled by whatever it can find. The release changed one request setting so that every reply contains a tool call. What should the team do?",
+   "options": [
+    {
+     "text": "Send one parallel request per tool",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when both tools have to run on every message and do not depend on each other. Here most messages need one of them, and some need neither."
+    },
+    {
+     "text": "Name one tool in `tool_choice`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one known tool must run in this step. Here it would still force a call before the customer has given the details."
+    },
+    {
+     "text": "Set `tool_choice` to `any`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when every message must end in a record, whichever tool makes it. That is how the release behaves now, and it leaves no room for a question."
+    },
+    {
+     "text": "Leave `tool_choice` on `auto`",
+     "correct": true,
+     "trap": null,
+     "rationale": "A question to the customer is an ordinary text reply. Claude can only choose that when a tool call is not compulsory."
+    }
+   ],
+   "takeaway": "If a plain text reply is sometimes the right move, leave `tool_choice` on `auto`."
+  },
+  {
+   "id": "dp-extraction-schemas-09",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t5",
+   "lines": [
+    "4.3-s3",
+    "4.3-k2"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools#forcing-tool-use"
+   ],
+   "type": "single",
+   "prompt": "A property lawyer's tool gives Claude `read_parcel_id`, `owner_history` and `tax_lookup`. The last two need the parcel number, which has to be taken from the scanned deed first. Every first reply is already a tool call, but in 1 run out of 10 it is `tax_lookup` with a guessed number. The team's model supports every `tool_choice` setting. How should the team set up the first request?",
+   "options": [
+    {
+     "text": "Name one tool in `tool_choice`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The team knows exactly which call has to come first. Naming `read_parcel_id` guarantees it, and the later requests can go back to `auto`."
+    },
+    {
+     "text": "Leave `tool_choice` on `auto`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits the later steps, where Claude decides what to look up. For the first step it leaves the order open, and the order is what goes wrong."
+    },
+    {
+     "text": "Send one parallel request per tool",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the tools do not depend on each other. Here two of them cannot start until the parcel number is known."
+    },
+    {
+     "text": "Set `tool_choice` to `any`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when some tool must be called and it does not matter which. Here every first reply is already a tool call, and sometimes it is the wrong one."
+    }
+   ],
+   "takeaway": "You know which tool has to come first: name it for that request."
+  },
+  {
+   "id": "dp-extraction-schemas-10",
+   "domain": 4,
+   "ts": "4.3",
+   "t": "t3",
+   "lines": [
+    "4.3-s4",
+    "4.3-s1"
+   ],
+   "src": [
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#a-value-is-made-up-or-missing",
+    "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting#the-json-is-cut-off"
+   ],
+   "type": "multi",
+   "prompt": "A museum copies its catalogue cards into a database with a `save_object` tool. `acquired_by` is a required field that takes `gift`, `purchase` or `bequest`. The older cards never say how the museum got the object, yet all of their records say `purchase`. Records of objects with many parts have another fault: the parts list ends halfway. The logs show that those replies hit the token limit, and the records were stored as complete. Which TWO changes deal with these faults? Select TWO.",
+   "options": [
+    {
+     "text": "Compare the two fields in code",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when two values on a card have to agree, such as a total and its line items. Here the way an object was acquired says nothing about its parts."
+    },
+    {
+     "text": "Allow `null` in `acquired_by`",
+     "correct": true,
+     "trap": null,
+     "rationale": "The older cards do not have this information, but the field demands one of three values. With `null` allowed, Claude can record that the card has no answer."
+    },
+    {
+     "text": "Add format rules to the prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the card has the value and it comes back written in different ways. Here the older cards have no value to format, and the long lists were cut off."
+    },
+    {
+     "text": "Set `strict` to `true` on the tool",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when values arrive with the wrong type or outside the list. Here `purchase` is an allowed value, and a reply that hits the token limit can be incomplete even with a strict tool."
+    },
+    {
+     "text": "Check `stop_reason` before storing",
+     "correct": true,
+     "trap": null,
+     "rationale": "A reply that ends at the token limit may be incomplete. The stop reason shows this, so the record can be held back and the request sent again with a higher limit."
+    }
+   ],
+   "takeaway": "Give the schema a way to say that the document has no answer, and check that the reply was finished before you store it."
+  }
+ ]
+}

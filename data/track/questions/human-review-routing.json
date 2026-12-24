@@ -1,0 +1,290 @@
+{
+ "obj": "human-review-routing",
+ "questions": [
+  {
+   "id": "dp-human-review-routing-01",
+   "domain": 5,
+   "ts": "5.5",
+   "t": "t1",
+   "lines": [
+    "5.5-s2",
+    "5.5-k1",
+    "5.5-k4"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A national archive had staff check 2,000 fields that Claude extracted from index cards, and 96% of them were right. Most cards are typed and some are handwritten. The 2,000 include at least 150 dates, 150 names and 150 shelf marks from each kind of card. The pipeline produces no confidence scores, and every card is still checked by hand. The archive wants to move five of its six checkers to other work on Monday. What should it do first?",
+   "options": [
+    {
+     "text": "Set cut-offs using labelled documents",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits once each value has a score and the question is which scores to accept. Here the pipeline gives no scores, so there is nothing to set a cut-off on."
+    },
+    {
+     "text": "Sample accepted values from every type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits after some values have started to skip the checkers. Here people still check the output, and the open question is whether they can stop."
+    },
+    {
+     "text": "Split test accuracy by type and field",
+     "correct": true,
+     "trap": null,
+     "rationale": "96% is an average, and the many typed cards can hide a weak group in it. The 2,000 checked fields can already show whether, for example, handwritten shelf marks are far worse, before anyone is moved."
+    },
+    {
+     "text": "Send low-scoring values to reviewers",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when values carry scores that have been compared with the truth. Here there are no scores to sort by."
+    }
+   ],
+   "takeaway": "Before you reduce review, ask what the overall figure is made of: accuracy for every document type and field."
+  },
+  {
+   "id": "dp-human-review-routing-02",
+   "domain": 5,
+   "ts": "5.5",
+   "t": "t3",
+   "lines": [
+    "5.5-s3",
+    "5.5-k3"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A tax office has Claude score every value it extracts, and values under 0.85 go to clerks. The 0.85 was agreed in a meeting. Last month's test showed similar accuracy on every form type and field. Clerks change only 1 in 80 of the values they receive, and their queue is nine days long. The office has 3,000 forms whose correct values are known. What should it do next?",
+   "options": [
+    {
+     "text": "Split test accuracy by type and field",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when only an overall figure is known. Here last month's test already looked at every form type and field, and found no weak spot."
+    },
+    {
+     "text": "Send low-scoring values to reviewers",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when reviewers are still picking values without using the scores. Here values are already routed by score, and the cut-off itself is in the wrong place."
+    },
+    {
+     "text": "Sample accepted values from every type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the question is how often the values that skip review are wrong. Here the trouble is that too many correct values are sent to the clerks."
+    },
+    {
+     "text": "Set cut-offs using labelled documents",
+     "correct": true,
+     "trap": null,
+     "rationale": "Nobody has compared 0.85 with the truth. The 3,000 forms show how many errors each possible cut-off would let through, so the office can move it with evidence."
+    }
+   ],
+   "takeaway": "A cut-off is a guess until you have compared the scores with known answers."
+  },
+  {
+   "id": "dp-human-review-routing-03",
+   "domain": 5,
+   "ts": "5.5",
+   "t": "t5",
+   "lines": [
+    "5.5-s1",
+    "5.5-k2"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A parcel insurer set its review cut-offs in spring, separately for each claim type and field, against claims with known values. Values under them go to two adjusters, who correct them. In July two couriers redesigned their claim forms. An auditor now asks how often the values that never reach the adjusters are wrong, including those from the rarest claim types. What should the insurer do to answer?",
+   "options": [
+    {
+     "text": "Sample accepted values from every type",
+     "correct": true,
+     "trap": null,
+     "rationale": "Nobody looks at the values that pass, so someone has to check some of them. Taking a few from each type makes sure that the rare ones are included."
+    },
+    {
+     "text": "Send low-scoring values to reviewers",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This is already happening, and it fixes doubtful values. It says nothing about the values above the cut-off, which are the ones the auditor asks about."
+    },
+    {
+     "text": "Split test accuracy by type and field",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits before launch, when the test results are still one overall figure. Here the spring results were already split, and they are older than the new forms."
+    },
+    {
+     "text": "Set cut-offs using labelled documents",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the insurer needs to decide where a cut-off goes. The auditor asks something else: how wrong the accepted values are now."
+    }
+   ],
+   "takeaway": "Routing never looks at accepted values, so measure them with a regular random sample from every segment."
+  },
+  {
+   "id": "dp-human-review-routing-04",
+   "domain": 5,
+   "ts": "5.5",
+   "t": "t4",
+   "lines": [
+    "5.5-s4"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A power company extracts 50,000 values a month from connection forms, and three reviewers can check 4,000 of them. Today they open a few values from each form type, and almost everything they see is already right. Every value has a confidence score, and tests against known answers gave each form type its own cut-off, which works well for all of them. The forms rarely disagree with themselves. What should fill the reviewers' queue?",
+   "options": [
+    {
+     "text": "Documents that contradict themselves",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when many forms give two answers to the same question. Here that is rare, so the queue would stay nearly empty while other errors pass."
+    },
+    {
+     "text": "Values below the cut-off for their type",
+     "correct": true,
+     "trap": null,
+     "rationale": "The scores have been tested and they work for every type. The values under the cut-off are where mistakes are likely, so that is the best use of 4,000 checks."
+    },
+    {
+     "text": "Every value from the weakest segment",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when no cut-off works for one group of values. Here the tests found a working cut-off for every form type, so most of a full group would be correct."
+    },
+    {
+     "text": "A random pick from every document type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want to measure how good the accepted values are. As the whole queue it spends the reviewers on correct values, which is today's problem."
+    }
+   ],
+   "takeaway": "Send scarce reviewers the values that tested scores say are most likely to be wrong."
+  },
+  {
+   "id": "dp-human-review-routing-05",
+   "domain": 5,
+   "ts": "5.5",
+   "t": "t4",
+   "lines": [
+    "5.5-s4"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A crop insurer already sends low-scoring values to its reviewers, with a tested cut-off for each form type. The errors that still reach payment come from claims of every type that give one hail date on page 1 and a different one on page 3. Claude copied each date exactly as written and gave both a high score. What should be added to the reviewers' queue?",
+   "options": [
+    {
+     "text": "Values below the cut-off for their type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when low-scoring values are not yet reviewed. Here they are, and the dates that cause the errors score well above the cut-off."
+    },
+    {
+     "text": "Every value from the weakest segment",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when one form type or field is unreliable at every score. Here the errors come from every form type, and what they share is a conflict inside the claim."
+    },
+    {
+     "text": "A random pick from every document type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want to know how often accepted values are wrong. Here the cause is known, and a random pick would find only a few of these claims."
+    },
+    {
+     "text": "Documents that contradict themselves",
+     "correct": true,
+     "trap": null,
+     "rationale": "The problem is in the claim, not in the reading of it, so the score cannot show it. A person has to find out which date is right."
+    }
+   ],
+   "takeaway": "A document that disagrees with itself goes to a person, however confident the model is."
+  },
+  {
+   "id": "dp-human-review-routing-06",
+   "domain": 5,
+   "ts": "5.5",
+   "t": "t3",
+   "lines": [
+    "5.5-k4",
+    "5.5-s3"
+   ],
+   "src": "guide",
+   "type": "single",
+   "prompt": "A water company tested its extraction against field cards with known readings. For typed readings it found a cut-off that lets almost no errors through, and values under it are already reviewed. For hand-drawn dial sketches, the highest-scoring values were wrong as often as the lowest-scoring ones, about 1 in 6. The sketches do not conflict with anything else on the card. Reviewers have room for 200 more values a day, and sketches produce 180. What should be added to their queue?",
+   "options": [
+    {
+     "text": "Every value from the weakest segment",
+     "correct": true,
+     "trap": null,
+     "rationale": "For the sketches the score says nothing about whether a value is right, so no cut-off separates good from bad. People check all 180 until the extraction improves."
+    },
+    {
+     "text": "Documents that contradict themselves",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when cards give two different readings. Here the sketches agree with the rest of the card, and the reading itself is wrong."
+    },
+    {
+     "text": "Values below the cut-off for their type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when low scores point to wrong values, as they do for typed readings. For sketches, a high score is no better than a low one."
+    },
+    {
+     "text": "A random pick from every document type",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits as a regular check on the accepted readings. Here the weak spot is already known, and a random pick would leave most of the bad readings in place."
+    }
+   ],
+   "takeaway": "If no cut-off is safe for a segment, all of it goes to people until the extraction gets better."
+  },
+  {
+   "id": "dp-human-review-routing-07",
+   "domain": 5,
+   "ts": "5.5",
+   "t": "t2",
+   "lines": [
+    "5.5-k3",
+    "5.5-s3"
+   ],
+   "src": "guide",
+   "type": "multi",
+   "prompt": "A customs broker has Claude return one confidence number for each declaration, which has 22 boxes. Reviewers re-read all 22 boxes of every flagged declaration, although usually only one is wrong. The manager takes a score of 0.93 to mean that 93 of 100 such declarations are right, and wants to promise that figure to clients. Nobody has tested it, although the correct contents of last year's declarations are on file. Which TWO changes should the broker make? Select TWO.",
+   "options": [
+    {
+     "text": "Return a separate score for each box",
+     "correct": true,
+     "trap": null,
+     "rationale": "One number for 22 boxes cannot say where the doubt is. A score for each box lets a reviewer go straight to the doubtful one."
+    },
+    {
+     "text": "Raise the score that triggers a review",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when tests show that too many errors get past the cut-off. Here it would send more full declarations to people, and the 0.93 would still be untested."
+    },
+    {
+     "text": "Take a random sample of declarations",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want to keep an eye on accepted declarations over time. Here correct contents are already on file to test the scores with, and a sample does not show reviewers which box to read."
+    },
+    {
+     "text": "Compare scores with verified values",
+     "correct": true,
+     "trap": null,
+     "rationale": "The score is the model's opinion of its own work. Only known answers show how often declarations with 0.93 are really right."
+    },
+    {
+     "text": "Add an `unclear` value to the boxes",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when declarations contradict themselves. Here the trouble is one score for everything and a figure that nobody has tested."
+    }
+   ],
+   "takeaway": "Ask for a score per field, and do not read it as a probability until you have compared it with known answers."
+  }
+ ]
+}

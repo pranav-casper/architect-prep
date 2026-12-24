@@ -1,0 +1,221 @@
+{
+ "id": "config-mechanism",
+ "group": "mechanism",
+ "title": "Where a rule belongs: CLAUDE.md, rules, skills, hooks or permissions",
+ "ts": [
+  "3.1",
+  "3.3",
+  "1.5",
+  "3.2"
+ ],
+ "depth": "deep",
+ "minutes": 13,
+ "why": "Your `CLAUDE.md` says \"never edit files in `vendor/`\". For weeks Claude respects it. Then one afternoon it edits one. Nothing is broken. The rule was written in a place that gives Claude advice, and it needed a place that can say no. This lesson compares five places to put a rule. Most mistakes come from picking one that loads at the wrong time, or one that cannot enforce anything.",
+ "theory": [
+  {
+   "id": "t1",
+   "h": "Two questions that sort everything",
+   "body": "The five places are `CLAUDE.md`, rule files, skills, hooks and permission rules. They look alike because you could write \"don't touch vendor/\" in any of them. Two questions tell them apart.\n\n**1. When does it come into play?** Claude works from its **context window**: all the text it can see right now, such as your messages, the files it has read and your instructions. Whatever is in there takes up space on every request, and unrelated text makes the important parts easier to lose. So it matters whether an instruction is there all the time, only for certain files, or only for a certain task.\n\n**2. Is it guidance or enforcement?** Two different things are at work. Claude is the model. It reads text and decides what to do. Claude Code is the program around it. It runs the tools that Claude asks for.\n\n- **Guidance** is text for Claude to read: `CLAUDE.md`, rule files, skills. Claude tries to follow it and usually does. There is no guarantee.\n- **Enforcement** is done by the program: hooks and permission rules. Claude Code applies them whatever Claude has decided.\n\nWriting NEVER in capitals does not move a line from the first group to the second. It is still text that Claude reads. In the exam guide's words, prompt instructions give \"probabilistic compliance\" and hooks give \"deterministic guarantees\"."
+  },
+  {
+   "id": "t2",
+   "h": "CLAUDE.md: always there",
+   "body": "The project's `CLAUDE.md` loads when a session starts and stays in context. Use it for what Claude should know in **every** session: the build command, the folder layout, conventions that everyone follows.\n\nWhere the file sits decides who gets it:\n\n- `~/.claude/CLAUDE.md`: only you, in all your projects.\n- `CLAUDE.md` or `.claude/CLAUDE.md` in the project: everyone who clones the repository.\n- `CLAUDE.local.md` in the project: only you, in this project. Keep it out of git.\n- `CLAUDE.md` in a subfolder: loads later, once Claude reads, writes or edits another file in that folder.\n\n\"Subfolder\" means below the folder where you start Claude. The `CLAUDE.md` files in that starting folder and in the folders above it load at the start. An organization can also install a `CLAUDE.md` for all its users.\n\nThe place of the file explains a common puzzle. Your Claude follows the team's convention and a new colleague's does not. The convention is probably in your own `~/.claude/CLAUDE.md`, which is not part of the repository. Move it to the project file.\n\nAll the files that load are **added together**. None replaces another. If two of them disagree, Claude may follow either one.\n\nThe cost is that everything in the file is there all the time. Aim for under 200 lines. Pulling text in from another file with `@path/to/file` keeps things tidy, but it saves no context: the imported text loads together with the `CLAUDE.md` that imports it. Imports are useful for choosing: each package's `CLAUDE.md` can import only the shared standards that apply to that package."
+  },
+  {
+   "id": "t3",
+   "h": "Path-scoped rules: there when the files match",
+   "body": "Some conventions matter only for some files. Put each one in a markdown file in `.claude/rules/` and add a `paths` setting at the top:\n\n```\n---\npaths:\n  - \"**/*.sql\"\n---\n\nEvery migration needs a rollback section.\n```\n\n`**/*.sql` is a **glob**, a pattern for file names. This one means \"any .sql file, in any folder of the project\".\n\nHere is what happens. A session starts, and this rule is not in context. Later Claude reads, writes or edits a `.sql` file. The pattern matches, so Claude Code adds the rule. In a session that never touches SQL, the rule takes up no space.\n\nWe logged this in a small project with a rule for `**/*.test.ts`. When Claude read an ordinary file, only `CLAUDE.md` had loaded. When it read a test file, the rule loaded too, although nothing was edited.\n\nTwo details matter:\n\n- The scoping comes from `paths`, not from the folder. A rule file **without** `paths` loads at the start of every session, like `CLAUDE.md`. Such files are a good way to split a long `CLAUDE.md` by topic, for example into `testing.md` and `deployment.md`. That brings order, but it saves no context until you add `paths`.\n- It is still guidance. Arriving at the right moment does not make it binding.\n\n**A rule, or a `CLAUDE.md` in a subfolder?** Both wait until they are needed. A subfolder `CLAUDE.md` belongs to one folder. A rule belongs to a pattern. For everything inside one package, the subfolder file is fine, and a rule with a folder pattern such as `terraform/**/*` works too. For one kind of file spread over many folders, one rule covers them all. With subfolder files you would need a copy in each folder, and the copies can drift apart."
+  },
+  {
+   "id": "t4",
+   "h": "Skills: there when the task calls for it",
+   "body": "Some knowledge belongs to a **task**, not to a kind of file: how to publish a release, how to write an incident report. A **skill** is a folder with a `SKILL.md` file that holds the instructions for one such task.\n\nWhen a session starts, Claude normally sees only each skill's name and description. The full instructions load when the skill is used. That happens in one of two ways: you type `/release`, or Claude decides that the description fits what you asked for. Until the day you need it, a long checklist costs you only its description.\n\nThis separates the two kinds of guidance that people mix up most:\n\n- A **fact or convention** that should always hold goes in `CLAUDE.md`.\n- A **procedure** with steps, needed now and then, goes in a skill.\n\nThe limit: if nobody types the command and Claude does not pick the skill, nothing happens. So a skill is a weak place for \"whenever you touch this kind of file, do it this way\". A path-scoped rule loads because of the file, and nobody has to remember it.\n\nOlder projects have command files in `.claude/commands/`. They still work, and for this choice you can treat them as skills. In the project folder they are shared with the team. In `~/.claude/` they are yours alone."
+  },
+  {
+   "id": "t5",
+   "h": "Hooks: your code, at a fixed moment",
+   "body": "A **hook** is an action, usually a script of yours, that Claude Code runs when a certain event happens. Claude does not choose to run it. Two events matter most:\n\n- **`PreToolUse`** fires before a tool runs. Your script receives the tool's name and input, and it can **block** the call.\n- **`PostToolUse`** fires after a tool call has succeeded. It cannot undo anything. It can react, for example by formatting a file after each edit. It can also **change the result before Claude sees it**, for example by turning three date formats into one.\n\nFollow one call. Claude wants to use `issue_refund` with an amount of 900. Claude Code runs your `PreToolUse` script first. The script reads the amount, sees that it is over the limit, writes \"over the limit, hand this to a manager\" to its error output (stderr) and exits with code 2. The refund never happens. Claude reads your message and can take the other route.\n\nThis is stronger than an instruction because Claude does not weigh it against anything. The script gives the same answer to the same input.\n\nA hook is only as good as its script, though. **Exit code 2 blocks. Exit code 1 on its own does not.** Claude Code treats 1 as a hook that failed, and the call goes on as if there were no hook. We ran one script both ways to guard a file. With exit code 1 it refused and the file was changed anyway. With exit code 2 the edit was stopped. By default the call also goes on when the script crashes, takes too long or has a wrong path. Setting `\"onFailure\": \"block\"` on the hook changes that: then each of these failures blocks the call, exit code 1 included.\n\nA script can also block in a second way: it exits with 0 and prints a decision as JSON, with `permissionDecision` set to `deny`."
+  },
+  {
+   "id": "t6",
+   "h": "Permission rules, and how to choose",
+   "body": "**Permission rules** are short patterns in a settings file. In `.claude/settings.json` the whole team shares them:\n\n```\n{ \"permissions\": {\n    \"deny\":  [\"Read(./secrets/**)\"],\n    \"ask\":   [\"Bash(git push *)\"],\n    \"allow\": [\"Bash(npm test)\"] } }\n```\n\nClaude Code checks tool calls against them in a fixed order: **deny, then ask, then allow**. The first match decides. A narrow allow can therefore never make an exception to a broad deny or a broad ask.\n\nHooks and permission rules both enforce. To choose between them, ask: **can I write the condition as a fixed pattern?**\n\n- \"Never read anything in `secrets/`\" is a pattern. One deny rule does it, with no script to look after. It covers Claude's file tools, and shell commands that Claude Code recognizes, such as `cat`. It also stops the Edit and Write tools there. It does not stop everything: `grep -r` run on the folder above never names the file, and a script can open the file itself. To close that gap, the docs add a **sandbox**, which limits shell commands through the operating system.\n- \"No refund above the limit\" compares a value. \"Only after the customer is verified\" depends on what happened earlier. Both need logic, so both need a hook.\n\nNow you can place any rule. Go through these in order:\n\n1. **Must it hold every time?** If a fixed pattern describes it, use a permission rule. If it needs logic, or something has to happen at that moment, use a hook.\n2. **Is guidance enough?** Then ask when it is needed. In every session: `CLAUDE.md`. Only for certain files: a rule with `paths`. Only for a certain task: a skill."
+  }
+ ],
+ "example": {
+  "situation": "A team builds a booking system for clinics and has five wishes. (1) Everyone runs the tests with `make test`. (2) Eight services each have a `migrations/` folder, and every migration needs a rollback section. (3) Publishing a version takes eleven steps, twice a month. (4) Claude must never open the files in `patient-exports/`. (5) Claude may run migrations on the staging database but never on production, and the target is named inside a config file that the command points to. Their first idea is to put all five in `CLAUDE.md`, with the important ones in capitals.",
+  "thinking": [
+   "Which of these must hold every time? If 1, 2 or 3 slips once, someone corrects it. If 4 or 5 slips once, the damage is done. So 4 and 5 need enforcement, and capitals in `CLAUDE.md` do not provide it.",
+   "Wish 4: can I write it as a fixed pattern? Yes, it is a folder. The deny rule `Read(./patient-exports/**)` fits. A hook could do the same, but then there is a script to maintain. For scripts that open the files themselves, the team adds the sandbox.",
+   "Wish 5: a pattern sees only the command, something like `migrate --config x.yaml`. It cannot see which database that file names. Something has to open the file and check before the command runs. That is a `PreToolUse` hook that exits with code 2 for production, with `onFailure` set to `block` so that a crash does not let the command through.",
+   "Wish 1 is one short fact for everyone, in every session. It goes in the project's `CLAUDE.md`. In someone's `~/.claude/CLAUDE.md` it would reach only that person.",
+   "Wish 2 is about one kind of file in eight places. One rule with `paths: [\"**/migrations/*.sql\"]` loads when such a file is opened. A `CLAUDE.md` in each folder would mean eight copies.",
+   "Wish 3 is a procedure for an occasional task, so it becomes a skill, `/publish`. In `CLAUDE.md` its eleven steps would sit in every session."
+  ],
+  "answer": "The project's `CLAUDE.md` for the test command, one path-scoped rule for migrations, a skill for publishing, a deny rule for the patient files and a `PreToolUse` hook for the production check. Putting everything in `CLAUDE.md` fails twice: the two critical rules would still be advice, and the migration and publishing text would load in sessions that need neither."
+ },
+ "contrast": {
+  "intro": "Five places for a rule. Ask when it comes into play, and who acts on it: Claude or the program.",
+  "cols": [
+   "",
+   "`CLAUDE.md`",
+   "Path-scoped rule",
+   "Skill",
+   "Hook",
+   "Permission rule"
+  ],
+  "rows": [
+   [
+    "When it comes into play",
+    "Session start, then always there",
+    "Claude reads, writes or edits a matching file",
+    "You type `/name`, or Claude picks it",
+    "Its event happens",
+    "Claude makes a tool call"
+   ],
+   [
+    "Who acts on it",
+    "Claude reads it",
+    "Claude reads it",
+    "Claude reads it",
+    "Claude Code runs it",
+    "Claude Code checks it"
+   ],
+   [
+    "Enforced?",
+    "No",
+    "No",
+    "No",
+    "Yes, if the script works",
+    "Yes"
+   ],
+   [
+    "Best for",
+    "Facts and conventions for all work",
+    "Conventions for one kind of file",
+    "A procedure for one task",
+    "Checks that need logic, and actions that must happen",
+    "Fixed patterns to allow, ask about or block"
+   ],
+   [
+    "Goes wrong when",
+    "It grows long, or holds a must-never rule",
+    "`paths` is missing, so it always loads",
+    "Nobody calls it and Claude does not pick it",
+    "The script exits with 1 or crashes",
+    "The condition needs a comparison or a history"
+   ]
+  ]
+ },
+ "cues": [
+  {
+   "say": "Every developer should follow this in all their work",
+   "pick": "The project's `CLAUDE.md`",
+   "because": "It loads in every session and travels with the repository."
+  },
+  {
+   "say": "One kind of file, spread across many folders",
+   "pick": "A `.claude/rules/` file with `paths`",
+   "because": "A pattern follows the file type. A subfolder file covers only its own folder."
+  },
+  {
+   "say": "Everything inside this one package",
+   "pick": "A `CLAUDE.md` in that folder",
+   "because": "The boundary is a folder, and the file loads when Claude works there. If the options offer a rule with a pattern for that folder instead, that fits too."
+  },
+  {
+   "say": "A checklist we go through now and then",
+   "pick": "A skill",
+   "because": "It is a procedure for a task, so its steps should load only when they are used."
+  },
+  {
+   "say": "The instructions are clear, and Claude still gets it wrong now and then",
+   "pick": "A hook or a permission rule",
+   "because": "Better wording is still guidance. A rule that must always hold has to be enforced by the program."
+  },
+  {
+   "say": "Block the action when an amount is too high, or before an earlier step is done",
+   "pick": "A `PreToolUse` hook",
+   "because": "It needs logic, and it has to act before the tool runs."
+  },
+  {
+   "say": "Do this after every edit, or clean up tool results before Claude reads them",
+   "pick": "A `PostToolUse` hook",
+   "because": "It fires after each matching tool call that succeeds, and it can replace what Claude sees."
+  },
+  {
+   "say": "Nobody should be able to use this tool or read this folder",
+   "pick": "A deny rule",
+   "because": "It is a fixed pattern, so no script is needed."
+  },
+  {
+   "say": "A new colleague's Claude does not know the team's rules",
+   "pick": "Move them from `~/.claude/CLAUDE.md` to the project",
+   "because": "The personal file stays on one computer. The project file is shared through git."
+  }
+ ],
+ "drift": [
+  {
+   "guide": "Path-scoped rules load only when editing matching files.",
+   "docs": "They load when Claude reads, writes or edits a matching file. Reading is enough.",
+   "exam": "The idea being tested is that the rule loads only for matching files. Do not reject a good answer because it says \"editing\"."
+  },
+  {
+   "guide": "Use the `/memory` command to check which memory files are loaded.",
+   "docs": "`/memory` lists the places for these files, including files that do not exist yet, and opens them. `/context all` shows which files loaded at the start. A `CLAUDE.md` in a subfolder is not listed there, because it loads later.",
+   "exam": "If `/memory` is offered as the way to check loaded files, accept it. In your own work, use `/context all`."
+  },
+  {
+   "guide": "Hooks give deterministic guarantees.",
+   "docs": "A hook fires on its event without Claude deciding. By default, though, a crash, a timeout or exit code 1 lets the action go ahead.",
+   "exam": "When a rule must be guaranteed and the alternatives are instructions in a prompt, choose the hook. That difference is what is tested."
+  }
+ ],
+ "sources": [
+  {
+   "label": "Memory: how CLAUDE.md files load",
+   "url": "https://code.claude.com/docs/en/memory#how-claude-md-files-load"
+  },
+  {
+   "label": "Memory: path-specific rules",
+   "url": "https://code.claude.com/docs/en/memory#path-specific-rules"
+  },
+  {
+   "label": "Extend Claude Code: compare similar features",
+   "url": "https://code.claude.com/docs/en/features-overview#compare-similar-features"
+  },
+  {
+   "label": "Skills",
+   "url": "https://code.claude.com/docs/en/skills"
+  },
+  {
+   "label": "Hooks guide: how hooks work",
+   "url": "https://code.claude.com/docs/en/hooks-guide#how-hooks-work"
+  },
+  {
+   "label": "Hooks: block the action when a hook fails",
+   "url": "https://code.claude.com/docs/en/hooks#block-the-action-when-a-hook-fails"
+  },
+  {
+   "label": "Permissions: manage permissions",
+   "url": "https://code.claude.com/docs/en/permissions#manage-permissions"
+  },
+  {
+   "label": "Memory: set up a project CLAUDE.md, and check that it loaded",
+   "url": "https://code.claude.com/docs/en/memory#set-up-a-project-claude-md"
+  },
+  {
+   "label": "Hooks: exit code output",
+   "url": "https://code.claude.com/docs/en/hooks#exit-code-output"
+  },
+  {
+   "label": "Hooks: PostToolUse decision control",
+   "url": "https://code.claude.com/docs/en/hooks#posttooluse-decision-control"
+  },
+  {
+   "label": "Permissions: what Read and Edit rules cover",
+   "url": "https://code.claude.com/docs/en/permissions#what-read-and-edit-rules-cover"
+  }
+ ]
+}

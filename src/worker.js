@@ -5,7 +5,7 @@
 
 import { handleAsk } from "./ask.js";
 
-const MAX_BODY = 64 * 1024;
+const MAX_BODY = 128 * 1024;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const json = (data, status = 200) =>
@@ -32,6 +32,8 @@ export default {
       let data;
       try { data = JSON.parse(body); } catch { return json({ error: "invalid json" }, 400); }
       if (!data || typeof data !== "object" || Array.isArray(data)) return json({ error: "expected an object" }, 400);
+      // A page left open from before Deep practice existed does not send its key. Keep the saved copy instead of dropping it.
+      if (!("deepP" in data)) { const old = await env.PROGRESS.get(key, "json"); if (old && old.deepP) data.deepP = old.deepP; }
       await env.PROGRESS.put(key, JSON.stringify(data));
       return json({ ok: true });
     }

@@ -1,0 +1,2533 @@
+{
+ "mock": "m1",
+ "title": "Mock 1",
+ "scenarios": [
+  {
+   "sid": "s1",
+   "title": "Customer Support Resolution Agent",
+   "setup": "You are building a customer support resolution agent with the Claude Agent SDK. It handles returns, billing disputes and account issues, many of which are ambiguous when they arrive. The agent reaches backend systems through custom MCP tools: get_customer, lookup_order, process_refund and escalate_to_human. The business target is at least 80% first-contact resolution, with escalation reserved for cases that genuinely need a person.",
+   "questions": [
+    {
+     "id": "m1-01",
+     "domain": 1,
+     "ts": "1.1",
+     "lines": [
+      "1.1-s2",
+      "1.1-k2"
+     ],
+     "type": "single",
+     "prompt": "A customer asks about orders 5512 and 5530. Claude returns one response with two lookup_order calls, and your code runs both. To save tokens, your code then leaves that response out of the history and adds only a user message with the two results. The API rejects the next request. What has to be in the history right before the results?",
+     "options": [
+      {
+       "text": "A line of text that introduces the two lookup results",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when you want to comment on the results, but such text goes after them, and here the calls they answer are missing."
+      },
+      {
+       "text": "The response in which Claude asked for both lookups",
+       "correct": true,
+       "trap": null,
+       "rationale": "Each tool_result answers a tool_use block in the message just before it, so Claude's response has to stay in the history."
+      },
+      {
+       "text": "A summary of both orders, placed in the system prompt",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits facts that later turns need, but here the results have lost the calls they belong to."
+      },
+      {
+       "text": "The customer's question again, with both order numbers",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the question was cut from the history, but here only Claude's response was."
+      }
+     ],
+     "takeaway": "Keep Claude's tool requests in the history, and put their results right after them.",
+     "src": [
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+     ]
+    },
+    {
+     "id": "m1-02",
+     "domain": 1,
+     "ts": "1.4",
+     "lines": [
+      "1.4-s1",
+      "1.4-k1",
+      "5.2-k4"
+     ],
+     "type": "single",
+     "prompt": "A code gate blocks process_refund until get_customer has been called in the session. An audit finds refunds paid to the wrong person. Each amount was within limits, each refund was issued once, and each order belonged to the account the agent had picked. In all of these cases, get_customer had returned several people with the same name. Which condition should the gate add?",
+     "options": [
+      {
+       "text": "The refunded order belongs to the account the agent picked",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when refunds land on orders from another account, but here the orders already matched the picked account."
+      },
+      {
+       "text": "The refund amount is within the limit for automatic approval",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when refunds that are too large get through, but here each amount was within limits."
+      },
+      {
+       "text": "The customer lookup has been narrowed to one verified person",
+       "correct": true,
+       "trap": null,
+       "rationale": "The prerequisite is a verified identity, not the fact that a lookup ran. With several matches the agent must ask for another identifier first."
+      },
+      {
+       "text": "The order has not already been refunded in an earlier session",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the same order is refunded twice, but here each refund was issued once."
+      }
+     ],
+     "takeaway": "A prerequisite gate should test the outcome of the step, not only that the step ran.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-03",
+     "domain": 1,
+     "ts": "1.4",
+     "lines": [
+      "1.4-s2"
+     ],
+     "type": "single",
+     "prompt": "Many tickets raise three separate issues, such as a double charge, a late parcel and a wrong address. None depends on another, all come from one customer, and the agent is allowed to settle all of them. Today it verifies the customer again for each issue and replies after each one. Tickets take long, and replies sometimes contradict each other. After verifying the customer once, how should the agent handle the issues?",
+     "options": [
+      {
+       "text": "Look into them in parallel, then send one reply",
+       "correct": true,
+       "trap": null,
+       "rationale": "The issues are independent, so they can be investigated together from the same verified facts and answered in one consistent reply."
+      },
+      {
+       "text": "Look into them in order, then send one reply",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when one issue explains the next, but here none depends on another and the order only adds time."
+      },
+      {
+       "text": "Look into them in parallel, and reply to each",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when each issue comes from a different person, but here one customer gets replies that contradict each other."
+      },
+      {
+       "text": "Settle the most urgent one, and pass on the rest",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the agent may settle only some of them, but here it is allowed to settle all three."
+      }
+     ],
+     "takeaway": "Split a request into its issues, investigate independent ones in parallel from shared facts, and answer once.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-04",
+     "domain": 1,
+     "ts": "1.1",
+     "lines": [
+      "1.1-s3",
+      "1.1-s1",
+      "1.1-k1"
+     ],
+     "type": "single",
+     "prompt": "The agent loop exits as soon as a response contains text, and customers are left waiting. One trace ends with a response that holds the text \"Let me pull up that order,\" a lookup_order block, and stop_reason \"tool_use\". What should the loop do with a response like this?",
+     "options": [
+      {
+       "text": "Show the text to the customer and end the turn there",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a response with stop_reason \"end_turn\", but here Claude is waiting for a tool result."
+      },
+      {
+       "text": "Raise max_tokens and send the same request once more",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a response cut off with stop_reason \"max_tokens\", but here the response is complete."
+      },
+      {
+       "text": "Pass the ticket to a person with the text as a summary",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the agent cannot make progress, but here it has only asked for a lookup."
+      },
+      {
+       "text": "Run the lookup, append its result and call Claude again",
+       "correct": true,
+       "trap": null,
+       "rationale": "stop_reason \"tool_use\" means Claude is waiting for a result, whatever text comes with the request."
+      }
+     ],
+     "takeaway": "Text in a response does not mean the turn is over; read stop_reason.",
+     "src": [
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+     ]
+    },
+    {
+     "id": "m1-05",
+     "domain": 1,
+     "ts": "1.5",
+     "lines": [
+      "1.5-k2",
+      "1.5-s2",
+      "1.5-s3",
+      "1.5-k1"
+     ],
+     "type": "single",
+     "prompt": "Refunds above $500 need a person's approval, and smaller ones should go through without delay. A developer added a PostToolUse hook on process_refund that checks the amount and tells the agent to escalate. Finance still sees $800 refunds paid out, each followed by an escalation ticket. What should replace this hook?",
+     "options": [
+      {
+       "text": "A PostToolUse hook that rewrites the refund result",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the result needs cleaning up before Claude reads it, but here the money has already moved by then."
+      },
+      {
+       "text": "A PreToolUse hook that denies calls above the limit",
+       "correct": true,
+       "trap": null,
+       "rationale": "PreToolUse runs before the call, so it can stop the payment and return a reason that sends the agent to escalate."
+      },
+      {
+       "text": "A permission rule that denies the refund tool outright",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the agent must never issue refunds, but here refunds up to $500 should still go through."
+      },
+      {
+       "text": "A permission rule that asks before each refund call",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a person should approve every refund, but here the smaller ones should not wait."
+      }
+     ],
+     "takeaway": "To stop an action on a condition, check the call in a PreToolUse hook before it runs.",
+     "src": [
+      "https://code.claude.com/docs/en/hooks",
+      "https://code.claude.com/docs/en/hooks-guide"
+     ]
+    },
+    {
+     "id": "m1-06",
+     "domain": 2,
+     "ts": "2.2",
+     "lines": [
+      "2.2-k2",
+      "2.2-s1",
+      "2.2-k4"
+     ],
+     "type": "single",
+     "prompt": "For business accounts, lookup_order returns isError: true with the text \"Request failed\", because the agent's service role is not allowed to read their orders. The agent retries several times, then tells the customer the system is down. What should the tool return in this case?",
+     "options": [
+      {
+       "text": "Category permission, not retryable, with who can grant access",
+       "correct": true,
+       "trap": null,
+       "rationale": "The role lacks access, so a retry cannot work. The agent learns why and can escalate and tell the customer something true."
+      },
+      {
+       "text": "Category transient, retryable, with a wait before trying again",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a timeout or an outage, but here waiting will not give the role access."
+      },
+      {
+       "text": "Category validation, not retryable, with the ID format needed",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits an order ID that is malformed, but here the input is fine."
+      },
+      {
+       "text": "Category business, not retryable, with the policy that applies",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a request that breaks a company policy, such as a late return, but here the lookup itself was refused for lack of access."
+      }
+     ],
+     "takeaway": "Name the error category and say whether retrying can ever help.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-07",
+     "domain": 2,
+     "ts": "2.3",
+     "lines": [
+      "2.3-s5",
+      "2.3-k4"
+     ],
+     "type": "single",
+     "prompt": "The first request of each ticket must return a tool call, and which tool is right depends on the ticket. A developer therefore set tool_choice to type \"any\" on every request in the loop. The first step now works, but the loop never ends: when the case is solved, Claude calls one more lookup instead of writing to the customer. Later steps still need tools at times. The model accepts forced tool use. How should tool_choice be set?",
+     "options": [
+      {
+       "text": "Type \"auto\" on each of the requests",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a text reply to the first request is acceptable, but here it must be a tool call."
+      },
+      {
+       "text": "Type \"tool\" first, then type \"auto\"",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when one known tool must run first, but here the right tool depends on the ticket."
+      },
+      {
+       "text": "Type \"any\" first, then type \"auto\"",
+       "correct": true,
+       "trap": null,
+       "rationale": "\"any\" forces a tool call where one is needed, and \"auto\" then lets Claude use more tools or finish with text."
+      },
+      {
+       "text": "Type \"any\" first, then type \"none\"",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when no tools are needed after the first step, but here later steps still need them."
+      }
+     ],
+     "takeaway": "Set \"any\" only on requests that must return a tool call, because it does not let Claude finish with text.",
+     "src": [
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools"
+     ]
+    },
+    {
+     "id": "m1-08",
+     "domain": 2,
+     "ts": "2.4",
+     "lines": [
+      "2.4-s5",
+      "2.4-k4"
+     ],
+     "type": "single",
+     "prompt": "Before answering return questions, the agent calls search_policies five or six times with guessed keywords, because it cannot tell which policies exist. It never picks the wrong tool, and once it has a policy's title one search returns the right text. There are about 60 policies of several pages each, and they change monthly. What should you change?",
+     "options": [
+      {
+       "text": "Expand the description of the search_policies tool",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the agent picks the wrong tool, but here it picks the right one and lacks a view of what exists."
+      },
+      {
+       "text": "Force search_policies on the first request of a ticket",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the agent answers without searching, but here it already searches too often."
+      },
+      {
+       "text": "Raise the number of results that each search returns",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the right policy is found but cut off the list, but here the agent is guessing at titles."
+      },
+      {
+       "text": "Publish the list of policy titles as an MCP resource",
+       "correct": true,
+       "trap": null,
+       "rationale": "A resource shows what content is available, so the agent can go to the right policy without exploratory calls."
+      }
+     ],
+     "takeaway": "Use MCP resources to show what content exists and cut exploratory calls.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-09",
+     "domain": 2,
+     "ts": "2.3",
+     "lines": [
+      "2.3-k1",
+      "2.3-k3",
+      "2.3-s1"
+     ],
+     "type": "multi",
+     "prompt": "The support agent picks reliably among its four tools. A team proposes 14 more for loyalty points, warranties and marketing preferences. One of them, get_points_balance, is needed in a third of all tickets and only reads data. The other 13 together come up in about 8% of tickets, as separate side tasks. Which TWO steps should you take? Select TWO.",
+     "options": [
+      {
+       "text": "Put the other 13 tools in subagents, grouped by area",
+       "correct": true,
+       "trap": null,
+       "rationale": "Each subagent sees a small relevant set, and the main agent delegates the few tickets that need them."
+      },
+      {
+       "text": "Put all 14 tools in the main agent with full descriptions",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a handful of tools are used in most tickets, but here 18 tools would make each choice harder."
+      },
+      {
+       "text": "Require a person to approve calls to the 14 new tools",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the calls are risky, but here the problem is the number of tools, not what they do."
+      },
+      {
+       "text": "Put get_points_balance in the main agent's own tool list",
+       "correct": true,
+       "trap": null,
+       "rationale": "A tool that the agent's own tickets often need can sit beside its four without crowding the choice."
+      },
+      {
+       "text": "Set tool_choice to \"any\" on the main agent's requests",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a text reply is not acceptable, but here it would do nothing to help choose the right tool."
+      }
+     ],
+     "takeaway": "Keep each agent's tool set small, and add only what its own work needs often.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-10",
+     "domain": 4,
+     "ts": "4.3",
+     "lines": [
+      "4.3-s4",
+      "4.3-k4"
+     ],
+     "type": "single",
+     "prompt": "An extract_ticket tool has order_id as a required string. Output always matches the schema. For messages that mention no order, such as password problems, the records contain plausible but invented order IDs. Which change to the tool fixes this?",
+     "options": [
+      {
+       "text": "Turn on strict mode for the tool's input schema",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when values arrive with the wrong type or fields go missing, but here the output already matches the schema."
+      },
+      {
+       "text": "Let order_id be null, and keep it in the schema",
+       "correct": true,
+       "trap": null,
+       "rationale": "A required string has to hold something, so Claude may make up a value. Null gives it a way to say the ID is absent."
+      },
+      {
+       "text": "Add a pattern for valid order IDs to the schema",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when real IDs come back in the wrong format, but here there is no ID to format."
+      },
+      {
+       "text": "Add an \"other\" value with a text field beside it",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a real value falls outside a fixed list, but here there is no value to describe."
+      }
+     ],
+     "takeaway": "Let a field be null when the source may not contain it.",
+     "src": [
+      "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting"
+     ]
+    },
+    {
+     "id": "m1-11",
+     "domain": 4,
+     "ts": "4.2",
+     "lines": [
+      "4.2-s2",
+      "4.2-k1"
+     ],
+     "type": "single",
+     "prompt": "The agent's handoff notes should list the issue, what was checked and the recommended action. The system prompt describes this format in detail. The facts in the notes are correct and complete, but their order and depth vary from ticket to ticket. What should you add?",
+     "options": [
+      {
+       "text": "A rule for which kinds of ticket need a handoff note",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when notes are written for the wrong tickets, but here the notes themselves vary in form."
+      },
+      {
+       "text": "A case facts block with the order IDs and amounts",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when notes lose or garble facts, but here the facts are correct and complete."
+      },
+      {
+       "text": "Two or three sample notes in the form that you want",
+       "correct": true,
+       "trap": null,
+       "rationale": "When detailed instructions still give uneven output, a few examples of the wanted format work best."
+      },
+      {
+       "text": "A second Claude instance that checks notes for errors",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when notes contain mistakes the author misses, but here the content is right."
+      }
+     ],
+     "takeaway": "Show the format with a few examples when a detailed description is not enough.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-12",
+     "domain": 4,
+     "ts": "4.4",
+     "lines": [
+      "4.4-s1",
+      "4.4-k4",
+      "4.3-k3"
+     ],
+     "type": "multi",
+     "prompt": "The agent proposes refunds as structured output with line_items and total. The JSON always matches the schema, but in 3% of cases the line items do not add up to the total, although the ticket states each amount clearly. Some of these reach customers. Which TWO steps address this? Select TWO.",
+     "options": [
+      {
+       "text": "Turn on strict mode for the refund proposal schema",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when types are wrong or fields are missing, but here the output already matches the schema."
+      },
+      {
+       "text": "Compare the sum with the total in code before paying",
+       "correct": true,
+       "trap": null,
+       "rationale": "The error is in the values, not the format, so a check on the values has to catch it."
+      },
+      {
+       "text": "Let the total be null when the items do not add up",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a ticket states no total, but here each amount is in the ticket."
+      },
+      {
+       "text": "On a mismatch, resend the ticket, output and the gap",
+       "correct": true,
+       "trap": null,
+       "rationale": "A retry that includes the source, the failed output and the specific error gives Claude what it needs to correct it."
+      },
+      {
+       "text": "On a mismatch, ask the customer for missing amounts",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the ticket lacks an amount, but here nothing is missing."
+      }
+     ],
+     "takeaway": "A schema fixes format; check the values in code and retry with the specific error.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-13",
+     "domain": 5,
+     "ts": "5.2",
+     "lines": [
+      "5.2-k1"
+     ],
+     "type": "single",
+     "prompt": "A customer cannot log in. The agent has confirmed their identity, but the account is in a locked state that does not expire and that none of its tools can change. It has already suggested the same password reset three times. The customer is polite and has not asked for a person. What should the agent do next?",
+     "options": [
+      {
+       "text": "Escalate with the account state and the steps tried",
+       "correct": true,
+       "trap": null,
+       "rationale": "The agent cannot make further progress, which is an escalation trigger whatever the customer's tone."
+      },
+      {
+       "text": "Ask for another identifier before doing more checks",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a lookup returns several people, but here the identity is confirmed."
+      },
+      {
+       "text": "Offer the fix, and escalate if they want a person",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the agent can fix the problem, but here none of its tools can unlock the account."
+      },
+      {
+       "text": "Explain the lockout policy and when access returns",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a lock that ends by itself, but here it does not expire."
+      }
+     ],
+     "takeaway": "Escalate when you cannot make meaningful progress.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-14",
+     "domain": 5,
+     "ts": "5.1",
+     "lines": [
+      "5.1-s2",
+      "5.1-s1"
+     ],
+     "type": "single",
+     "prompt": "A session covers a damaged item, a duplicate charge and a missing refund. Tool results are short and nothing has changed in the back end. After 30 turns of summarized history, the agent quotes the amount from one issue when it discusses another. What should you change?",
+     "options": [
+      {
+       "text": "Trim each tool result to the few fields that are used",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when long tool results fill the context, but here the results are short."
+      },
+      {
+       "text": "Keep each issue's ID, amount and status as a record",
+       "correct": true,
+       "trap": null,
+       "rationale": "A separate record per issue, held outside the summary, keeps each value tied to the right case."
+      },
+      {
+       "text": "Put the main findings first and add section headers",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when points in the middle of a long input get missed, but here values were blended by summarizing."
+      },
+      {
+       "text": "Look up the orders again when the session is resumed",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a session is resumed with outdated data, but here nothing has changed."
+      }
+     ],
+     "takeaway": "Keep per-issue facts in a structured layer that is not summarized.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-15",
+     "domain": 5,
+     "ts": "5.2",
+     "lines": [
+      "5.2-s3",
+      "5.2-k2",
+      "5.2-s2"
+     ],
+     "type": "multi",
+     "prompt": "A customer writes, \"This is ridiculous, I've been charged twice!\" The duplicate charge is clear in the records, one account matches, and the agent is allowed to refund it. The customer has not asked for a person. Which TWO behaviors are right? Select TWO.",
+     "options": [
+      {
+       "text": "Acknowledge the frustration and offer the refund now",
+       "correct": true,
+       "trap": null,
+       "rationale": "The case is straightforward and within the agent's authority, so it resolves it and recognizes how the customer feels."
+      },
+      {
+       "text": "Escalate now with a summary of the duplicate charge",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the customer asks for a person or the refund is beyond the agent, but here neither is true."
+      },
+      {
+       "text": "Ask for a second identifier before discussing charges",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when several accounts match, but here only one does."
+      },
+      {
+       "text": "Tell them the policy is silent on this, and escalate",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when no policy covers the request, but here the agent is allowed to refund it."
+      },
+      {
+       "text": "Escalate later if the customer says they want a person",
+       "correct": true,
+       "trap": null,
+       "rationale": "A customer who then states a preference for a person should get one."
+      }
+     ],
+     "takeaway": "For a simple case, acknowledge and resolve; escalate when the customer asks for a person.",
+     "src": "guide"
+    }
+   ]
+  },
+  {
+   "sid": "s3",
+   "title": "Multi-Agent Research System",
+   "setup": "You are building a multi-agent research system with the Claude Agent SDK. A coordinator agent delegates work through the Task tool to four subagents: web search, document analysis, synthesis and report generation. Each subagent has its own AgentDefinition with a system prompt and a restricted tool list. The system researches a topic and produces a comprehensive report with citations.",
+   "questions": [
+    {
+     "id": "m1-16",
+     "domain": 1,
+     "ts": "1.3",
+     "lines": [
+      "1.3-s3",
+      "1.2-k3"
+     ],
+     "type": "single",
+     "prompt": "A report covers three markets. For each market, a search subagent finds the sources, and an analysis subagent then reads the sources that this search found. The markets have nothing to do with each other. Synthesis needs all three analyses. The team wants the shortest run. How should the coordinator issue its Task calls?",
+     "options": [
+      {
+       "text": "Three searches in one response, then three analyses in one, then synthesis",
+       "correct": true,
+       "trap": null,
+       "rationale": "The calls within a step run together, and each step starts once its inputs exist. (The Task tool is now named Agent.)"
+      },
+      {
+       "text": "Search and analysis for one market, then the next market, then synthesis",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when one market's findings shape the next search, but here the markets are unrelated."
+      },
+      {
+       "text": "Three searches and three analyses in one response, then synthesis",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the analyses read documents you already have, but here they read what the searches find."
+      },
+      {
+       "text": "Three searches in one response, then one analysis at a time, then synthesis",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when each analysis builds on the one before it, but here the markets are unrelated."
+      }
+     ],
+     "takeaway": "Launch independent subagents together, and wait only for the inputs that a step needs.",
+     "src": [
+      "https://code.claude.com/docs/en/agent-sdk/subagents"
+     ]
+    },
+    {
+     "id": "m1-17",
+     "domain": 1,
+     "ts": "1.3",
+     "lines": [
+      "1.3-s4",
+      "1.2-k3"
+     ],
+     "type": "single",
+     "prompt": "The coordinator gives the search subagent a clear research goal and lets it choose its own queries. The prompt ends with \"Stop when you have ten links.\" The queries are good, but the subagent stops after a few minutes. Seven of its ten links repeat the same press release, and two of the four subtopics have no source at all. What should the coordinator change in the prompt?",
+     "options": [
+      {
+       "text": "Replace the goal with a list of queries to run in order",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a search that must run the same way each time, but here the subagent already picks good queries."
+      },
+      {
+       "text": "Replace the link count with what the sources must cover",
+       "correct": true,
+       "trap": null,
+       "rationale": "The subagent met the count without meeting the goal. A quality criterion tells it when the work is good enough."
+      },
+      {
+       "text": "Raise the link count, so that the search goes on longer",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the links are varied but too few, but here more links can still be copies and leave the same gaps."
+      },
+      {
+       "text": "Add a list of the sites where each query should be run",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when good sites are known and the hits come from poor ones, but here coverage is what is missing."
+      }
+     ],
+     "takeaway": "Tell a subagent what a good result covers, so that it knows when it is done.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-18",
+     "domain": 1,
+     "ts": "1.3",
+     "lines": [
+      "1.3-s1",
+      "1.3-s2",
+      "1.3-k2"
+     ],
+     "type": "multi",
+     "prompt": "After a first report, the coordinator found a gap and ran one more search to fill it. It then made a new Task call to the report subagent with the new results as plain text and the line \"Add this to the report.\" The second report covers only the gap, and its claims have no citations. The coordinator still has the first report, all the findings and all the sources. Which TWO changes to the Task prompt fix this? Select TWO.",
+     "options": [
+      {
+       "text": "Include the first report and the findings behind it",
+       "correct": true,
+       "trap": null,
+       "rationale": "A new call starts without memory of the last one, so the earlier material has to be in the prompt again."
+      },
+      {
+       "text": "Ask for the key findings first, under clear headings",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when readers miss the main points of a long report, but here the earlier findings were never passed."
+      },
+      {
+       "text": "List each new claim with its source name, URL and page",
+       "correct": true,
+       "trap": null,
+       "rationale": "A structured list keeps each claim tied to the source that supports it."
+      },
+      {
+       "text": "Ask it to search the web for a source for each claim",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when no source has been collected yet, but here the coordinator has them all."
+      },
+      {
+       "text": "Ask it to give the publication date of each source",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when old and new figures get mixed up, but here the sources themselves are missing."
+      }
+     ],
+     "takeaway": "Pass the earlier findings and their sources in each new Task call, because a subagent does not remember the last one.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-19",
+     "domain": 1,
+     "ts": "1.6",
+     "lines": [
+      "1.6-k1",
+      "1.6-s1"
+     ],
+     "type": "single",
+     "prompt": "The system writes a profile of each supplier that a client names, and the coordinator plans the steps afresh each time. The logs of the last 200 profiles show the same five steps in the same order. Each step used the output of the one before it, and analysts check each output. Planning takes a third of the run time. Which structure fits best?",
+     "options": [
+      {
+       "text": "A plan that adds subtasks as each step reports its findings",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the next step depends on what turns up, but here the steps were the same 200 times."
+      },
+      {
+       "text": "One call that does the whole job and returns one result",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a small job with no need for separate outputs, but here analysts check the output of each step."
+      },
+      {
+       "text": "One pass for each document, then one pass across them all",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when many documents must also be compared with each other, but here five steps follow one another."
+      },
+      {
+       "text": "A fixed chain with one step for each check, run in order",
+       "correct": true,
+       "trap": null,
+       "rationale": "The steps and their order are known, so planning them again each time adds cost and nothing else."
+      }
+     ],
+     "takeaway": "Use a fixed chain when the steps are known, and an adaptive plan when they are not.",
+     "src": [
+      "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+     ]
+    },
+    {
+     "id": "m1-20",
+     "domain": 1,
+     "ts": "1.7",
+     "lines": [
+      "1.7-s3",
+      "1.7-k4",
+      "1.7-k3"
+     ],
+     "type": "single",
+     "prompt": "A research session was paused for three weeks. Its history holds hundreds of search results. Most of those pages have since been updated or removed, and nobody has a list of which ones. The conclusions and open questions are still useful. How should the team continue?",
+     "options": [
+      {
+       "text": "Start a new session with a summary of the findings",
+       "correct": true,
+       "trap": null,
+       "rationale": "Most of the old tool results are stale, so a fresh session with a structured summary is more reliable than resuming."
+      },
+      {
+       "text": "Resume the session and go on from where it stopped",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the earlier results are still valid, but here most of them are out of date."
+      },
+      {
+       "text": "Resume the session and name the sources that changed",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a few known sources changed, but here most of them have."
+      },
+      {
+       "text": "Fork the session and go on in the new branch",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when you want to try another approach from the same base, but here the base itself is stale."
+      }
+     ],
+     "takeaway": "Resume when earlier results are mostly valid; start fresh with a summary when they are stale.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-21",
+     "domain": 1,
+     "ts": "1.7",
+     "lines": [
+      "1.7-s2",
+      "1.7-k2",
+      "1.3-k4"
+     ],
+     "type": "single",
+     "prompt": "A team wanted to compare two report structures for one topic. It opened two sessions, and each did its own hour of source analysis before it wrote a draft. The two analyses disagree on several points, so nobody can tell which differences come from the structure. Both drafts need the full detail of the analysis, and neither may influence the other. How should the team set up the next comparison?",
+     "options": [
+      {
+       "text": "Analyze once, then give each new session a summary",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the main points are enough, but here both drafts need the full detail."
+      },
+      {
+       "text": "Analyze once, then fork the session for each draft",
+       "correct": true,
+       "trap": null,
+       "rationale": "Both forks start from the same complete analysis, so only the structure differs."
+      },
+      {
+       "text": "Analyze once, then write both drafts in that session",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the second draft should build on the first, but here neither may influence the other."
+      },
+      {
+       "text": "Analyze twice, then compare the findings before drafting",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when you want a second opinion on the analysis, but here both drafts need one shared base."
+      }
+     ],
+     "takeaway": "Do the shared analysis once, then fork the session for each approach.",
+     "src": [
+      "https://code.claude.com/docs/en/how-claude-code-works"
+     ]
+    },
+    {
+     "id": "m1-22",
+     "domain": 2,
+     "ts": "2.4",
+     "lines": [
+      "2.4-s3",
+      "2.1-k1"
+     ],
+     "type": "single",
+     "prompt": "The analysis subagent may call Grep and an MCP tool named search_corpus. The MCP tool ranks passages from 40,000 indexed papers and returns them with title and page. The subagent uses Grep for its local notes, which is right, but also for questions that only the papers can answer. The MCP tool's description is \"Searches documents.\" Which description should replace it?",
+     "options": [
+      {
+       "text": "Searches documents. Takes a query and a limit, and times out after 30 seconds.",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when Claude calls the tool with wrong inputs, but here it does not choose the tool at all."
+      },
+      {
+       "text": "Searches documents. Use this tool in place of Grep for each search that you run.",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when Grep is never the right tool, but here it is right for the local notes."
+      },
+      {
+       "text": "Searches documents. Runs on the corpus server that the library team looks after.",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a catalog for the people who run the servers, but it does not tell Claude what the tool can do."
+      },
+      {
+       "text": "Ranks passages from 40,000 papers, with title and page. Not for local notes.",
+       "correct": true,
+       "trap": null,
+       "rationale": "It says what the tool covers, what it returns and when Grep is the better choice, so Claude has a reason to pick it."
+      }
+     ],
+     "takeaway": "Describe what an MCP tool covers and returns, or Claude may fall back on a built-in tool it knows.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-23",
+     "domain": 2,
+     "ts": "2.4",
+     "lines": [
+      "2.4-s1",
+      "2.4-k2",
+      "2.4-k1"
+     ],
+     "type": "multi",
+     "prompt": "The repository's .mcp.json defines the team's citation server, so each clone has it. The file also holds, in plain text, the API key of the engineer who wrote it, and all queries count against that person's limit. Every engineer has a key of their own. The server must stay shared, and no key may be in the repository. Which TWO steps should the team take? Select TWO.",
+     "options": [
+      {
+       "text": "Move the server to each engineer's own user configuration",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a personal server that one engineer wants in all projects, but here the server must stay shared."
+      },
+      {
+       "text": "Have each engineer set a variable on their own machine",
+       "correct": true,
+       "trap": null,
+       "rationale": "The shared file only names the variable, so each person's key has to come from their own environment."
+      },
+      {
+       "text": "Store one service key in the secrets of the CI system",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a pipeline uses the server, but here engineers use it with their own keys."
+      },
+      {
+       "text": "Publish the list of databases as a resource on the server",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when Claude cannot see what content exists, but here the problem is the key in the file."
+      },
+      {
+       "text": "Write the key as ${CITATION_API_KEY} in the .mcp.json file",
+       "correct": true,
+       "trap": null,
+       "rationale": "Claude Code fills in the variable when it reads the file, so the file itself holds no secret."
+      }
+     ],
+     "takeaway": "Keep a shared server in .mcp.json and each person's key in an environment variable.",
+     "src": [
+      "https://code.claude.com/docs/en/mcp"
+     ]
+    },
+    {
+     "id": "m1-24",
+     "domain": 2,
+     "ts": "2.5",
+     "lines": [
+      "2.5-s4",
+      "2.5-k1"
+     ],
+     "type": "single",
+     "prompt": "The analysis subagent must find out how the metric \"net churn\" is defined in a repository of 600 report files. The files are named by date, and there is no index. A Grep for the name finds it in 410 files, because most reports quote the metric. Where a report defines a term, the line starts with \"Definition:\". What should the subagent do next?",
+     "options": [
+      {
+       "text": "Glob for matching file names, then Read those files",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the file name tells you the content, but here the files are named by date."
+      },
+      {
+       "text": "Read the newest report in full, then go back in time from it",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the latest value matters most, but here any of the reports may hold the definition."
+      },
+      {
+       "text": "Grep for the definition line, then Read the files it finds",
+       "correct": true,
+       "trap": null,
+       "rationale": "A narrower search points to the few files that matter, so the subagent does not have to read 410 of them."
+      },
+      {
+       "text": "Read the files in batches and note the points of each",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when each file has to be analyzed, but here only a few hold the definition."
+      }
+     ],
+     "takeaway": "Narrow the search until it points to a few files, then read those.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-25",
+     "domain": 4,
+     "ts": "4.6",
+     "lines": [
+      "4.6-s1",
+      "4.6-k2",
+      "4.6-k1"
+     ],
+     "type": "single",
+     "prompt": "The synthesis subagent ends by rereading its own two-page draft against clear criteria for unsupported claims. The team told it to be stricter and later gave it more room to think. Reviewers still find conclusions that go beyond the sources, and the subagent defends them with the reasoning it used to write them. What change is most likely to catch these claims?",
+     "options": [
+      {
+       "text": "Have a separate instance check the claims and sources",
+       "correct": true,
+       "trap": null,
+       "rationale": "A reviewer that has not seen the reasoning behind a claim is more likely to question it."
+      },
+      {
+       "text": "Split the check into a pass per section and a final pass",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a long draft that gets uneven attention, but here it is only two pages."
+      },
+      {
+       "text": "Have the subagent give a confidence level for each claim",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when people need to sort findings for review, but here the subagent is sure of its wrong claims."
+      },
+      {
+       "text": "Add examples of acceptable claims and overstated ones",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the criteria are unclear, but here they are clear and the subagent defends its own reasoning."
+      }
+     ],
+     "takeaway": "Give the review to an instance that did not produce the work.",
+     "src": [
+      "https://code.claude.com/docs/en/best-practices"
+     ]
+    },
+    {
+     "id": "m1-26",
+     "domain": 4,
+     "ts": "4.5",
+     "lines": [
+      "4.5-s3",
+      "4.5-k4"
+     ],
+     "type": "multi",
+     "prompt": "An overnight job sends 8,000 papers through the Message Batches API for data extraction. 7,850 succeed and their records are correct. The other 150 end in an error because their text exceeds the context limit. The records are needed by the end of next week. Which TWO actions should the job take? Select TWO.",
+     "options": [
+      {
+       "text": "Resubmit the failed papers with their text unchanged",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits requests that expired before they ran, but here the text is too long and would fail again."
+      },
+      {
+       "text": "Refine the prompt on a sample, then resubmit all papers",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the records are wrong across the set, but here the 7,850 are correct."
+      },
+      {
+       "text": "Pick out the failed papers by the custom_id of each",
+       "correct": true,
+       "trap": null,
+       "rationale": "custom_id ties each result to its paper, so only the failures need more work."
+      },
+      {
+       "text": "Send the failed papers through the synchronous API",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when someone is waiting for the result, but here there is time and the text is still too long."
+      },
+      {
+       "text": "Split the failed papers into chunks and resubmit those",
+       "correct": true,
+       "trap": null,
+       "rationale": "The failures come from size, so the input has to change before it can succeed."
+      }
+     ],
+     "takeaway": "Find failures by custom_id, change what made them fail and resubmit only those.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-27",
+     "domain": 5,
+     "ts": "5.4",
+     "lines": [
+      "5.4-s2",
+      "5.4-k2",
+      "5.4-k1"
+     ],
+     "type": "single",
+     "prompt": "During a long investigation, the analysis agent keeps a notes file and reads it before each answer. Its context has been compacted twice. Now it cannot say which paper reported which figure. Its notes for that part read: \"Compared churn in papers 4 to 9. Clear upward trend, two outliers.\" The remaining steps need the exact figures. What should the agent have written down?",
+     "options": [
+      {
+       "text": "Which papers are finished, and which are still to do",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a run that has to continue after a crash, but here the figures are missing, not the progress."
+      },
+      {
+       "text": "Each figure, with the paper and page that it came from",
+       "correct": true,
+       "trap": null,
+       "rationale": "A notes file keeps only what is written in it, so exact values and their sources have to go in."
+      },
+      {
+       "text": "The main argument of each paper, in a sentence or two",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when later steps need only the gist, but here they need exact figures."
+      },
+      {
+       "text": "Each search that it ran, with the query and the date",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when someone has to repeat the search, but here the papers were found and their figures got lost."
+      }
+     ],
+     "takeaway": "Write the exact findings into a scratchpad file, not a description of the work.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-28",
+     "domain": 5,
+     "ts": "5.4",
+     "lines": [
+      "5.4-s4",
+      "5.4-k4"
+     ],
+     "type": "single",
+     "prompt": "A research run with five subagents crashed after 90 minutes. Each subagent saves its state to a file, and the coordinator loads a manifest of these files when it restarts. It rightly skipped the three subagents that had finished. It started the other two again, and they repeated all their work, although their state files held most of their findings. What should the coordinator do for these two at a restart?",
+     "options": [
+      {
+       "text": "Compact its own context before it starts them again",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the coordinator's context is full, but here the two subagents lack their earlier findings."
+      },
+      {
+       "text": "Give the work of both to one subagent with more tools",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when two tasks overlap or lack a tool, but here each subagent had done most of its own work."
+      },
+      {
+       "text": "Put the saved state of each one into its new prompt",
+       "correct": true,
+       "trap": null,
+       "rationale": "A new subagent starts without memory, so the coordinator has to pass in what the last one had saved."
+      },
+      {
+       "text": "Have them retry each call that ran into a timeout",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits short outages of a tool, but here the calls had worked and the whole process went down."
+      }
+     ],
+     "takeaway": "On a restart, load the manifest, skip finished work and put the saved state into the prompts of the rest.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-29",
+     "domain": 5,
+     "ts": "5.1",
+     "lines": [
+      "5.1-s4",
+      "5.1-k2"
+     ],
+     "type": "single",
+     "prompt": "The synthesis subagent receives one block with the results of 18 analyses. Each result is already short, with its dates and methods included. The reports use the first and last analyses well but often miss findings from the ones in between. What should you change in the input?",
+     "options": [
+      {
+       "text": "Trim each analysis to the fields that synthesis needs",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when results carry a lot of irrelevant text, but here each one is already short."
+      },
+      {
+       "text": "Have each analysis state its dates and its methods",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when results are misread for lack of context, but here that is already included."
+      },
+      {
+       "text": "Keep the figures in a block that is never summarized",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when summaries blur exact values, but here whole findings are missed."
+      },
+      {
+       "text": "Put the key findings first and give each part a header",
+       "correct": true,
+       "trap": null,
+       "rationale": "Models handle the start and end of a long input best, so lead with what matters and mark the sections."
+      }
+     ],
+     "takeaway": "In long inputs, lead with the key findings and use clear section headers.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-30",
+     "domain": 5,
+     "ts": "5.6",
+     "lines": [
+      "5.6-s4",
+      "5.6-k4"
+     ],
+     "type": "single",
+     "prompt": "The synthesis agent reports two market-size figures, $4 billion and $7 billion, as a conflict between sources. Each came with its source name, URL and an excerpt, and both used the same method. A reviewer finds that one was measured in 2019 and the other in 2024. What else should subagents return with each figure?",
+     "options": [
+      {
+       "text": "The date on which it was measured or published",
+       "correct": true,
+       "trap": null,
+       "rationale": "With dates, synthesis can read the two values as change over time and not as a conflict."
+      },
+      {
+       "text": "The name and the page number of its source",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a figure cannot be traced, but here each one already came with its source."
+      },
+      {
+       "text": "The method by which the source calculated it",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when sources measure different things, but here both used the same method."
+      },
+      {
+       "text": "The confidence that the subagent has in it",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when people need to decide which figures to check, but here both figures are correct."
+      }
+     ],
+     "takeaway": "Require dates with figures so that change over time is not read as a contradiction.",
+     "src": "guide"
+    }
+   ]
+  },
+  {
+   "sid": "s2",
+   "title": "Code Generation with Claude Code",
+   "setup": "Your engineering team uses Claude Code daily for code generation, refactoring, debugging and documentation. The repository is a TypeScript monorepo with a shared CLAUDE.md, several custom slash commands and a few project skills. Developers work on everything from one-line fixes to multi-week migrations. You own the team's Claude Code configuration and are asked to fix workflow problems as they come up.",
+   "questions": [
+    {
+     "id": "m1-31",
+     "domain": 3,
+     "ts": "3.2",
+     "lines": [
+      "3.2-s2",
+      "3.2-k3"
+     ],
+     "type": "single",
+     "prompt": "The project skill /explore-designs works through six designs and recommends one. Its frontmatter has context: fork, and its last step says \"Present all six designs in full, then your choice.\" Developers then build the chosen design in the main session, and Claude keeps mixing in ideas from the five rejected ones. What should you change?",
+     "options": [
+      {
+       "text": "Set an argument-hint that asks for the topic to explore",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when developers forget an argument, but here the skill gets its topic and returns too much."
+      },
+      {
+       "text": "Take context: fork out, so that the designs stay visible",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when developers want to discuss each design in the session, but here the rejected ones get in the way."
+      },
+      {
+       "text": "Have the last step report only the design it recommends",
+       "correct": true,
+       "trap": null,
+       "rationale": "The final answer of a forked skill goes to the main session, so it should hold only what that session needs."
+      },
+      {
+       "text": "Set agent: Explore in the frontmatter, next to the fork",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a skill that only searches and reads code, but its answer would still hold all six designs."
+      }
+     ],
+     "takeaway": "context: fork keeps a skill's work out of the main session, but its final answer still arrives there.",
+     "src": [
+      "https://code.claude.com/docs/en/skills",
+      "https://code.claude.com/docs/en/sub-agents"
+     ]
+    },
+    {
+     "id": "m1-32",
+     "domain": 3,
+     "ts": "3.2",
+     "lines": [
+      "3.2-s5"
+     ],
+     "type": "single",
+     "prompt": "Your team requires that all code in the repository return a Result type instead of throwing. The rule was written as a skill named error-handling, and Claude follows it only in sessions where it loads that skill. Where should the rule live?",
+     "options": [
+      {
+       "text": "In the skill, with a description that names more tasks",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the rule matters only for some tasks, but here it applies to all code."
+      },
+      {
+       "text": "In the CLAUDE.md file at the root of the repository",
+       "correct": true,
+       "trap": null,
+       "rationale": "A standard that applies to all work belongs in a file that loads at the start of each session."
+      },
+      {
+       "text": "In a rule file with paths set to the services folder",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when only one part of the repository follows the rule, but here all of it does."
+      },
+      {
+       "text": "In the ~/.claude/CLAUDE.md file of each developer",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a personal preference, but here it is a team standard that belongs in version control."
+      }
+     ],
+     "takeaway": "Put universal standards in the project CLAUDE.md and task-specific workflows in skills.",
+     "src": [
+      "https://code.claude.com/docs/en/skills",
+      "https://code.claude.com/docs/en/memory"
+     ]
+    },
+    {
+     "id": "m1-33",
+     "domain": 3,
+     "ts": "3.3",
+     "lines": [
+      "3.3-s2",
+      "3.3-k1"
+     ],
+     "type": "single",
+     "prompt": "A rule file holds the team's conventions for demo files, such as how to mock data. Its paths setting is packages/**/*.tsx. The demo files are named like Button.demo.tsx and sit beside their components in five packages. Claude now uses the mocking conventions in ordinary components too. What should the paths setting be?",
+     "options": [
+      {
+       "text": "The pattern packages/ui/**/*.tsx",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits conventions for the components of one package, but here they concern demo files in five."
+      },
+      {
+       "text": "The pattern packages/demo/**/*",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when demo files have a package of their own, but here they are spread over five."
+      },
+      {
+       "text": "The pattern packages/*/demos/**",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when each package keeps its demo files in a folder, but here they sit beside their components."
+      },
+      {
+       "text": "The pattern **/*.demo.tsx",
+       "correct": true,
+       "trap": null,
+       "rationale": "The pattern matches demo files by name in any folder and leaves ordinary components out."
+      }
+     ],
+     "takeaway": "Match a rule to a file type with a glob on the file name.",
+     "src": [
+      "https://code.claude.com/docs/en/memory"
+     ]
+    },
+    {
+     "id": "m1-34",
+     "domain": 3,
+     "ts": "3.4",
+     "lines": [
+      "3.4-s1",
+      "3.4-k1",
+      "3.4-k3"
+     ],
+     "type": "single",
+     "prompt": "A product is adding multi-tenancy. A developer started at once in direct execution, with a tenant_id column on shared tables. After 12 of about 60 files, it turned out that a separate schema for each tenant may suit two large clients better. The choice affects data access in most packages, and the team has a list of all the code that touches the database. What should the developer do next?",
+     "options": [
+      {
+       "text": "Switch to plan mode, and approve a plan before more edits",
+       "correct": true,
+       "trap": null,
+       "rationale": "Two valid designs and many affected files make this an architectural decision, and settling it now limits the rework."
+      },
+      {
+       "text": "Go on in direct execution, with the tests as a final check",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a small change with a clear scope, but here the design is open again."
+      },
+      {
+       "text": "Send an Explore subagent to list the code that is affected",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when nobody knows where the code is, but here the team already has the list."
+      },
+      {
+       "text": "Write a skill that applies the change to each of the files",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the steps are known and repeat, but here the design has not been settled."
+      }
+     ],
+     "takeaway": "Use plan mode when a change is large and more than one design is valid, even if the edits have begun.",
+     "src": [
+      "https://code.claude.com/docs/en/permission-modes"
+     ]
+    },
+    {
+     "id": "m1-35",
+     "domain": 3,
+     "ts": "3.4",
+     "lines": [
+      "3.4-s2",
+      "3.4-k2"
+     ],
+     "type": "single",
+     "prompt": "In one team, each change starts in plan mode. Last month, 60 of the changes were small fixes. Each ticket named the function and the new behavior, and tests already covered it. In all 60 cases the plan repeated the ticket, and the developer approved it without a comment. Plans for larger changes still lead to useful discussions. How should developers begin such small fixes from now on?",
+     "options": [
+      {
+       "text": "In plan mode, with a plan to approve before any edits",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a change with several valid designs or many files, but here the ticket leaves nothing to decide."
+      },
+      {
+       "text": "With an Explore subagent that lists the affected code",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the place to change is unknown, but here the ticket names it."
+      },
+      {
+       "text": "In direct execution, with the tests as the final check",
+       "correct": true,
+       "trap": null,
+       "rationale": "The scope is small and clear, so a plan adds a step and no information."
+      },
+      {
+       "text": "With a skill that applies the change to each package",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a known change that repeats in many packages, but here each fix changes one function."
+      }
+     ],
+     "takeaway": "Skip the plan when a change is small and its scope is already clear.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-36",
+     "domain": 3,
+     "ts": "3.4",
+     "lines": [
+      "3.4-s3",
+      "3.4-k4",
+      "5.4-k3"
+     ],
+     "type": "single",
+     "prompt": "A team moves one service after another to a new API with Claude Code. In the last two migrations, the session's context filled up before the edits were done, and Claude lost track of the agreed design. Each migration has four parts. Which part should run in an Explore subagent from now on?",
+     "options": [
+      {
+       "text": "The design, where Claude and a developer weigh two options",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits the main session, because the later parts depend on the decisions made here."
+      },
+      {
+       "text": "The discovery, where 300 files are searched for old calls",
+       "correct": true,
+       "trap": null,
+       "rationale": "The long search output stays in the subagent's context, and the main session receives a summary."
+      },
+      {
+       "text": "The edits, where about 12 files are changed to the new API",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits the main session, because Explore searches code and does not change it."
+      },
+      {
+       "text": "The final test run, which prints one line for each module",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a subagent when the output is long, but here it is only a few lines."
+      }
+     ],
+     "takeaway": "Send the verbose discovery phase to an Explore subagent, and keep the decisions in the main session.",
+     "src": [
+      "https://code.claude.com/docs/en/sub-agents"
+     ]
+    },
+    {
+     "id": "m1-37",
+     "domain": 3,
+     "ts": "3.1",
+     "lines": [
+      "3.1-k3",
+      "3.3-k2",
+      "3.2-s5"
+     ],
+     "type": "multi",
+     "prompt": "A 900-line root CLAUDE.md was split into files that it pulls in with @import, but sessions still start with as much context as before. Half of the text is about database migrations, which live in one folder. Another large part is a checklist that the team follows when it deploys. Which TWO changes reduce what loads at the start of a session? Select TWO.",
+     "options": [
+      {
+       "text": "Move the migration text to a rule file with paths set",
+       "correct": true,
+       "trap": null,
+       "rationale": "A rule with paths loads only when Claude works with a matching file."
+      },
+      {
+       "text": "Move the migration text to a rule file without paths",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits text that applies to all work, because the file loads at launch, but here it concerns one folder."
+      },
+      {
+       "text": "Move the deployment text to a rule file without paths",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits standards that each session needs, but here the text matters only when deploying."
+      },
+      {
+       "text": "Move the deployment text to a skill in the project",
+       "correct": true,
+       "trap": null,
+       "rationale": "A skill's body loads only when it is used, which suits an occasional checklist."
+      },
+      {
+       "text": "Split the migration text into smaller imported files",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a file is hard to maintain, but imported files still load at launch."
+      }
+     ],
+     "takeaway": "Imports organize text but do not reduce what loads; path rules and skills do.",
+     "src": [
+      "https://code.claude.com/docs/en/memory",
+      "https://code.claude.com/docs/en/skills"
+     ]
+    },
+    {
+     "id": "m1-38",
+     "domain": 3,
+     "ts": "3.5",
+     "lines": [
+      "3.5-k4",
+      "3.5-s5"
+     ],
+     "type": "single",
+     "prompt": "Review of a generated reporting module finds three defects: the sort order is not stable, the page cursor skips rows, and the total counts some rows twice. All three come from the same query. A developer has asked for the fixes separately, and each new fix undid part of the one before. The requirements are clear, and each defect has a failing test. How should the developer ask for the fixes now?",
+     "options": [
+      {
+       "text": "Send one defect at a time and check each result",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the defects are independent, but here each fix changes the others."
+      },
+      {
+       "text": "Ask Claude to interview you before it changes code",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the requirements are not thought through, but here they are clear."
+      },
+      {
+       "text": "Send the three defects together in one message",
+       "correct": true,
+       "trap": null,
+       "rationale": "The fixes affect each other, so Claude needs to see all three to find one solution that fits them all."
+      },
+      {
+       "text": "Give one defect to each of three parallel subagents",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the defects are independent and time is short, but here all three are in one query."
+      }
+     ],
+     "takeaway": "Send interacting problems together and independent ones in sequence.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-39",
+     "domain": 1,
+     "ts": "1.7",
+     "lines": [
+      "1.7-s4",
+      "1.7-k3"
+     ],
+     "type": "single",
+     "prompt": "Yesterday a developer used a named session to analyze the checkout module. Overnight, a teammate's merge changed two of the dozens of files analyzed, and the merge shows which two. The developer wants to continue the same line of work today. What should the developer do?",
+     "options": [
+      {
+       "text": "Resume the session and go on with the next question",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when none of the files changed, but here two did and the session holds the old versions."
+      },
+      {
+       "text": "Start a new session with a summary of the analysis",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when most of the analysis is out of date, but here nearly all of it is still valid."
+      },
+      {
+       "text": "Fork the session and go on with it in the new branch",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when trying a different approach, but here the same work continues."
+      },
+      {
+       "text": "Resume the session and name the files that changed",
+       "correct": true,
+       "trap": null,
+       "rationale": "Most of the context is valid, so Claude needs to reread only the two changed files."
+      }
+     ],
+     "takeaway": "When you resume, tell Claude which files changed so that it can recheck just those.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-40",
+     "domain": 1,
+     "ts": "1.5",
+     "lines": [
+      "1.5-s3",
+      "1.5-k3",
+      "1.4-k1"
+     ],
+     "type": "single",
+     "prompt": "CLAUDE.md says to run the formatter after editing a file. About one edit in five still reaches a commit unformatted, and CI rejects it. The team wants the formatter to run after each edit that Claude makes, with nobody involved. What should you add?",
+     "options": [
+      {
+       "text": "A PostToolUse hook on Edit and Write that formats the file",
+       "correct": true,
+       "trap": null,
+       "rationale": "The hook runs in code after each matching call and does not depend on Claude to remember."
+      },
+      {
+       "text": "A PreToolUse hook on Edit and Write that checks the file",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when an edit must be checked or blocked before it happens, but here work has to follow it."
+      },
+      {
+       "text": "A project skill that formats the files when it is invoked",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits work that someone starts on demand, but here it has to happen after each edit."
+      },
+      {
+       "text": "A rule file that asks for formatting on matching paths",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits conventions where an occasional miss is fine, but here a miss breaks CI."
+      }
+     ],
+     "takeaway": "When something must happen each time, use a hook on the right event.",
+     "src": [
+      "https://code.claude.com/docs/en/hooks-guide"
+     ]
+    },
+    {
+     "id": "m1-41",
+     "domain": 2,
+     "ts": "2.4",
+     "lines": [
+      "2.4-s1",
+      "2.4-s2",
+      "2.4-k1"
+     ],
+     "type": "multi",
+     "prompt": "You check the scopes of five MCP servers that developers of this repository have set up. Which TWO servers should move to another scope? Select TWO.",
+     "options": [
+      {
+       "text": "Issue tracker at project scope: used by all, token as a variable",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This one is right, because the team shares it and the file holds no token."
+      },
+      {
+       "text": "Feature flags at user scope: each clone of the repository needs it",
+       "correct": true,
+       "trap": null,
+       "rationale": "Project scope puts the server into .mcp.json, so each clone gets it."
+      },
+      {
+       "text": "Personal notes at user scope: one person needs it in all projects",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This one is right, because user scope makes a personal server available in all of that person's projects."
+      },
+      {
+       "text": "Trial database at project scope: one person is still testing it",
+       "correct": true,
+       "trap": null,
+       "rationale": "Project scope shares the server with everyone, but user or local scope keeps an experiment with the person who runs it."
+      },
+      {
+       "text": "Test copy at local scope: one person needs it in this project only",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This one is right, because local scope is private and loads only in this project."
+      }
+     ],
+     "takeaway": "Use project scope for team servers, and user or local scope for personal ones.",
+     "src": [
+      "https://code.claude.com/docs/en/mcp"
+     ]
+    },
+    {
+     "id": "m1-42",
+     "domain": 2,
+     "ts": "2.5",
+     "lines": [
+      "2.5-s5",
+      "2.5-s1"
+     ],
+     "type": "single",
+     "prompt": "A developer must change the signature of chargeCard() and needs to find each caller. Claude has read the barrel file payments/index.ts and searched the whole monorepo for the three names under which it exports the function. Most hits are calls. One is in shop/index.ts, another barrel file, which exports the function again as takePayment. What should Claude do next?",
+     "options": [
+      {
+       "text": "Read each of the files in which the three names were found",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the list of callers is complete, but here one more name has not been searched."
+      },
+      {
+       "text": "Read the definition, then follow the functions that it calls",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when you need to know what the function does, but here you need to know who calls it."
+      },
+      {
+       "text": "Grep the monorepo for takePayment, and add what it finds",
+       "correct": true,
+       "trap": null,
+       "rationale": "Code that imports the new name does not mention the other three, so its calls are still missing."
+      },
+      {
+       "text": "Grep for chargeCard again, this time in the shop/ folder",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the first search left that folder out, but callers behind the second barrel file use another name."
+      }
+     ],
+     "takeaway": "When a module exports a function again under a new name, search for that name too.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-43",
+     "domain": 4,
+     "ts": "4.2",
+     "lines": [
+      "4.2-s1",
+      "4.2-k2"
+     ],
+     "type": "single",
+     "prompt": "A project command asks Claude to add endpoints. It states the rule: extend a router when the resource has one, otherwise create one. It also lists the current routers and the resources that each one owns. Clear cases go well, but for routes such as /orders/:id/refunds Claude chooses differently from run to run. What should you add to the command?",
+     "options": [
+      {
+       "text": "A list of the routers and the resources that each one owns",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when Claude does not know what exists, but here the command already has this list."
+      },
+      {
+       "text": "A rule that says when to extend a router or create one",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when no rule is given, but here the command already states it."
+      },
+      {
+       "text": "A second pass that checks the routes across all the files",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when files are right alone but do not agree, but here a single choice is unstable."
+      },
+      {
+       "text": "A few borderline routes, with the choice and the reason",
+       "correct": true,
+       "trap": null,
+       "rationale": "Examples with reasoning show how to judge unclear cases, and Claude can apply that to new ones."
+      }
+     ],
+     "takeaway": "For unclear cases, show a few examples with the reason for each choice.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-44",
+     "domain": 4,
+     "ts": "4.6",
+     "lines": [
+      "4.6-s1",
+      "4.6-k2",
+      "4.6-k1"
+     ],
+     "type": "single",
+     "prompt": "Claude wrote a job scheduler in one 200-line file. A second Claude instance then reviewed it and received only the code. It reported the retries as a bug, although the requirements ask for them, and it did not notice that a required time limit is missing. The design chat holds the author's reasons for each choice. What should the next reviewer receive?",
+     "options": [
+      {
+       "text": "The code and a summary of the design chat",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits an engineer who takes over the work, but here the author's reasons would steer the review."
+      },
+      {
+       "text": "The code and the requirements for the job",
+       "correct": true,
+       "trap": null,
+       "rationale": "The requirements show what the code has to do, and leaving the chat out keeps the review independent."
+      },
+      {
+       "text": "The code and the last reviewer's findings",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a new run after more commits, but here the last findings were wrong and incomplete."
+      },
+      {
+       "text": "The code and a few sample review comments",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when comments vary in form, but here the reviewer did not know what the code should do."
+      }
+     ],
+     "takeaway": "Give an independent reviewer the code and the requirements, but not the author's reasoning.",
+     "src": ["https://code.claude.com/docs/en/best-practices"]
+    },
+    {
+     "id": "m1-45",
+     "domain": 5,
+     "ts": "5.4",
+     "lines": [
+      "5.4-s3",
+      "5.4-s1",
+      "1.3-k2"
+     ],
+     "type": "multi",
+     "prompt": "A session has finished mapping a legacy billing system. It found where refunds enter the ledger module and which two classes share the rounding. An Explore subagent will now trace how refunds are rounded in that module. Which TWO things belong in the subagent's prompt? Select TWO.",
+     "options": [
+      {
+       "text": "A summary of what the mapping found about the module",
+       "correct": true,
+       "trap": null,
+       "rationale": "The subagent starts fresh, so what the session learned has to be passed in."
+      },
+      {
+       "text": "The complete search output from the mapping phase",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the raw output has to be analyzed, but here the findings have already been drawn from it."
+      },
+      {
+       "text": "The question about rounding and what to report back",
+       "correct": true,
+       "trap": null,
+       "rationale": "A specific question and a clear result keep the subagent on the part that is still unknown."
+      },
+      {
+       "text": "The task of mapping the system again before the trace",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the map is out of date, but here it has just been finished."
+      },
+      {
+       "text": "The findings about modules that refunds never reach",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a question about the whole system, but here only one module is traced."
+      }
+     ],
+     "takeaway": "Give the next phase's subagent a summary of the relevant findings and one specific question.",
+     "src": [
+      "https://code.claude.com/docs/en/sub-agents"
+     ]
+    }
+   ]
+  },
+  {
+   "sid": "s5",
+   "title": "Claude Code for Continuous Integration",
+   "setup": "Your organization runs Claude Code in its CI/CD pipeline on every pull request. The pipeline invokes Claude Code non-interactively to review diffs, generate unit tests for changed code, and post findings as inline PR comments. Some checks block merging and others run on a nightly schedule. Engineering leadership measures success by how often developers act on the feedback rather than dismissing it.",
+   "questions": [
+    {
+     "id": "m1-46",
+     "domain": 3,
+     "ts": "3.6",
+     "lines": [
+      "3.6-k2",
+      "3.6-s2"
+     ],
+     "type": "multi",
+     "prompt": "A merge-blocking review runs claude -p with --output-format json and --json-schema. Some runs end in an API error or return nothing that matches the schema. The posting script counts these as zero findings, so the check passes. Which TWO signs should the script read as \"the review did not complete\"? Select TWO.",
+     "options": [
+      {
+       "text": "The findings list in the structured output is empty",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a check for clean code, but here an empty list from a completed run is a valid result."
+      },
+      {
+       "text": "The is_error field in the JSON response is set to true",
+       "correct": true,
+       "trap": null,
+       "rationale": "An API error sets is_error, even in a response whose subtype says success."
+      },
+      {
+       "text": "The findings list holds an issue with a high severity",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits the rule for blocking a merge, but here it shows that the review did complete."
+      },
+      {
+       "text": "The JSON response reports more turns than the last run",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits tracking cost over time, but a longer run can still complete normally."
+      },
+      {
+       "text": "The JSON response has no field for structured output",
+       "correct": true,
+       "trap": null,
+       "rationale": "A run that ends without valid structured output leaves structured_output out."
+      }
+     ],
+     "takeaway": "Check is_error and the presence of structured_output before you trust the findings.",
+     "src": [
+      "https://code.claude.com/docs/en/headless"
+     ]
+    },
+    {
+     "id": "m1-47",
+     "domain": 3,
+     "ts": "3.6",
+     "lines": [
+      "3.6-s1",
+      "3.6-k1",
+      "1.7-k1"
+     ],
+     "type": "single",
+     "prompt": "A pipeline step runs claude -p to review a diff and saves the session ID of that run in $ID. The next step has to ask a follow-up question about what the review found. Nobody is at the terminal, and several reviews run in the same folder at the same time. Which command should the next step use?",
+     "options": [
+      {
+       "text": "claude -p --resume \"$ID\" \"Rank the risks\"",
+       "correct": true,
+       "trap": null,
+       "rationale": "Print mode runs without an interactive session, and --resume with the ID picks up the right review."
+      },
+      {
+       "text": "claude --resume \"$ID\" \"Rank the risks\"",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a person who wants to go on with the review in a terminal, but here it would open an interactive session."
+      },
+      {
+       "text": "claude -p --continue \"Rank the risks\"",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when one review runs at a time, but here the most recent conversation in the folder may be another one."
+      },
+      {
+       "text": "claude -p \"Rank the risks\" < diff.txt",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a question about the diff alone, but a new session does not know what the review found."
+      }
+     ],
+     "takeaway": "Use -p for each automated call, and --resume with the session ID to build on an earlier run.",
+     "src": [
+      "https://code.claude.com/docs/en/headless",
+      "https://code.claude.com/docs/en/cli-reference"
+     ]
+    },
+    {
+     "id": "m1-48",
+     "domain": 3,
+     "ts": "3.6",
+     "lines": [
+      "3.6-k3",
+      "3.6-s5"
+     ],
+     "type": "single",
+     "prompt": "To make runs reproducible, an engineer added --bare to the CI review command. Since then, reviews ignore the testing standards in the repository's CLAUDE.md, although local sessions still follow them. The team wants to keep --bare. Which flag should carry the standards into the run?",
+     "options": [
+      {
+       "text": "--agents, with the path to a file",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the run needs custom subagents, but here it needs instructions for the main review."
+      },
+      {
+       "text": "--settings, with the path to a file",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the run needs permissions or other settings, but standards are instructions."
+      },
+      {
+       "text": "--mcp-config, with the path to a file",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the run needs an MCP server, but here it needs instructions."
+      },
+      {
+       "text": "--append-system-prompt-file, with a path",
+       "correct": true,
+       "trap": null,
+       "rationale": "With --bare, CLAUDE.md is not loaded, and this flag adds the text of a file to the system prompt."
+      }
+     ],
+     "takeaway": "--bare skips CLAUDE.md, so pass the context you need with a flag.",
+     "src": [
+      "https://code.claude.com/docs/en/headless",
+      "https://code.claude.com/docs/en/cli-reference"
+     ]
+    },
+    {
+     "id": "m1-49",
+     "domain": 3,
+     "ts": "3.6",
+     "lines": [
+      "3.6-s3"
+     ],
+     "type": "single",
+     "prompt": "The review job runs again after each push, and each run receives the earlier findings. To avoid repeated comments, the prompt says \"Report only problems that are not on this list.\" The merge check counts the findings of the latest run. Now a pull request passes after its second push, although its old problems are still there. What should the prompt ask for?",
+     "options": [
+      {
+       "text": "Only the findings in the lines of the latest push",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when all earlier findings are closed, but here some are still open."
+      },
+      {
+       "text": "New findings, and old ones marked as still open",
+       "correct": true,
+       "trap": null,
+       "rationale": "With the earlier findings at hand, Claude can drop what is fixed, keep what is not and mark it, so nothing is posted twice."
+      },
+      {
+       "text": "Each finding, as if there had been no earlier run",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits the first review of a pull request, but here it would bring the repeated comments back."
+      },
+      {
+       "text": "Findings of the types that developers act on most",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when some types are often wrong, but here correct findings go missing."
+      }
+     ],
+     "takeaway": "On a new run, give Claude the earlier findings and ask for what is new or still open.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-50",
+     "domain": 1,
+     "ts": "1.6",
+     "lines": [
+      "1.6-s1",
+      "1.6-k1"
+     ],
+     "type": "single",
+     "prompt": "A pipeline job explains why release builds fail. It collects the same four logs each time, sends them to Claude in one request and posts the answer. In two of three failures, the answer is a guess that ends with \"to confirm, check ...\". What Claude wants to check was not collected, such as a runner setting, a lock file or an older build, and it is different almost each time. Which structure fits best?",
+     "options": [
+      {
+       "text": "A fixed chain with one step for each check, run in order",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the same checks are needed each time, but here the next check differs from failure to failure."
+      },
+      {
+       "text": "One pass for each log file, then one pass across them all",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when long logs get uneven attention, but here the missing evidence is outside the logs."
+      },
+      {
+       "text": "A plan that adds subtasks as each step reports its findings",
+       "correct": true,
+       "trap": null,
+       "rationale": "What one step finds decides where to look next, so the subtasks cannot be listed in advance."
+      },
+      {
+       "text": "One call that does the whole job and returns one result",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when all the evidence is at hand, but here a part of it is usually missing."
+      }
+     ],
+     "takeaway": "Use an adaptive plan when each finding decides what to look at next.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-51",
+     "domain": 1,
+     "ts": "1.5",
+     "lines": [
+      "1.5-s2",
+      "1.5-k2"
+     ],
+     "type": "single",
+     "prompt": "A release bot built on the Agent SDK runs in a pipeline, where nobody can answer a prompt. It has a tool for messaging the release manager. Policy says that a person must merge changes over 500 lines, and a PreToolUse hook denies those merges with the reason \"Denied\". The bot tries again several times and then stops, and the release manager never hears about it. Which part of the hook should you change?",
+     "options": [
+      {
+       "text": "The reason text that it returns with its decision",
+       "correct": true,
+       "trap": null,
+       "rationale": "Claude reads the reason for a denial, so the text can tell the bot to ask the release manager to merge."
+      },
+      {
+       "text": "The matcher that selects which tools it checks",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the hook misses some merge calls, but here it catches them."
+      },
+      {
+       "text": "The tool input, which it can rewrite and allow",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a small correction makes a call safe, but here the merge itself needs a person."
+      },
+      {
+       "text": "The event that it runs on, to one after the call",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when you only need a record of merges, but here they have to be stopped first."
+      }
+     ],
+     "takeaway": "A hook that blocks a call should also say what to do instead.",
+     "src": [
+      "https://code.claude.com/docs/en/hooks-guide"
+     ]
+    },
+    {
+     "id": "m1-52",
+     "domain": 1,
+     "ts": "1.1",
+     "lines": [
+      "1.1-s3",
+      "1.1-s1",
+      "1.1-k1"
+     ],
+     "type": "single",
+     "prompt": "A homegrown CI agent ends its loop when stop_reason is \"end_turn\", and it also has a cap of 40 iterations. Most reviews take about 8. Last week the test tool was down, and three reviews kept calling it until they reached the cap. Their authors received the text of the last response, \"Let me run the tests once more\", as the whole review. What should the code do when a run reaches the cap?",
+     "options": [
+      {
+       "text": "Raise max_tokens and send the last request once more",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a response stops with \"max_tokens\", but here the responses are complete."
+      },
+      {
+       "text": "Raise the cap to 80 and let the same run continue",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when sound reviews often need more than 40 iterations, but here most take 8 and the tool was down."
+      },
+      {
+       "text": "Compact the history and let the same run continue",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the context fills up, but here the test tool was down."
+      },
+      {
+       "text": "Report that the review stopped before it was done",
+       "correct": true,
+       "trap": null,
+       "rationale": "A run that ends at the cap has not reached \"end_turn\", so its last text is not a result."
+      }
+     ],
+     "takeaway": "Let stop_reason end the loop, and treat a run that hits the safety cap as unfinished.",
+     "src": [
+      "https://code.claude.com/docs/en/agent-sdk/agent-loop",
+      "https://platform.claude.com/docs/en/agents-and-tools/tool-use/handle-tool-calls"
+     ]
+    },
+    {
+     "id": "m1-53",
+     "domain": 2,
+     "ts": "2.3",
+     "lines": [
+      "2.3-s1",
+      "2.3-k3"
+     ],
+     "type": "single",
+     "prompt": "A pipeline run uses two subagents that are defined in .claude/agents/. One writes tests and needs Edit. The other reviews the code and should only read it, yet it changed files twice last week. Its definition has a name, a description and a prompt, but no tools field. What should you change?",
+     "options": [
+      {
+       "text": "Start the run with --tools \"Read,Grep,Glob\"",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a run that only has to read, but here the test writer needs Edit."
+      },
+      {
+       "text": "List Read, Grep and Glob in its tools field",
+       "correct": true,
+       "trap": null,
+       "rationale": "Without a tools field, a subagent inherits the tools available to it. The list limits this one to reading."
+      },
+      {
+       "text": "Start the run with --permission-mode plan",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a run that should end with a plan, but here the test writer has to change files."
+      },
+      {
+       "text": "Put a deny rule for Edit in the settings",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when no agent in the project may edit, but here one of them has to."
+      }
+     ],
+     "takeaway": "Give each subagent only the tools for its role, because without a tools field it inherits them.",
+     "src": [
+      "https://code.claude.com/docs/en/sub-agents"
+     ]
+    },
+    {
+     "id": "m1-54",
+     "domain": 2,
+     "ts": "2.2",
+     "lines": [
+      "2.2-s4",
+      "2.2-k3",
+      "2.2-s1"
+     ],
+     "type": "multi",
+     "prompt": "An MCP tool, get_coverage, returns an empty list both when a file has no covering tests and when the coverage service times out. The review bot should comment on files that really have no tests, but on timeout days it floods pull requests with \"untested code\" comments. How should the tool respond in the two cases? Select TWO.",
+     "options": [
+      {
+       "text": "On a timeout, return an error marked as retryable",
+       "correct": true,
+       "trap": null,
+       "rationale": "The agent can tell that the lookup failed and can try again or report it."
+      },
+      {
+       "text": "On a timeout, return an error marked as not retryable",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a permission failure, but a timeout may clear on a retry."
+      },
+      {
+       "text": "With no covering tests, return an error with the path",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a path that does not exist, but here the lookup worked and \"no tests\" is its answer."
+      },
+      {
+       "text": "With no covering tests, return an empty list as success",
+       "correct": true,
+       "trap": null,
+       "rationale": "A successful lookup with no matches is a real answer that the bot can act on."
+      },
+      {
+       "text": "With no covering tests, return the most similar tests",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits a search tool that suggests candidates, but here the bot needs to know that there are none."
+      }
+     ],
+     "takeaway": "Report a failed lookup as an error and a lookup with no matches as a normal result.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-55",
+     "domain": 4,
+     "ts": "4.1",
+     "lines": [
+      "4.1-s1",
+      "4.1-k2"
+     ],
+     "type": "single",
+     "prompt": "Developers complained of noise, so the team added \"be conservative\" to the review prompt. The bot now posts fewer comments, but developers dismiss about the same share of them, spread over all types of issue. Two real bugs went unmentioned. What should the team change in the prompt?",
+     "options": [
+      {
+       "text": "List the types of issue to report and the types to skip",
+       "correct": true,
+       "trap": null,
+       "rationale": "Specific criteria tell Claude what counts, which a general caution does not."
+      },
+      {
+       "text": "Turn off the type of issue that is dismissed the most",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when one type causes most of the noise, but here it is spread over all types."
+      },
+      {
+       "text": "Define each severity level with an example from the code",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when severity labels are inconsistent, but here the wrong issues are chosen."
+      },
+      {
+       "text": "Show the format of a comment with two or three examples",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when comments are hard to act on because of their form, but here the choice of issues is the problem."
+      }
+     ],
+     "takeaway": "Replace general caution with explicit lists of what to report and what to skip.",
+     "src": "guide"
+    },
+    {
+     "id": "m1-56",
+     "domain": 4,
+     "ts": "4.5",
+     "lines": [
+      "4.5-s1",
+      "4.5-k2",
+      "4.5-k3"
+     ],
+     "type": "multi",
+     "prompt": "The team wants to cut costs by moving some Claude workloads to the Message Batches API. Which TWO workloads are good candidates? Select TWO.",
+     "options": [
+      {
+       "text": "A license check on each pull request before it can merge",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits the synchronous API, because a developer is blocked until the check returns."
+      },
+      {
+       "text": "A scan for risky code that runs on Friday for Monday",
+       "correct": true,
+       "trap": null,
+       "rationale": "Nobody waits for the result during the 24-hour processing window."
+      },
+      {
+       "text": "A summary of a failed build that a developer asks for",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits the synchronous API, because the developer is waiting for the answer."
+      },
+      {
+       "text": "A nightly agent that edits code and runs your own tests",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits an agent loop, because a batch request cannot run your client tools and continue with the result."
+      },
+      {
+       "text": "A nightly draft of test ideas for a review later that week",
+       "correct": true,
+       "trap": null,
+       "rationale": "It is one request per function, and the results are needed days later."
+      }
+     ],
+     "takeaway": "Batch suits single-request work that can wait 24 hours; it cannot run your client tools mid-request.",
+     "src": [
+      "https://platform.claude.com/docs/en/build-with-claude/batch-processing"
+     ]
+    },
+    {
+     "id": "m1-57",
+     "domain": 4,
+     "ts": "4.5",
+     "lines": [
+      "4.5-s3"
+     ],
+     "type": "single",
+     "prompt": "A batch of 1,200 review requests has ended, and all results are marked succeeded. But 50 reviews stop in the middle of a sentence, and their stop_reason is \"max_tokens\". The other 1,150 are complete and good. Each review has to see its whole file, and no file is near the context limit. The report is due at the end of next week. What should the pipeline do next?",
+     "options": [
+      {
+       "text": "Split the files of the 50 into chunks and resubmit those",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits files that are too long for the context, but here no file is, and each review needs its whole file."
+      },
+      {
+       "text": "Send the 50 through the synchronous API as they are",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits sound requests whose results are needed within hours, but here the same output limit would cut them off again."
+      },
+      {
+       "text": "Refine the prompt on a sample, then resubmit all 1,200",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the output is poor across the set, but here 1,150 reviews are good."
+      },
+      {
+       "text": "Raise max_tokens for the 50 and resubmit them as a batch",
+       "correct": true,
+       "trap": null,
+       "rationale": "The output limit cut these reviews off, so only these requests need a higher one, and there is time for a batch."
+      }
+     ],
+     "takeaway": "Check stop_reason as well as the result type, then fix and resubmit only the requests that fell short.",
+     "src": [
+      "https://platform.claude.com/docs/en/build-with-claude/batch-processing",
+      "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+     ]
+    },
+    {
+     "id": "m1-58",
+     "domain": 4,
+     "ts": "4.3",
+     "lines": [
+      "4.3-s4",
+      "4.4-k2"
+     ],
+     "type": "single",
+     "prompt": "In the review's JSON schema, related_ticket is a string or null. A check in the pipeline rejects each finding in which it is null and sends the request again with the error \"related_ticket is missing\". Most pull requests mention no ticket. After a retry or two, the field holds an ID that does not exist. When a pull request does mention a ticket, the first answer is right. What should the team change?",
+     "options": [
+      {
+       "text": "Add the text of the pull request to each of the retries",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a retry lacks the source, but here the source has no ticket to find."
+      },
+      {
+       "text": "Raise the number of retries before the finding is dropped",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when a later try can correct the error, but here the information does not exist."
+      },
+      {
+       "text": "Let the check accept null, and retry only for real errors",
+       "correct": true,
+       "trap": null,
+       "rationale": "Null is the right answer when no ticket is mentioned, and pushing for a value leads Claude to make one up."
+      },
+      {
+       "text": "Add the pattern of a ticket ID to the text of the error",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when real IDs come back in the wrong format, but here there is no ID to format."
+      }
+     ],
+     "takeaway": "Accept null for information the input may not contain, and do not retry to get it.",
+     "src": [
+      "https://platform.claude.com/docs/en/build-with-claude/structured-outputs/troubleshooting"
+     ]
+    },
+    {
+     "id": "m1-59",
+     "domain": 4,
+     "ts": "4.2",
+     "lines": [
+      "4.2-k2",
+      "4.2-s1",
+      "4.2-k3"
+     ],
+     "type": "single",
+     "prompt": "The prompt of the test-generation step shows three sample functions. All three have a fallback inside a catch block, with its test and no comment. Claude now handles such fallbacks well. On other borderline branches, such as a default case or an early return, it tests some and skips others for no clear reason, and new kinds turn up each week. How should you change the examples?",
+     "options": [
+      {
+       "text": "Show different kinds of branch, with the reason for each",
+       "correct": true,
+       "trap": null,
+       "rationale": "Varied examples with reasons show how to judge a borderline branch, and Claude can apply that to kinds it has not seen."
+      },
+      {
+       "text": "Show more catch blocks, taken from other parts of the code",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when catch blocks are still handled unevenly, but here those go well."
+      },
+      {
+       "text": "Show the tests that exist for the functions that changed",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when new tests repeat old ones, but here the choice of branches is uneven."
+      },
+      {
+       "text": "Show each sample test in the style that the team prefers",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when the tests are written in the wrong form, but here the choice of branches is uneven."
+      }
+     ],
+     "takeaway": "Choose few-shot examples that differ from each other, and give the reason for each choice.",
+     "src": [
+      "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices"
+     ]
+    },
+    {
+     "id": "m1-60",
+     "domain": 5,
+     "ts": "5.1",
+     "lines": [
+      "5.1-s4",
+      "5.1-k2"
+     ],
+     "type": "single",
+     "prompt": "A final step receives the results of 40 per-file review passes and writes one summary comment. The input starts with a list of the serious findings, and the summary covers them all. Below the list, the 40 short results run on as one block of text. When the summary quotes details from them, it often names the wrong file. What should you change in the input?",
+     "options": [
+      {
+       "text": "Put a list of the serious findings above the results",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when serious findings get missed, but here the list is already there and works."
+      },
+      {
+       "text": "Trim each result to the fields that the summary needs",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when results carry a lot of extra text, but here they are already short."
+      },
+      {
+       "text": "Add the date and the commit to each of the 40 results",
+       "correct": false,
+       "trap": "wrong-fit",
+       "rationale": "This fits when old and new results get mixed up, but here they come from one run."
+      },
+      {
+       "text": "Put a header with the file name above each result",
+       "correct": true,
+       "trap": null,
+       "rationale": "A header shows where each result starts and which file it belongs to, so details can be matched to the right file."
+      }
+     ],
+     "takeaway": "In a long input, put the key findings first and mark each detailed result with its own header.",
+     "src": "guide"
+    }
+   ]
+  }
+ ]
+}

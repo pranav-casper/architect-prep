@@ -1,0 +1,308 @@
+{
+ "obj": "long-exploration-context",
+ "questions": [
+  {
+   "id": "dp-long-exploration-context-01",
+   "domain": 5,
+   "ts": "5.4",
+   "t": "t1",
+   "lines": [
+    "5.4-k1",
+    "5.4-k2",
+    "5.4-s2"
+   ],
+   "type": "single",
+   "prompt": "For three hours a developer and Claude have been working out the reorder rules of a grocery warehouse system. Few files were opened, and most of the window was the discussion itself. Then Claude Code shortened the conversation on its own. Before that, Claude had said \"`StockRule`, 12 units\". Now it says \"systems like this usually keep a small safety stock\". The same work goes on tomorrow. What should they do from now on so that such details stay available?",
+   "options": [
+    {
+     "text": "Run `/compact` with a focus on the current task",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when old output fills the window in the middle of a task. Here the conversation has just been shortened, and that is when the detail went missing."
+    },
+    {
+     "text": "Send a subagent to do the reading and report back",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a lot of reading is still to come. Here little was read, and the details came up in the discussion."
+    },
+    {
+     "text": "Save the findings to a notes file and read it back",
+     "correct": true,
+     "trap": null,
+     "rationale": "The exact fact is no longer in view, so Claude fills the gap with what is usual. A file is not touched when the conversation is shortened, and it is still there tomorrow."
+    },
+    {
+     "text": "Run `/clear` and begin with an empty conversation",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next task has nothing to do with this one. Here the same work goes on, and an empty conversation would hold none of the details."
+    }
+   ],
+   "takeaway": "When exact names turn into \"systems like this usually\", keep the facts in a file and read it again.",
+   "src": [
+    "https://code.claude.com/docs/en/how-claude-code-works#when-context-fills-up",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#workflows-across-multiple-context-windows"
+   ]
+  },
+  {
+   "id": "dp-long-exploration-context-02",
+   "domain": 5,
+   "ts": "5.4",
+   "t": "t3",
+   "lines": [
+    "5.4-k3",
+    "5.4-s1"
+   ],
+   "type": "single",
+   "prompt": "Claude and a developer are an hour into a plan for splitting an online shop's order service, and the window is still mostly free. They now need to know which of 90 nightly scripts write to the `orders` table. Finding out means opening most of the scripts, and the plan needs only the list. How should Claude handle this question?",
+   "options": [
+    {
+     "text": "Send a subagent to do the reading and report back",
+     "correct": true,
+     "trap": null,
+     "rationale": "The noise is still to come, so it can be kept out. The subagent opens the scripts in its own window, and only the list reaches the plan."
+    },
+    {
+     "text": "Save the findings to a notes file and read it back",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when exact facts must outlast the conversation. Here the scripts would still be opened in the main window first."
+    },
+    {
+     "text": "Run `/clear` and begin with an empty conversation",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when an unrelated task begins. Here the plan is still being made, and it would be lost from view."
+    },
+    {
+     "text": "Run `/compact` with a focus on the current task",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the window is already full of old output. Here it is mostly free, and the reading has not started."
+    }
+   ],
+   "takeaway": "Send noisy reading to a subagent before it starts, not after.",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents",
+    "https://code.claude.com/docs/en/context-window#when-your-context-fills-up"
+   ]
+  },
+  {
+   "id": "dp-long-exploration-context-03",
+   "domain": 5,
+   "ts": "5.4",
+   "t": "t3",
+   "lines": [
+    "5.4-s5"
+   ],
+   "type": "single",
+   "prompt": "In one session, a developer has followed how a power company applies its tariffs through 60 files. Every class and limit is already in `tariffs.md`. The reading is finished, but old search results and log output take up most of the window. Next, the developer and Claude will go on with this morning's discussion of two odd cases. For that Claude still needs the gist of what was said, but not the exact words. What should they do first?",
+   "options": [
+    {
+     "text": "Run `/clear` and begin with an empty conversation",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the next task is unrelated. Here the same discussion goes on, and even its gist would be gone."
+    },
+    {
+     "text": "Save the findings to a notes file and read it back",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when exact findings exist only in the conversation. Here the classes and limits are in `tariffs.md` already, and the window is still full."
+    },
+    {
+     "text": "Send a subagent to do the reading and report back",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a lot of reading is still to come. Here the reading is finished, and a subagent removes nothing from this window."
+    },
+    {
+     "text": "Run `/compact` with a focus on the current task",
+     "correct": true,
+     "trap": null,
+     "rationale": "The noise is already in and the same task goes on. This replaces the conversation with a summary, which keeps the gist of the discussion."
+    }
+   ],
+   "takeaway": "When old output fills the window and the same task goes on, use `/compact`.",
+   "src": [
+    "https://code.claude.com/docs/en/context-window#when-your-context-fills-up",
+    "https://code.claude.com/docs/en/how-claude-code-works#when-context-fills-up"
+   ]
+  },
+  {
+   "id": "dp-long-exploration-context-04",
+   "domain": 5,
+   "ts": "5.4",
+   "t": "t4",
+   "lines": [
+    "5.4-s3"
+   ],
+   "type": "single",
+   "prompt": "While studying the software of a fire-alarm panel, the main session found that the panel has three alarm states and named each one. It then started three subagents with one question each, such as \"Using the states we identified, check how the second one is cleared.\" The reports describe states with other names, which the subagents had worked out by themselves. What should change?",
+   "options": [
+    {
+     "text": "Give each agent one narrower question of its own",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when agents overlap or get lost in a broad task. Here each one already has a single clear question."
+    },
+    {
+     "text": "Put a summary of the findings in each agent's prompt",
+     "correct": true,
+     "trap": null,
+     "rationale": "A new subagent does not see the main conversation, so \"the states we identified\" meant nothing to it. The names of the three states have to be in the prompt."
+    },
+    {
+     "text": "Reopen the conversation with `claude --continue`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a session was cut off and you want its history back. Here the main session is still running."
+    },
+    {
+     "text": "List each agent's status and results in a manifest",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you must know who had finished after a restart. Here all three finished, but they started without the facts."
+    }
+   ],
+   "takeaway": "A new subagent knows only what its prompt tells it, so put the earlier findings there.",
+   "src": [
+    "https://code.claude.com/docs/en/sub-agents#what-loads-at-startup"
+   ]
+  },
+  {
+   "id": "dp-long-exploration-context-05",
+   "domain": 5,
+   "ts": "5.4",
+   "t": "t5",
+   "lines": [
+    "5.4-k4",
+    "5.4-s4"
+   ],
+   "type": "single",
+   "prompt": "A script starts a main agent, which has eight agents study the customs rules of one country each. Each agent adds findings to a file of its own in shared storage as it works. Overnight the machine was replaced, and the script began again on a new one. The main agent there saw eight files of different lengths, could not tell which were complete, and ran all eight agents again. What should the team do so that the next restart does not repeat finished work?",
+   "options": [
+    {
+     "text": "Reopen the conversation with `claude --continue`",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when you want a saved conversation back on the machine where it ran. Here the script starts on a new machine, and the work is spread over eight agents."
+    },
+    {
+     "text": "Give each agent one narrower question of its own",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when the agents' tasks are too broad. Here each one has a single country, and the task was not the problem."
+    },
+    {
+     "text": "Put a summary of the findings in each agent's prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when new agents repeat what an earlier phase already found. Here the main agent first has to know which countries are finished."
+    },
+    {
+     "text": "List each agent's status and results in a manifest",
+     "correct": true,
+     "trap": null,
+     "rationale": "The files hold findings but not whether an agent had finished. A manifest says so, and the main agent can read it first and start only the rest."
+    }
+   ],
+   "takeaway": "Findings on disk are not enough for a restart. Something must also say what is finished.",
+   "src": "guide"
+  },
+  {
+   "id": "dp-long-exploration-context-06",
+   "domain": 5,
+   "ts": "5.4",
+   "t": "t5",
+   "lines": [
+    "5.4-k4",
+    "1.7-s3"
+   ],
+   "type": "single",
+   "prompt": "A developer spent the afternoon with Claude in a terminal, looking for a memory leak in a photo editor. It was one conversation, with no other agents. The laptop's battery died just as the two were agreeing on the fix. An hour later the developer is back in the same folder, has started nothing else, and wants to go on with the full discussion in place. What should they do?",
+   "options": [
+    {
+     "text": "Reopen the conversation with `claude --continue`",
+     "correct": true,
+     "trap": null,
+     "rationale": "There is one saved conversation, and it is the latest one in this folder. Reopening it brings back its history."
+    },
+    {
+     "text": "Put a summary of the findings in each agent's prompt",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when new agents must build on earlier findings. Here there are no agents to start, and a summary is less than the full discussion."
+    },
+    {
+     "text": "List each agent's status and results in a manifest",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits a long job shared by several agents, where a restart must know what was finished. Here there was a single conversation."
+    },
+    {
+     "text": "Give each agent one narrower question of its own",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when several agents work on tasks that are too broad. Here one person wants to go on with one conversation."
+    }
+   ],
+   "takeaway": "To go on with a single conversation, reopen it. A manifest is for work shared by several agents.",
+   "src": [
+    "https://code.claude.com/docs/en/cli-reference#cli-flags",
+    "https://code.claude.com/docs/en/how-claude-code-works#work-with-sessions"
+   ]
+  },
+  {
+   "id": "dp-long-exploration-context-07",
+   "domain": 5,
+   "ts": "5.4",
+   "t": "t2",
+   "lines": [
+    "5.4-s2",
+    "5.4-s5",
+    "5.4-k2"
+   ],
+   "type": "multi",
+   "prompt": "An agent is studying a message broker. From the start it has added every class, path and limit to `findings.md` the moment it found them. In the third hour it tells the user that the queue holds \"a typical number of messages\", although the file says 4,000. Old search output now fills most of the window. All the reading is done, and six questions about the broker remain. Which two steps should come next? Select TWO.",
+   "options": [
+    {
+     "text": "Write each finding down as soon as it is made",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when findings are saved late or not at all. Here the agent has done it from the start, and the file is right."
+    },
+    {
+     "text": "Send a subagent to do the next round of reading",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when more reading is to come. Here all of it is done."
+    },
+    {
+     "text": "Read the notes file again before each answer",
+     "correct": true,
+     "trap": null,
+     "rationale": "The exact number is in the file, but it helps only when it is read back. The wrong answer came from not looking."
+    },
+    {
+     "text": "Record a status for each part of the work",
+     "correct": false,
+     "trap": "wrong-fit",
+     "rationale": "This fits when a restart must know what is finished. Here nothing was cut off, and the reading is complete."
+    },
+    {
+     "text": "Run `/compact` with a focus on the broker",
+     "correct": true,
+     "trap": null,
+     "rationale": "Old output fills the window and the same task goes on. The exact findings are safe in the file, so little can be lost."
+    }
+   ],
+   "takeaway": "Notes help only when they are read again, and `/compact` is safer once the findings are in a file.",
+   "src": [
+    "https://code.claude.com/docs/en/context-window#when-your-context-fills-up",
+    "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#workflows-across-multiple-context-windows"
+   ]
+  }
+ ]
+}
